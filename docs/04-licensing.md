@@ -27,6 +27,8 @@ needs-verification / rejected.
 | i18next | translations (phase 3) | MIT | approved | — |
 | `vite-plugin-pwa` / Workbox | offline shell | MIT | approved | — |
 | Playwright | smoke tests | Apache-2.0 | approved | Dev dependency only |
+| SCOWL / Ispell Hunspell dictionaries (en-US, en-GB, en-CA, en-AU) | English spellchecking | SCOWL/Ispell permissive terms | approved | 2020.12.07 build; the licence text ships in `public/dictionaries/<locale>/LICENSE.txt` |
+| `bn_BD` Hunspell dictionary | Bengali spellchecking | GPL-2.0-or-later | approved | Copyright 2018 Jacob Thomas, Bengal Creative Media LTD; GPLv2-or-later is compatible with AGPL-3.0 |
 
 ## Explicitly rejected
 
@@ -54,6 +56,8 @@ disappear. Document the reduced capability honestly.
   this for the unmodified binary; note the Ghostscript version and build flags).
 - Noto fonts: OFL — include the licence text; do not rename the fonts.
 - Tesseract traineddata: Apache-2.0 — keep the licence file alongside the language packs.
+- Hunspell dictionaries: keep each pack's `LICENSE.txt` beside the data. The Bengali dictionary
+  is GPL-2.0-or-later and is distributed unmodified; its licence text is in the pack directory.
 
 ## Contributor terms
 
