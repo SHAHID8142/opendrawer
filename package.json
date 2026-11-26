@@ -12,6 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test:unit": "node --test tests/spellcheck/",
     "gate:tokens": "node scripts/gates/tokens.mjs",
     "gate:contrast": "node scripts/gates/contrast.mjs",
     "gate:copy": "node scripts/gates/copy.mjs",
