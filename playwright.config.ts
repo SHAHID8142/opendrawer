@@ -2,6 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
+  // The spellcheck tests use node:test, not Playwright's runner.
+  testIgnore: '**/spellcheck/**',
   fullyParallel: false,
   reporter: [['list']],
   timeout: 60_000,
