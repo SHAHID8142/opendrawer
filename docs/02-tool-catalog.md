@@ -32,7 +32,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `reorder-pages` | Drag to reorder / reverse | pdf-lib | ●●● | Thumbnails render lazily; 1000+ page files are slow to preview. |
 | `duplicate-pages` | Copy pages within the document | pdf-lib | ●●● | Output capped at 1000 pages. Digital signatures stop being valid. |
 | `rotate-pdf` | Rotate all or selected pages | pdf-lib | ●●● | Rotation is metadata; some scanners bake rotation into the image. |
-| `insert-blank` | Insert blank pages at positions | pdf-lib | ●●● | Page size must be chosen. |
+| `insert-blank` | Insert blank pages after any position | pdf-lib | ●●● | Up to 100 blanks per run; each blank copies the neighbouring page's size. |
 | `crop-pdf` | Trim margins | pdf-lib | ●●● | Cropping hides, it does not delete content outside the box — say so. |
 | `resize-pdf` | Scale pages to A4/Letter/etc. | pdf-lib | ●●● | Scale-to-fit or scale-to-fill (fill may clip edges). |
 | `n-up-pdf` | 2, 4, 6 or 9 pages per A4 sheet | pdf-lib | ●● | Odd page counts pad with blanks so every sheet is full. |

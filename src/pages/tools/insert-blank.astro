@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/insert-blank/Tool';
+
+const title = 'Insert blank pages into a PDF';
+const description =
+  'Add one or more blank pages after any page — or before the first — with each blank matching the size of its neighbour. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Insert blank pages',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'What size are the blank pages?',
+    answer:
+      'They copy the size of the page they sit next to, so a blank added after an A4 page is A4, and one added before a Letter page is Letter.',
+  },
+  {
+    question: 'Can I put blanks before the first page?',
+    answer:
+      'Yes: choose position 0. Choosing the last page number puts blanks at the very end.',
+  },
+  {
+    question: 'Are the blanks truly empty?',
+    answer:
+      'Yes — no text, no images, no annotations. Use Duplicate pages instead if you want a copy of an existing page.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="insert-blank"
+      breadcrumbLabel="Insert blank pages"
+      heading="Insert blank pages"
+      lead="Add empty pages wherever the document needs breathing room — each blank automatically matches the size of the page it sits next to."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Up to 100 blank pages per run.',
+            'Blanks copy the neighbouring page size; they cannot take a custom size yet.',
+            'Password-protected PDFs are refused. Remove the password first.',
+            'Digital signatures stop being valid, because the page count changes.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="insert-blank" />
+  </div>
+</Base>

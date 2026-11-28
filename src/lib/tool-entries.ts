@@ -4,6 +4,7 @@
 import { coreTools } from './tool-entries-core';
 import { editTools } from './tool-entries-edit';
 import { imageTools } from './tool-entries-images';
+import { textTools } from './tool-entries-text';
 import type { ToolEntry } from './tools';
 
-export const tools: ToolEntry[] = [...coreTools, ...editTools, ...imageTools];
+export const tools: ToolEntry[] = [...coreTools, ...editTools, ...textTools, ...imageTools];
