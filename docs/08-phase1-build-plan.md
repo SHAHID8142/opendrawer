@@ -10,7 +10,7 @@ now covers the pdf-lib creation path, and `merge-pdf` starts the Organise group,
 **wave 1 is complete** (with `split-each-page` folded into `split-pdf`), and the image and text
 toolkits shipped ahead of their phases. The open work is the wave-2 editors (`edit-text`,
 `annotate`, `whiteout`, `sign-pdf`, `compare-pdf`,
-`bates-numbering`, `attachments`), the wave-3 converters, and the queued
+`bates-numbering`), the wave-3 converters, and the queued
 uploaded-file previews. This document stays the ordering; update it when a step lands.
 
 **Guardrails for the whole phase:** `AGENTS.md` rules; AGPL headers; no network requests during

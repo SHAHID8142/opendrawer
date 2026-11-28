@@ -91,7 +91,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `stamp-pdf` | Preset words (DRAFT, PAID, RECEIVED…) or a custom word | pdf-lib (Helvetica) | ●●● | A printed word proves nothing by itself; Latin only; not removable afterwards. |
 | `bates-numbering` | Sequential legal numbering | pdf-lib | ●●● | Prefix configurable; numbering runs across merged files. |
 | `ocr-pdf` | Read scanned pages with self-hosted OCR, download the text as `.txt` | PDF.js + Tesseract.js | ●● | English only; accuracy depends on scan quality. The model loads from this site on first use, not from a third party. It does not add a text layer to the PDF. |
-| `attachments` | Add or extract embedded files | pdf-lib | ●●● | — |
+| `attachments` | Embed files inside a PDF, or extract them | pdf-lib | ●●● | Up to 10 files / 25 MB each; extraction stops at 50 files. Attachments are neither hidden nor protected. |
 
 ## F. Writing
 

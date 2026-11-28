@@ -246,4 +246,15 @@ export const editTools: ToolEntry[] = [
       'Reorder pages into A4 landscape spreads for double-sided printing and folding.',
     status: 'live',
   },
+  {
+    id: 'attachments',
+    name: 'Attachments',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'convert',
+    short: 'Embed files or pull them out.',
+    blurb:
+      'Embed files so they travel inside a PDF, or extract the files an existing PDF carries.',
+    status: 'live',
+  },
 ];

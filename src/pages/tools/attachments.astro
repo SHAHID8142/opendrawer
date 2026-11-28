@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/attachments/Tool';
+
+const title = 'PDF attachments: embed files inside a PDF or extract them';
+const description =
+  'Embed files inside a PDF so they travel with it, or pull embedded files back out. Everything stays on your device.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Attachments',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Who can see embedded files?',
+    answer:
+      'Anyone who opens the PDF. Attachments are not hidden or protected — many viewers show them in a panel, and this tool can extract them from any PDF you can open.',
+  },
+  {
+    question: 'Why did my email service complain?',
+    answer:
+      'PDFs that carry attachments are unusual, and some mail filters strip or quarantine them. If a recipient reports a missing file, send the files separately.',
+  },
+  {
+    question: 'What happens to attachments when I edit the PDF?',
+    answer:
+      'Most rebuilding tools on this site create a new file that does not carry attachments over. Re-embed them after editing if the copy needs them.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="attachments"
+      breadcrumbLabel="Attachments"
+      heading="Attachments"
+      lead="Embed files so they travel inside a PDF, or open a PDF and pull its embedded files back out. Nothing leaves your device."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Up to 10 files per embed, 25 MB each; extraction stops at 50 files.',
+            'Attachments are neither hidden nor protected — anyone with the PDF can read them.',
+            'Extracted names come from the PDF; unusual names are sanitised with underscores.',
+            'Password-protected PDFs are refused. Remove the password first.',
+            'Digital signatures stop being valid once files are embedded.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="attachments" />
+  </div>
+</Base>
