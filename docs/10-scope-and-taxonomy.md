@@ -15,10 +15,10 @@ constraints and the same proof.
 
 | Category | Examples | Status |
 | --- | --- | --- |
-| Documents | PDF inspect, PDF → image, merge, split, compress, sign, OCR | In progress (2 live) |
-| Images | convert, compress, resize, crop, HEIC → JPG, SVG | Planned (phase 2) |
-| Audio and video | convert, trim, extract audio, video → GIF | Planned (phase 2) |
-| Text and data | case, counts, CSV/JSON, cleanup, diff | Planned |
+| Documents | PDF inspect, PDF → image, merge, split, compress, sanitise, OCR | Live (31 tools) |
+| Images | convert, compress, resize, crop, HEIC → JPG, SVG | Live (6 tools); HEIC and SVG still planned |
+| Audio and video | convert, trim, extract audio, video → GIF | Planned |
+| Text and data | case, counts, CSV/JSON, cleanup, diff | Live (5 tools); CSV/JSON still planned |
 | Everyday | units, dates, time zones, loan/EMI, BMI, tip split, QR codes, random strings | Planned |
 
 Deliberately excluded, in every category: anything that needs an account, a server, a database,

@@ -38,12 +38,12 @@ preference.
 - Every route is **rendered to HTML at build time**. A crawler, a link preview, an AI crawler or a
   reader with JavaScript disabled receives the title, description, `h1`, the tool's explanation,
   its limits and its FAQ as text — before a single byte of JavaScript runs.
-- React hydrates **only the tool island** on the page it belongs to (`client:visible`), so a
+- React hydrates **only the tool island** on the page it belongs to (`client:load`), so a
   content page ships no React at all. Engines load from inside that island, on first use.
-- The home page, `/tools/<id>`, `/docs/*` and `/about` are all static files. There is no SPA
+- The home page, `/tools/<id>`, `/privacy` and the sitemap are all static files. There is no SPA
   fallback, so an unknown path is a real 404 rather than a 200 with an empty shell.
-- Each tool page carries its own `<title>`, meta description, canonical URL, Open Graph tags and
-  `SoftwareApplication` / `FAQPage` structured data, generated from the tool's `meta.ts`.
+- Each tool page carries its own hand-written `<title>`, meta description, canonical URL, Open
+  Graph tags and `SoftwareApplication` / `FAQPage` structured data in `src/pages/tools/<id>.astro`.
 - `sitemap.xml` and `robots.txt` are generated at build time, so a new tool is discoverable the
   moment it deploys.
 - Gate **UI-G9** enforces it: the built page is fetched with JavaScript disabled and the heading,
@@ -56,21 +56,26 @@ thin mount. Swapping the shell later would not require rewriting a tool.
 
 ```
 src/
-  pages/          file-based routes: index, tools/<id>.astro, docs/*, sitemap.xml.ts
-  layouts/        Base.astro — head, meta, canonical, theme, skip link
-  components/     shared .astro chrome (header, footer, limits note) and React UI pieces
+  pages/          file-based routes: index, privacy, tools/<id>.astro, sitemap.xml.ts
+  layouts/        Base.astro — head, meta, canonical, theme, skip link, manifest link
+  components/     shared .astro chrome (ToolHeader, LimitsNote, ToolGlyph…) and React UI
+                  pieces (FileDrop, ResultPreviewButton, QuickSwitcher…)
   tools/
-    <tool-id>/    meta.ts, Tool.tsx (the island), logic.ts, limits.ts, __fixtures__/
-  lib/            units, coordinates, file-type sniffing, zip, download, formatting, tool list
+    <tool-id>/    Tool.tsx (the island) plus its engine modules (engine.ts, detect.ts,
+                  render.ts, ocr.ts, …) — names vary per tool; logic stays inside the folder
+  lib/            the tool registry (tools.ts + tool-entries-{core,edit,images}.ts), qpdf
+                  worker wrapper, zip, download, format, page-range, decode-image, preview
   styles/         tokens.css (the only place literals live), base.css, layout.css,
                   patterns.css, tool-page.css, ui/ (button, field, card, feedback,
                   dropzone, dialog, table, progress, list, tool-list, catalog)
-  engines/        thin, shared wrappers only: pdfLib.ts, pdfJs.ts, qpdf.ts, gs.ts, ocr.ts
-  i18n/           catalogues
-  wasm/           vendored binaries + build notes (see licensing doc)
 ```
 
-Rule: a tool may import from `engines/`, `lib/` and `components/`, never from another tool.
+WASM is not vendored in the repository: the qpdf WASM ships as a hashed bundle asset via Vite
+(`?url` import in `src/lib/qpdf-worker.ts`), and the Tesseract worker, cores and English model are
+copied from npm packages into `public/ocr` at build time by `scripts/copy-ocr-assets.mjs`. Both are
+same-origin.
+
+Rule: a tool may import from `lib/` and `components/`, never from another tool.
 
 ## Engine loading and bundle budgets
 
@@ -79,11 +84,13 @@ Nothing heavy loads on the home page.
 | Asset | Approx. size | When loaded |
 | --- | --- | --- |
 | App shell (HTML+CSS+JS, gzip) | target ≤ 150 KB | immediately |
-| pdf-lib | a few hundred KB | first structure tool |
-| PDF.js + worker | ~1 MB | first render/extract tool |
+| pdf-lib | a few hundred KB | with the island of tools that need it |
+| PDF.js + worker | ~1 MB | first render/extract tool, via route-level `import()` |
 | qpdf WASM | ~1.3 MB (12.2.0) | protect/unlock/repair/optimise, in a module worker |
-| Ghostscript WASM | ~18 MB | strong compression only, with a progress explanation |
-| Tesseract core + language | ~3 MB + ~15 MB per language | OCR only, language chosen by the user |
+| Tesseract core + English model | ~3 MB + ~15 MB | OCR tools only, self-hosted from `/ocr/` |
+
+Ghostscript is not shipped; lossless qpdf optimisation and the rasterising ladder in
+`compress-to-size` cover what compression exists today.
 
 Techniques: route-level `import()`, `<link rel="preload">` only for the shell, `Cache-Control:
 immutable` on hashed assets, WASM served from the same origin (never a CDN), and a visible

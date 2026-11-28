@@ -76,25 +76,32 @@ Violating any of these is a bug, even if the feature works:
 Every tool lives in `src/tools/<tool-id>/` and nothing about a tool lives outside it:
 
 ```
-src/tools/compress-pdf/
-  meta.ts        id, title, group, description, keywords, engine, limits, icon
-  Tool.tsx       the UI; no business logic beyond wiring
-  engine.ts      pure functions: (input: Uint8Array | File, options) => Promise<Output>
-  worker.ts      only if the engine blocks the main thread for >50 ms
-  limits.ts      machine-readable limits used by the UI to warn before running
-  meta.test.ts   unit tests with fixture files
+src/tools/<tool-id>/
+  Tool.tsx        the UI; no business logic beyond wiring
+  engine.ts       pure functions: (input: Uint8Array | File, options) => Promise<Output>;
+                  per-tool names vary (detect.ts, render.ts, ocr.ts, transform.ts) but the
+                  purity rule is the same
 ```
+
+Tests live in `tests/unit/<tool-id>.test.ts` with synthetic fixtures (one deliberately
+malformed). Tool metadata (id, title, group, blurb, status) is registered centrally in
+`src/lib/tool-entries-{core,edit,images}.ts`, re-exported by `src/lib/tools.ts`; each tool's
+limits are stated in its page's `LimitsNote` (`src/pages/tools/<tool-id>.astro`) and enforced
+by constants in its modules. The shared qpdf worker lives in `src/lib/qpdf-worker.ts`.
 
 Rules:
 
-- `engine.ts` must be pure and runnable in a Worker and in Node (for tests). No DOM access.
-- Never load an engine at module top level. Use `await import()` behind the tool's route so the
-  bundle stays small.
-- Any tool touching more than ~5 MB of data must run in a Worker.
+- Pure engine modules must be runnable in Node (for `node --test`); no DOM access there.
+  Browser-only rendering code sits behind functions that Node tests never reach.
+- Never load a heavy engine at module top level. pdfjs-dist and tesseract load via
+  `await import()` inside functions; pdf-lib rides with the tool island.
+- Any tool touching more than ~5 MB of data must run in a Worker, or carry explicit page and
+  pixel caps on its main-thread path until it does.
 - Release decoded buffers explicitly (`canvas.width = 0`, drop references) and process one page
   at a time. Memory, not file size, is the real limit.
-- Register the tool in `src/lib/tools.ts` only. Do not hand-wire routes. Categories and scope
-  rules live in `docs/10-scope-and-taxonomy.md`.
+- Register the tool in `src/lib/tool-entries-*.ts` (re-exported by `src/lib/tools.ts`) and
+  create its page in `src/pages/tools/<tool-id>.astro`. Nothing else hand-wires routes.
+  Categories and scope rules live in `docs/10-scope-and-taxonomy.md`.
 
 ## 4. Definition of done for any tool
 

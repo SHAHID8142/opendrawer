@@ -11,12 +11,12 @@ Every tool runs **inside the visitor's browser**. Files are never uploaded, ther
 no advertising, no payment, no file-size limit and no daily cap. Turn off the internet after the
 page loads and it keeps working.
 
-> Status: **thirty-eight tools live** — Inspect PDF, PDF to image, Images to PDF, Merge PDF, Split PDF,
-> Rotate PDF, Delete pages, Reorder pages, Extract pages, Page numbers, Watermark PDF, Crop PDF,
-> Flatten PDF, Extract text, Add an image, OCR PDF, Resize pages, Compress PDF, Protect PDF,
-> Unlock PDF, Repair PDF, Fill forms, Extract images, N-up PDF, Edit details and Split by
-> bookmarks, Redact PDF, Booklet PDF, Writing check, Text transform, Text statistics, Text diff, Image to text, Compress image, Crop image, Rotate image, Image converter and Favicon generator — on a light-only,
-> token-driven design system. The next categories (images, audio, text, everyday) are planned in
+> Status: **forty-two tools live** — Inspect PDF, PDF to image, Images to PDF, Merge PDF, Split PDF,
+> Rotate PDF, Delete pages, Reorder pages, Duplicate pages, Extract pages, Page numbers, Watermark PDF, Crop PDF,
+> Flatten PDF, Extract text, Add an image, OCR PDF, Resize pages, Compress PDF, Compress to a size, Protect PDF,
+> Unlock PDF, Sanitise PDF, Repair PDF, Fill forms, Extract images, N-up PDF, Edit details and Split by
+> bookmarks, Redact PDF, Booklet PDF, Writing check, Text transform, Text statistics, Text diff, Image to text, Compress image, Resize image, Crop image, Rotate image, Image converter and Favicon generator — on a light-only,
+> token-driven design system. Remaining plans (audio, everyday utilities, more editors) live in
 > `docs/10-scope-and-taxonomy.md`; each tool ships finished, tested and documented.
 
 ---
@@ -90,18 +90,21 @@ contract, eight executable UI gates).
 
 ## The one-minute version of the product
 
-Around forty tools in five groups:
+Forty-two shipped tools in five groups:
 
-- **Create** — blank-page builder, photos → PDF, text/Markdown → PDF, scan → PDF
-- **Organise** — merge, split, extract, delete, reorder, rotate, crop, resize, booklet
-- **Edit** — click-to-edit text, add text/image/shape, highlight, draw, whiteout, sign, fill forms
-- **Convert** — PDF ↔ images, PDF → text / Markdown / HTML / Word (approximate)
-- **Optimise & secure** — compress (with a "must be under X KB" target), protect, unlock (known
-  password), true redaction, sanitise, repair, compare, inspect, watermark, page numbers,
-  Bates numbering, OCR
+- **Inspect** — the "before you send this" privacy report: pages, metadata, scripts, attachments
+- **Create** — photos → PDF, favicon package
+- **Organise** — merge, split, extract, delete, reorder, duplicate, rotate, crop, resize,
+  n-up, booklet, split by bookmarks
+- **Edit** — add an image, fill forms, page numbers, watermark, metadata editor, flatten
+- **Convert & optimise** — PDF → images, PDF → text, OCR to text, compress (lossless or to a
+  size target), protect, unlock (known password), true redaction, sanitise, repair
+- Plus an image toolkit (compress, resize, crop, rotate, convert, favicons) and a text
+  toolkit (writing check, transforms, statistics, diff, image to text)
 
-Plus, in a later phase: image/audio/video utilities and everyday calculators, so the same site
-covers the small non-document jobs too.
+Still planned: the wave-2 editors (edit text, add text, annotate, whiteout, sign, compare,
+Bates numbering), the wave-3 converters (PDF → Markdown/HTML/Word), and later image/audio/
+video utilities and everyday calculators — see `docs/10-scope-and-taxonomy.md`.
 
 ---
 
@@ -109,8 +112,8 @@ covers the small non-document jobs too.
 
 Astro 7 renders every route to static HTML; React 19 islands run only inside a tool.
 TypeScript strict; plain CSS with tokens (no UI kit, no CSS-in-JS). pdf-lib reads document
-structure, PDF.js renders pages, and both are loaded on demand. Planned engines (qpdf,
-Tesseract.js, Ghostscript) are added with their tool, never before it. Heavy work belongs in a
+structure, PDF.js renders pages, qpdf runs in a Web Worker for encryption and repair, and
+Tesseract.js does OCR — all loaded on demand, self-hosted, never a CDN. Heavy work belongs in a
 Web Worker, and every engine is downloaded only when its tool is first opened.
 
 ---

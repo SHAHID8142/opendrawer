@@ -1,7 +1,9 @@
 # 05 — Limitations and the honesty page
 
-This is the copy the site will actually show. It is written to be usable as-is. The rule behind
-it: **if a tool cannot do something, the site says so before the user tries**, not in a footnote.
+This is the copy the site actually shows, matched to what is shipped today. The rule behind it:
+**if a tool cannot do something, the site says so before the user tries**, not in a footnote.
+Sections marked *(planned)* describe tools that do not exist yet; their copy ships when the tool
+ships.
 
 ## The short version (home page footer block)
 
@@ -18,24 +20,21 @@ it: **if a tool cannot do something, the site says so before the user tries**, n
 
 ### Compression
 
-Compression works by shrinking the images inside a PDF. So:
+Two shipped paths, and they behave differently:
 
-- **Scanned documents and photo-heavy PDFs** often get 80–98% smaller.
-- **Text-only PDFs** sometimes cannot shrink at all, and a few get slightly larger. When that
-  happens the site tells you and offers to keep your original file unchanged.
-- Aggressive settings reduce image clarity. Always check the result before sending it anywhere.
+- **Compress PDF** rebuilds the file losslessly (object streams, recompressed streams). Text,
+  images and layout are untouched — and because images are not resampled, scans and photo-heavy
+  files shrink little or not at all, and may even get slightly larger. When that happens the
+  tool keeps your original.
+- **Compress to a size** goes further in stages: it rasterises pages at lower detail until the
+  file fits your target, and says honestly if it never gets there. A rasterised result loses
+  selectable text.
 
-### Editing text in an existing PDF
+### Editing text in an existing PDF *(planned)*
 
-You can click a line of text and retype it, and new text is placed at the same position, size and
-colour. But:
-
-- A PDF stores letters at coordinates, not paragraphs. **There is no reflow.** If you type a lot
-  more text than was there, it shrinks to fit or overflows the line.
-- **Fonts are matched approximately.** If the original used an unusual or embedded font, the new
-  text may look slightly different.
-- **Scanned pages have no text to edit.** They are pictures. Run OCR first, or place new text on
-  top.
+The plan is click-a-line editing, with these limits stated up front: PDFs store letters at
+coordinates, not paragraphs, so there is no reflow; fonts are matched approximately; and scanned
+pages are pictures with no text to edit until OCR runs. None of this exists in the product yet.
 
 ### Redaction
 
@@ -48,41 +47,41 @@ copies straight out. Never trust a redaction tool that keeps the text.
 
 - A PDF password is real encryption, and this site cannot open a file without it. **There is no
   password recovery.**
-- Some PDFs have only an "owner password", which restricts printing or editing but is not
-  encryption. Those can be opened without a password; that restriction was always advisory.
+- This site asks for the password that opens the file. Files locked with only an "owner
+  password" (restrictions without an open password) are refused, because cracking them is not
+  something this site does.
 - Permissions ("do not print", "do not copy") are requests that viewers may ignore. They are not
-  security.
+  security, and the protect tool says so.
 
 ### Signatures
 
-- The signature tool draws or places your signature image or typed name. It looks professional
-  and is fine for everyday paperwork.
-- It is **not** a certified electronic signature. It proves nothing about identity, and it does
-  not detect later changes.
-- If a PDF already has a digital (certificate) signature, **editing it will invalidate that
-  signature.** The site warns you before saving.
+- There is no signature-drawing tool yet *(planned)*. When it ships, its copy must say: a drawn
+  or typed signature looks professional but is **not** a certified electronic signature — it
+  proves nothing about identity and does not detect later changes.
+- Every shipped tool that modifies a PDF states before you run it: if the file carries a digital
+  (certificate) signature, **the change invalidates that signature.**
 
 ### Word, Excel and PowerPoint
 
-- **Word/Excel/PowerPoint → PDF is not offered.** Doing it properly needs a full office suite
-  running on a server, which would mean uploading your document — the one thing this site
-  promises never to do.
-- **PDF → Word** works on text-based PDFs, but treat it as a starting point: body text survives
-  well, headings, bold/italic and tables only partly. It is a reconstruction, not a translation.
-- Scanned PDFs need OCR before conversion.
+- **Office → PDF is not offered.** Doing it properly needs a full office suite running on a
+  server, which would mean uploading your document — the one thing this site promises never to
+  do.
+- **PDF → Word** does not exist yet *(planned)*. When it ships it must be labelled a
+  reconstruction: body text survives, headings, bold/italic and tables only partly.
 
 ### Images and OCR
 
-- OCR accuracy depends on scan quality, language and layout. Handwriting is poor.
-- The first OCR run downloads a language file (10–15 MB). After that it is cached and works
-  offline.
+- OCR accuracy depends on scan quality, language and layout. Handwriting is poor. English only.
+- The OCR model (~15 MB) is fetched from this site itself on first use — never a third party.
+  It is not kept between visits; the page stays usable offline after the initial load except
+  for a fresh OCR run.
 - Very large images are downscaled on phones; the site shows the final resolution.
 
 ### Big files on phones
 
 Everything happens in your device's memory, so phones have a real ceiling — roughly a few
-hundred megabytes. The site warns before starting a job that is likely to exceed it, and always
-keeps your original file untouched if a job fails.
+hundred megabytes. The rasterising tools carry page and megapixel caps and refuse jobs beyond
+them, and every tool keeps your original file untouched if a job fails.
 
 ### Accessibility and archival formats
 
@@ -94,7 +93,8 @@ keeps your original file untouched if a job fails.
 
 - No file is uploaded. There is no upload endpoint in the code.
 - No account, no cookie, no analytics, no error reporting.
-- Only your own preferences (theme, last tool) may be stored locally, and never a filename.
+- Only your own UI preferences (preview mode, thumbnail size and similar display settings) are
+  stored locally, and never a filename or document content.
 - You can verify all of this: open your browser's developer tools, go to the Network tab, and
   process a file. Or switch off your internet after the page loads.
 - The source code is public. You do not have to take our word for any of it.
@@ -103,15 +103,13 @@ keeps your original file untouched if a job fails.
 
 ## In-tool warning strings (use verbatim)
 
-- Signed file: "This PDF has a digital signature. Saving changes will invalidate it."
-- Redaction: "This permanently removes the content and makes these pages images. The removed
-  text cannot be recovered or selected afterwards."
-- Whiteout: "This only covers the content. The text underneath can still be copied — use
-  Redact if it is sensitive."
+- Signed file: "Digital signatures stop being valid once the file changes." (each modifying
+  tool's limits note carries a variant of this)
+- Redaction: "A page with a redaction box loses all of its selectable text, including text
+  outside the boxes."
 - Compression: "This file cannot be made smaller without losing quality. Keep the original?"
-- OCR: "This is a scanned page. Recognise its text first if you want to edit it."
-- Unlock: "You need the password that opens this file. This tool cannot guess it."
-- Office: "Converting Word to PDF needs a desktop office suite. This site does not upload
-  documents, so it does not offer this."
-- Large file on mobile: "This is a large file for a phone. It may run out of memory. Your
-  original will not be changed."
+  (compress-pdf keeps the original automatically and says so)
+- OCR: scanned pages produce empty or garbled text; the result panel explains this.
+- Unlock: "Only a password you already know is used."
+- Large file on mobile: caps and refusals name the limit and the way around it
+  (split first, lower the DPI, and so on).
