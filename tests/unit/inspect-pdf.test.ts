@@ -11,7 +11,9 @@ async function makeFile(build: (pdf: PDFDocument) => Promise<void>): Promise<Fil
   pdf.addPage([200, 100]);
   pdf.addPage([300, 150]);
   await build(pdf);
-  return new File([await pdf.save()], 'a.pdf', { type: 'application/pdf' });
+  // TS 6 excludes Uint8Array<ArrayBufferLike> from BlobPart; the cast is type-level only.
+  const bytes = (await pdf.save()) as unknown as BlobPart;
+  return new File([bytes], 'a.pdf', { type: 'application/pdf' });
 }
 
 test('describes pages, version and default metadata of a clean file', async () => {

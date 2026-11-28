@@ -4,9 +4,12 @@
 
 import {
   PDFArray,
+  PDFDict,
   PDFDocument,
+  PDFHexString,
   PDFName,
   PDFRawStream,
+  PDFString,
   decodePDFRawStream,
 } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
@@ -120,7 +123,7 @@ export async function attachFilesToPdf(
   }
 
   try {
-    const used = new Set<string>(Object.keys(pdf.attachments ?? {}));
+    const used = new Set<string>();
     for (const file of files) {
       const name = safeAttachmentName(file.name, used);
       await pdf.attach(file.bytes, name, { mimeType: 'application/octet-stream' });
@@ -150,8 +153,8 @@ export async function extractEmbeddedFiles(input: PdfFileInput): Promise<Extract
 
   try {
     const names = doc.catalog.lookup(PDFName.of('Names'));
-    const embedded = names?.lookup?.(PDFName.of('EmbeddedFiles'));
-    const tree = embedded?.lookup?.(PDFName.of('Names'));
+    const embedded = names instanceof PDFDict ? names.lookup(PDFName.of('EmbeddedFiles')) : undefined;
+    const tree = embedded instanceof PDFDict ? embedded.lookup(PDFName.of('Names')) : undefined;
     if (!(tree instanceof PDFArray)) {
       // No PDFArray: the document simply has no attachment name tree.
       return { ok: true, files: [] };
@@ -161,9 +164,14 @@ export async function extractEmbeddedFiles(input: PdfFileInput): Promise<Extract
     for (let index = 0; index < tree.size() && files.length < MAX_EXTRACTED_FILES; index += 2) {
       const label = tree.lookup(index);
       const spec = tree.lookup(index + 1);
-      const stream = spec?.lookup?.(PDFName.of('EF'))?.lookup?.(PDFName.of('F'));
+      if (!(spec instanceof PDFDict)) continue;
+      const ef = spec.lookup(PDFName.of('EF'));
+      const stream = ef instanceof PDFDict ? ef.lookup(PDFName.of('F')) : undefined;
       if (!(stream instanceof PDFRawStream)) continue;
-      const raw = label?.decodeText?.() ?? `attachment-${files.length + 1}`;
+      const raw =
+        label instanceof PDFString || label instanceof PDFHexString
+          ? label.decodeText()
+          : `attachment-${files.length + 1}`;
       files.push({
         name: safeAttachmentName(raw, used),
         bytes: decodePDFRawStream(stream).decode(),

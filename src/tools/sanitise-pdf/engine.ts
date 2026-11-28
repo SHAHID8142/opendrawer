@@ -3,7 +3,7 @@
 // construction (JavaScript trees, OpenAction, embedded files, XFA, metadata, bookmarks,
 // AcroForm), then strips dangerous page annotations one level at a time.
 
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFObject, PDFRawStream } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 import { collectFacts, describeRemovals, type SanitiseFacts } from './detect.ts';
 
@@ -44,7 +44,7 @@ function stripPageAnnots(output: PDFDocument, stripExternalLinks: boolean): void
   for (const page of output.getPages()) {
     const annots = page.node.Annots();
     if (!(annots instanceof PDFArray)) continue;
-    const kept: unknown[] = [];
+    const kept: PDFObject[] = [];
     for (let index = 0; index < annots.size(); index += 1) {
       const entry = annots.get(index);
       const dict = asDict(annots.lookup(index));
@@ -91,14 +91,15 @@ export async function sanitisePdf(
   try {
     // A fresh document carries none of the source catalog: no Names/JavaScript, no
     // OpenAction, no EmbeddedFiles, no AcroForm/XFA, no Info metadata, no outlines.
-    const output = await PDFDocument.create();
+    // A fresh document without the default producer/creator stamps: metadata is gone.
+    const output = await PDFDocument.create({ updateMetadata: false });
     const copied = await output.copyPages(
       source,
       source.getPageIndices(),
     );
     for (const page of copied) output.addPage(page);
     stripPageAnnots(output, options.stripExternalLinks);
-    const bytes = await output.save({ updateMetadata: false });
+    const bytes = await output.save();
     return { ok: true, bytes, facts, removed: describeRemovals(facts) };
   } catch {
     return {

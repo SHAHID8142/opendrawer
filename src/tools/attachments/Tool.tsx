@@ -119,6 +119,7 @@ export default function Tool() {
         <div className="card stack">
           <FileDrop
             id="attachments-files-input"
+            accept="*/*"
             multiple
             label="Choose the files to embed"
             hint="Up to 10 files, 25 MB each. They ride inside the PDF, exactly as they are."

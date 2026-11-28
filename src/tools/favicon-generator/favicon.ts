@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Builds a favicon package in the browser: PNG sizes, a multi-entry ICO and a ZIP.
 
+import { bytesToBlob } from '../../lib/blob';
 import { decodeImageFile } from '../../lib/decode-image';
 import { ICO_SIZES, wrapIcoMulti } from '../../lib/ico';
 import { byteLimitMessage, pixelLimitMessage } from '../../lib/image-format';
@@ -86,7 +87,7 @@ export async function buildFavicons(file: File, options: ManifestOptions): Promi
     for (const asset of FAVICON_PNGS) {
       const png = await renderPng(asset.size);
       entries.push({ name: asset.name, bytes: png });
-      if (asset.size === 512) preview = new Blob([png], { type: 'image/png' });
+      if (asset.size === 512) preview = bytesToBlob(png, 'image/png');
     }
 
     if (options.maskable) {
@@ -116,7 +117,7 @@ export async function buildFavicons(file: File, options: ManifestOptions): Promi
       ok: true,
       package: {
         zip: zipStore(entries),
-        ico: new Blob([icoBytes], { type: 'image/x-icon' }),
+        ico: bytesToBlob(icoBytes, 'image/x-icon'),
         preview,
         snippet,
         files: entries.map((entry) => entry.name),

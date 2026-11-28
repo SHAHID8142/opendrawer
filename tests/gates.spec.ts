@@ -697,6 +697,7 @@ test.describe('UI-G8 and the file flow', () => {
         canvas.width = 120;
         canvas.height = 80;
         const context = canvas.getContext('2d');
+        if (context === null) throw new Error('The test canvas had no 2D context.');
         context.fillStyle = index === 0 ? '#c93914' : '#16653c';
         context.fillRect(0, 0, 120, 80);
         context.fillStyle = '#ffffff';
@@ -772,6 +773,7 @@ test.describe('UI-G8 and the file flow', () => {
       canvas.width = 320;
       canvas.height = 200;
       const context = canvas.getContext('2d');
+      if (context === null) throw new Error('The test canvas had no 2D context.');
       context.fillStyle = index === 0 ? '#c93914' : '#16653c';
       context.fillRect(0, 0, 320, 200);
       context.fillStyle = '#ffffff';

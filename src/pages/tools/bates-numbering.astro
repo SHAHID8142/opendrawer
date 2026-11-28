@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/bates-numbering/Tool';
+
+const title = 'Bates numbering: sequential labels on every PDF page';
+const description =
+  'Number every page of a PDF with sequential labels like ABC-000001, with your own prefix, suffix, padding, corner and size. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Bates numbering',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which pages get numbers?',
+    answer:
+      'Every page, front to back. To continue a sequence across several files, number the first PDF, then start the second at the number after its last label.',
+  },
+  {
+    question: 'What does zero-padding do?',
+    answer:
+      'Padding writes the number with leading zeros — 6 digits turns 1 into 000001 — so labels sort correctly and line up visually.',
+  },
+  {
+    question: 'Can I remove the numbers later?',
+    answer:
+      'No. They are drawn into the page content, like a stamp. Keep the original file if you may need a clean copy.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="bates-numbering"
+      breadcrumbLabel="Bates numbering"
+      heading="Bates numbering"
+      lead="Give every page a sequential label — prefix, padded number, suffix — in the corner and size you choose. Nothing is uploaded."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Latin characters only in the prefix and suffix.',
+            'All pages are numbered; there is no per-page range selection.',
+            'A label too wide for a page is reported in the result rather than silently cut.',
+            'The numbers cannot be removed afterwards; keep the original file.',
+            'Digital signatures stop being valid, because the file is rewritten.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="bates-numbering" />
+  </div>
+</Base>

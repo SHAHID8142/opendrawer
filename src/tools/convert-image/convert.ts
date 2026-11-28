@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Browser image conversion. Any format the browser can decode, encoded to a chosen output.
 
+import { bytesToBlob } from '../../lib/blob.ts';
 import { byteLimitMessage, pixelLimitMessage, sniffImage } from '../../lib/image-format';
 import {
   ICO_SIZE,
@@ -92,7 +93,7 @@ export async function convertImage(
       const ico = wrapIcoMulti(layers);
       return {
         ok: true,
-        outcome: { blob: new Blob([ico], { type: 'image/x-icon' }), width: ICO_SIZE, height: ICO_SIZE, sourceLabel },
+        outcome: { blob: bytesToBlob(ico, 'image/x-icon'), width: ICO_SIZE, height: ICO_SIZE, sourceLabel },
       };
     }
 
@@ -113,7 +114,7 @@ export async function convertImage(
       return {
         ok: true,
         outcome: {
-          blob: new Blob([bmp], { type: 'image/bmp' }),
+          blob: bytesToBlob(bmp, 'image/bmp'),
           width: target.width,
           height: target.height,
           sourceLabel,

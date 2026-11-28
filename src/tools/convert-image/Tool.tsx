@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { FileDrop } from '../../components/FileDrop';
 import { decodeImageFile } from '../../lib/decode-image';
+import { bytesToBlob } from '../../lib/blob';
 import { downloadBlob } from '../../lib/download';
 import { formatBytes } from '../../lib/format';
 import { byteLimitMessage } from '../../lib/image-format';
@@ -242,7 +243,7 @@ export default function Tool() {
                 <button
                   type="button"
                   className="btn btn--secondary"
-                  onClick={() => downloadBlob(new Blob([entry.bytes], { type: 'application/octet-stream' }), entry.name)}
+                  onClick={() => downloadBlob(bytesToBlob(entry.bytes, 'application/octet-stream'), entry.name)}
                 >
                   Download
                 </button>

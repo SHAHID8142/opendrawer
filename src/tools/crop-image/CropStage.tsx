@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Draggable crop box over the loaded image. Drag the box to move; drag the corner to resize.
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { clampRect, type CropRect } from './engine';
 
 interface Props {
@@ -35,7 +35,7 @@ export function CropStage({ url, width, height, rect, onRect }: Props) {
 
   useEffect(() => {
     if (!drag) return;
-    function move(event: PointerEvent) {
+    function move(event: globalThis.PointerEvent) {
       if (!drag) return;
       const dx = (event.clientX - drag.startX) * drag.scale;
       const dy = (event.clientY - drag.startY) * drag.scale;
@@ -56,7 +56,7 @@ export function CropStage({ url, width, height, rect, onRect }: Props) {
     };
   }, [drag, width, height, onRect]);
 
-  function begin(event: PointerEvent, mode: 'move' | 'resize') {
+  function begin(event: ReactPointerEvent, mode: 'move' | 'resize') {
     event.preventDefault();
     const stage = stageRef.current;
     if (!stage) return;

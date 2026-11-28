@@ -13,12 +13,17 @@ async function basePdf(): Promise<PDFDocument> {
   return pdf;
 }
 
-function addLinkAnnot(pdf: PDFDocument, action: Record<string, unknown>, subtype: string): void {
+function addLinkAnnot(
+  pdf: PDFDocument,
+  action: { S: 'Launch'; file: string } | { S: 'URI'; uri: string },
+  subtype: string,
+): void {
+  const value = action.S === 'URI' ? { URI: action.uri } : { F: action.file };
   const annot = pdf.context.obj({
     Type: 'Annot',
     Subtype: subtype,
     Rect: [0, 0, 100, 50],
-    A: action,
+    A: { S: action.S, ...value },
   });
   const annots = pdf.context.obj([pdf.context.register(annot)]);
   pdf.getPages()[0]?.node.set(PDFName.of('Annots'), annots);
@@ -76,7 +81,7 @@ test('removes an XFA form definition', async () => {
 
 test('strips launch annotations and keeps ordinary content annotations', async () => {
   const pdf = await basePdf();
-  addLinkAnnot(pdf, { S: 'Launch', F: PDFString.of('calc.exe') }, 'Link');
+  addLinkAnnot(pdf, { S: 'Launch', file: 'calc.exe' }, 'Link');
   const result = await sanitisePdf(
     { name: 'a.pdf', bytes: new Uint8Array(await pdf.save()) },
     { stripExternalLinks: false },
@@ -92,7 +97,7 @@ test('strips launch annotations and keeps ordinary content annotations', async (
 
 test('external links survive by default and go when requested', async () => {
   const pdf = await basePdf();
-  addLinkAnnot(pdf, { S: 'URI', URI: PDFString.of('https://example.com') }, 'Link');
+  addLinkAnnot(pdf, { S: 'URI', uri: 'https://example.com' }, 'Link');
   const dirty = await pdf.save();
 
   const kept = await sanitisePdf({ name: 'a.pdf', bytes: new Uint8Array(dirty) }, { stripExternalLinks: false });

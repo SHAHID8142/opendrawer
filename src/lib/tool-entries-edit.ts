@@ -257,4 +257,15 @@ export const editTools: ToolEntry[] = [
       'Embed files so they travel inside a PDF, or extract the files an existing PDF carries.',
     status: 'live',
   },
+  {
+    id: 'bates-numbering',
+    name: 'Bates numbering',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'convert',
+    short: 'Sequential page labels.',
+    blurb:
+      'Number every page sequentially — your prefix, padded number and suffix — in the corner and size you choose.',
+    status: 'live',
+  },
 ];
