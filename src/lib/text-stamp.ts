@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Shared text-line stamping: geometry, the Latin-only rule, and the pdf-lib draw call.
-// add-text, date-stamp and stamp-pdf reuse this so placement and limits cannot drift apart.
+// Shared text-line stamping: geometry, the Latin-only rule, the draw call, and the full
+// load-validate-draw-save pipeline. add-text, date-stamp and stamp-pdf reuse this so
+// placement, guards and limits cannot drift apart.
 
 import { grayscale, PDFDocument, StandardFonts } from 'pdf-lib';
+import { looksLikePdf } from './pdf.ts';
 
 /** 1 mm in PDF points; PDF pages are measured in 1/72 inch. */
 export const STAMP_MM_TO_PT = 72 / 25.4;
@@ -110,4 +112,124 @@ export async function stampText(request: StampRequest): Promise<number> {
     });
   }
   return overflowPages;
+}
+
+export type StampLineErrorCode =
+  | 'NOT_PDF'
+  | 'ENCRYPTED'
+  | 'CORRUPT'
+  | 'INVALID_TEXT'
+  | 'EMPTY'
+  | 'PAGE_OUT_OF_RANGE'
+  | 'INVALID_OPTIONS'
+  | 'FAILED';
+
+export type StampLineResult =
+  | { ok: true; bytes: Uint8Array; placed: number; overflowPages: number }
+  | { ok: false; code: StampLineErrorCode; message: string };
+
+export interface StampLineJob {
+  name: string;
+  bytes: Uint8Array;
+  /** The exact line to draw; validate it with validateLine first. */
+  text: string;
+  maxTextLength: number;
+  sizePt: number;
+  marginMm: number;
+  pages: number[];
+  placement: TextPlacement;
+}
+
+/** The empty/length/Latin checks every stamping tool shares. */
+export function validateLine(text: string, maxTextLength: number): string | null {
+  const trimmed = text.trim();
+  if (trimmed.length < 1) return 'Type the text to place first.';
+  if (trimmed.length > maxTextLength) {
+    return `Keep the text under ${maxTextLength} characters.`;
+  }
+  const offenders = nonLatinSample(trimmed);
+  if (offenders.length > 0) {
+    return `The built-in font covers Latin letters only. These characters cannot be placed yet: ${offenders.join(' ')}`;
+  }
+  return null;
+}
+
+/**
+ * The whole one-line stamp pipeline shared by add-text, date-stamp and stamp-pdf:
+ * sniff, load, page bounds, draw, save. The text must already be validated.
+ */
+export async function stampPdfLine(job: StampLineJob): Promise<StampLineResult> {
+  const text = job.text.trim();
+  if (text.length < 1) {
+    return { ok: false, code: 'INVALID_TEXT', message: 'Type the text to place first.' };
+  }
+  if (job.pages.length === 0) {
+    return { ok: false, code: 'EMPTY', message: 'Select at least one page to place the text on.' };
+  }
+  if (
+    !Number.isFinite(job.sizePt) ||
+    job.sizePt < MIN_STAMP_SIZE_PT ||
+    job.sizePt > MAX_STAMP_SIZE_PT ||
+    !Number.isFinite(job.marginMm) ||
+    job.marginMm < 0 ||
+    job.marginMm > MAX_STAMP_MARGIN_MM
+  ) {
+    return {
+      ok: false,
+      code: 'INVALID_OPTIONS',
+      message: `Choose a size between ${MIN_STAMP_SIZE_PT} and ${MAX_STAMP_SIZE_PT} points and a margin up to ${MAX_STAMP_MARGIN_MM} mm.`,
+    };
+  }
+  if (!looksLikePdf(job.bytes)) {
+    return { ok: false, code: 'NOT_PDF', message: `"${job.name}" is not a PDF file.` };
+  }
+
+  let pdf;
+  try {
+    pdf = await PDFDocument.load(job.bytes, { updateMetadata: false });
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : '';
+    if (/encrypt|password/i.test(message)) {
+      return {
+        ok: false,
+        code: 'ENCRYPTED',
+        message: `"${job.name}" is password protected. Remove the password first, then stamp it.`,
+      };
+    }
+    return {
+      ok: false,
+      code: 'CORRUPT',
+      message: `"${job.name}" could not be read. The file may be damaged or incomplete.`,
+    };
+  }
+
+  const pageCount = pdf.getPageCount();
+  const unique = [...new Set(job.pages)];
+  for (const pageNumber of unique) {
+    if (pageNumber < 1 || pageNumber > pageCount) {
+      return {
+        ok: false,
+        code: 'PAGE_OUT_OF_RANGE',
+        message: `Page ${pageNumber} does not exist: this document has ${pageCount} page${pageCount === 1 ? '' : 's'}.`,
+      };
+    }
+  }
+
+  try {
+    const overflowPages = await stampText({
+      pdf,
+      text,
+      sizePt: job.sizePt,
+      marginPt: job.marginMm * STAMP_MM_TO_PT,
+      pages: unique,
+      placement: job.placement,
+    });
+    return { ok: true, bytes: await pdf.save(), placed: unique.length, overflowPages };
+  } catch {
+    return {
+      ok: false,
+      code: 'FAILED',
+      message: 'The text could not be written onto the pages. Try a smaller size.',
+    };
+  }
 }

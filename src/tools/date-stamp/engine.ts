@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Stamps a date line chosen by the user onto selected pages. The date comes from this
-// device, so it is a label, not a trusted timestamp — the UI says so.
+// date-stamp: composes the chosen calendar date into a label and stamps it via lib/text-stamp.
+// The date comes from this device, so it is a label, not a trusted timestamp — the UI says so.
 
-import { PDFDocument } from 'pdf-lib';
-import { looksLikePdf } from '../../lib/pdf.ts';
 import {
-  MAX_STAMP_MARGIN_MM,
-  MAX_STAMP_SIZE_PT,
-  MIN_STAMP_SIZE_PT,
-  STAMP_MM_TO_PT,
-  nonLatinSample,
-  stampText,
+  stampPdfLine,
+  validateLine,
+  type StampLineErrorCode,
+  type StampLineResult,
   type TextPlacement,
 } from '../../lib/text-stamp.ts';
 
@@ -31,18 +27,10 @@ export interface DateStampOptions {
   pages: number[];
 }
 
-export type DateStampErrorCode =
-  | 'NOT_PDF'
-  | 'ENCRYPTED'
-  | 'CORRUPT'
-  | 'INVALID_DATE'
-  | 'EMPTY'
-  | 'PAGE_OUT_OF_RANGE'
-  | 'INVALID_OPTIONS'
-  | 'FAILED';
+export type DateStampErrorCode = StampLineErrorCode | 'INVALID_DATE';
 
 export type DateStampResult =
-  | { ok: true; bytes: Uint8Array; placed: number; overflowPages: number; label: string }
+  | (StampLineResult & { ok: true; label: string })
   | { ok: false; code: DateStampErrorCode; message: string };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -64,81 +52,28 @@ export function formatDate(iso: string, style: DateStyle): string | null {
   return `${year}-${mm}-${dd}`;
 }
 
-function failure(code: DateStampErrorCode, message: string): DateStampResult {
-  return { ok: false, code, message };
-}
-
 export async function addDateStamp(
   input: DateStampFileInput,
   options: DateStampOptions,
 ): Promise<DateStampResult> {
   const label = formatDate(options.date, options.style);
   if (label === null) {
-    return failure('INVALID_DATE', 'Pick a real calendar date.');
+    return { ok: false, code: 'INVALID_DATE', message: 'Pick a real calendar date.' };
   }
-  if (options.pages.length === 0) {
-    return failure('EMPTY', 'Select at least one page to stamp.');
+  const lineError = validateLine(label, 40);
+  if (lineError !== null) {
+    return { ok: false, code: 'INVALID_DATE', message: lineError };
   }
-  const offenders = nonLatinSample(label);
-  if (offenders.length > 0) {
-    return failure('INVALID_DATE', `The date contains characters the font cannot place: ${offenders.join(' ')}`);
-  }
-  if (
-    !Number.isFinite(options.sizePt) ||
-    options.sizePt < MIN_STAMP_SIZE_PT ||
-    options.sizePt > MAX_STAMP_SIZE_PT ||
-    !Number.isFinite(options.marginMm) ||
-    options.marginMm < 0 ||
-    options.marginMm > MAX_STAMP_MARGIN_MM
-  ) {
-    return failure(
-      'INVALID_OPTIONS',
-      `Choose a size between ${MIN_STAMP_SIZE_PT} and ${MAX_STAMP_SIZE_PT} points and a margin up to ${MAX_STAMP_MARGIN_MM} mm.`,
-    );
-  }
-  if (!looksLikePdf(input.bytes)) {
-    return failure('NOT_PDF', `"${input.name}" is not a PDF file.`);
-  }
-
-  let pdf;
-  try {
-    pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
-  } catch (cause) {
-    const message = cause instanceof Error ? cause.message : '';
-    if (/encrypt|password/i.test(message)) {
-      return failure(
-        'ENCRYPTED',
-        `"${input.name}" is password protected. Remove the password first, then stamp the date.`,
-      );
-    }
-    return failure(
-      'CORRUPT',
-      `"${input.name}" could not be read. The file may be damaged or incomplete.`,
-    );
-  }
-
-  const pageCount = pdf.getPageCount();
-  const unique = [...new Set(options.pages)];
-  for (const pageNumber of unique) {
-    if (pageNumber < 1 || pageNumber > pageCount) {
-      return failure(
-        'PAGE_OUT_OF_RANGE',
-        `Page ${pageNumber} does not exist: this document has ${pageCount} page${pageCount === 1 ? '' : 's'}.`,
-      );
-    }
-  }
-
-  try {
-    const overflowPages = await stampText({
-      pdf,
-      text: label,
-      sizePt: options.sizePt,
-      marginPt: options.marginMm * STAMP_MM_TO_PT,
-      pages: unique,
-      placement: options.placement,
-    });
-    return { ok: true, bytes: await pdf.save(), placed: unique.length, overflowPages, label };
-  } catch {
-    return failure('FAILED', 'The date could not be written. Try a smaller size.');
-  }
+  const result = await stampPdfLine({
+    name: input.name,
+    bytes: input.bytes,
+    text: label,
+    maxTextLength: 40,
+    sizePt: options.sizePt,
+    marginMm: options.marginMm,
+    pages: options.pages,
+    placement: options.placement,
+  });
+  if (!result.ok) return result;
+  return { ...result, label };
 }
