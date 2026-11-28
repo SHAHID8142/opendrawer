@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/html-to-pdf/Tool';
+
+const title = 'HTML to PDF: print a local file from your browser';
+const description =
+  'Open a local HTML file, preview it safely with scripts stripped, and save it as a PDF through your browser’s own print dialog. Nothing leaves your device.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — HTML to PDF',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Where does the PDF come from?',
+    answer:
+      'From your browser’s print dialog, not from this site. The tool renders your HTML and opens the dialog; choose Save as PDF there. That is why the output depends on your browser and print options.',
+  },
+  {
+    question: 'Is it safe to open my HTML file here?',
+    answer:
+      'The file never leaves the device. Script blocks, event handlers and javascript: links are stripped before rendering, and the site’s security policy blocks scripts anyway.',
+  },
+  {
+    question: 'Why are my backgrounds missing in the PDF?',
+    answer:
+      'Browsers skip background colours by default when printing. Turn on “background graphics” in the print dialog’s more-settings section.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="html-to-pdf"
+      breadcrumbLabel="HTML to PDF"
+      heading="HTML to PDF"
+      lead="Preview a local HTML file with scripts stripped, then save it as a PDF through your browser's own print dialog. Nothing is uploaded, nothing is rendered on a server."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'The PDF comes from your browser’s print dialog; exact paging, headers and footers depend on it.',
+            'Background colours are skipped unless you enable “background graphics” in the print options.',
+            'Scripts inside the file are stripped and blocked — interactive pages print their static state.',
+            'This is a hand-off to the browser, not a rendering engine: no headless-Chrome fidelity promises.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="html-to-pdf" />
+  </div>
+</Base>

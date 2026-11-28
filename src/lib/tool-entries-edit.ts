@@ -257,4 +257,15 @@ export const editTools: ToolEntry[] = [
       'Stack every page of a PDF into one tall PNG or JPEG at the width you choose, ready for scrolling.',
     status: 'live',
   },
+  {
+    id: 'html-to-pdf',
+    name: 'HTML to PDF',
+    category: 'Documents',
+    group: 'Create',
+    accent: 'convert',
+    short: 'Print a local HTML file.',
+    blurb:
+      'Preview a local HTML file with scripts stripped, then save it as a PDF through your browser’s print dialog.',
+    status: 'live',
+  },
 ];
