@@ -6,14 +6,9 @@ import { decodeImageFile } from '../../lib/decode-image';
 import { byteLimitMessage } from '../../lib/image-format';
 import { zipStore } from '../../lib/zip';
 import { ResultList } from './ResultList';
+import { SizeRuleFields } from './SizeRuleFields';
 import { resizeImage } from './engine';
-import {
-  describeResize,
-  resizeFileName,
-  uniqueResizeName,
-  type ResizeFormat,
-  type ResizeMode,
-} from './resize.ts';
+import { resizeFileName, uniqueResizeName, type ResizeFormat, type ResizeMode } from './resize.ts';
 import type { Failure, ResizedFile } from './types';
 
 type Phase = 'idle' | 'working' | 'done' | 'error';
@@ -164,95 +159,30 @@ export default function Tool() {
           <p className="muted">{files.length} image{files.length === 1 ? '' : 's'} selected</p>
         )}
 
-        <fieldset className="fieldset" disabled={busy}>
-          <legend>New size</legend>
-          <div className="field">
-            <label className="field__label" htmlFor="resize-mode">
-              Rule
-            </label>
-            <select
-              id="resize-mode"
-              className="select"
-              value={usePercent ? 'percent' : 'fit'}
-              onChange={(event) => {
-                setUsePercent(event.target.value === 'percent');
-                clearResults();
-              }}
-            >
-              <option value="percent">Scale to a percentage (aspect kept)</option>
-              <option value="fit">Fit within a width and height (aspect kept)</option>
-            </select>
-          </div>
-
-          {usePercent ? (
-            <div className="field">
-              <label className="field__label" htmlFor="resize-percent">
-                Percentage
-              </label>
-              <input
-                id="resize-percent"
-                className="input"
-                type="number"
-                inputMode="numeric"
-                min="1"
-                max="500"
-                step="5"
-                value={percent}
-                aria-invalid={mode === null ? 'true' : undefined}
-                aria-describedby="resize-percent-help"
-                onChange={(event) => {
-                  setPercent(event.target.value);
-                  clearResults();
-                }}
-              />
-              <p id="resize-percent-help" className="field__hint">
-                50% halves both sides. Values above 100 enlarge the image and soften the details.
-              </p>
-            </div>
-          ) : (
-            <p className="cluster">
-              <span className="field">
-                <label className="field__label" htmlFor="resize-width">
-                  Max width (px)
-                </label>
-                <input
-                  id="resize-width"
-                  className="input"
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  step="10"
-                  value={maxWidth}
-                  aria-invalid={mode === null ? 'true' : undefined}
-                  onChange={(event) => {
-                    setMaxWidth(event.target.value);
-                    clearResults();
-                  }}
-                />
-              </span>
-              <span className="field">
-                <label className="field__label" htmlFor="resize-height">
-                  Max height (px)
-                </label>
-                <input
-                  id="resize-height"
-                  className="input"
-                  type="number"
-                  inputMode="numeric"
-                  min="1"
-                  step="10"
-                  value={maxHeight}
-                  aria-invalid={mode === null ? 'true' : undefined}
-                  onChange={(event) => {
-                    setMaxHeight(event.target.value);
-                    clearResults();
-                  }}
-                />
-              </span>
-            </p>
-          )}
-          {mode !== null && <p className="muted">{describeResize(mode)}. Applied to every selected image.</p>}
-        </fieldset>
+        <SizeRuleFields
+          usePercent={usePercent}
+          percent={percent}
+          maxWidth={maxWidth}
+          maxHeight={maxHeight}
+          busy={busy}
+          mode={mode}
+          onRuleChange={(next) => {
+            setUsePercent(next);
+            clearResults();
+          }}
+          onPercentChange={(value) => {
+            setPercent(value);
+            clearResults();
+          }}
+          onWidthChange={(value) => {
+            setMaxWidth(value);
+            clearResults();
+          }}
+          onHeightChange={(value) => {
+            setMaxHeight(value);
+            clearResults();
+          }}
+        />
 
         <div className="field">
           <label className="field__label" htmlFor="resize-format">
