@@ -43,7 +43,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 
 | ID | Tool | Engine | Reliability | Limits |
 | --- | --- | --- | --- | --- |
-| `edit-text` | Click a line and retype it | pdf.js + pdf-lib (+ content-stream rewrite) | ●● | Font matching is approximate for unusual fonts; no reflow — longer text shrinks to fit or overflows; scanned pages have no text to edit (use OCR first). |
+| `edit-text` | Click a line and retype it | pdf.js overlay + pdf-lib (Helvetica) | ●● | Font matching is approximate — the replacement draws in Helvetica; no reflow: longer text shrinks to fit; the patch shows on non-white backgrounds; scanned pages need OCR first. |
 | `add-text` | Stamp a text line in a corner or centre | pdf-lib (Helvetica) | ●●● | Latin characters only; one line per run, black, preset positions; a too-wide line is reported per page. Not removable afterwards. |
 | `add-image` | Place an image or logo | pdf-lib | ●●● | PNG/JPEG; other formats are converted first and may lose transparency. |
 | `annotate` | Highlight, underline, strikethrough, shapes, freehand, sticky notes | pdf.js overlay + pdf-lib | ●●● | Annotations can be flattened into the page or kept as editable annotations. |

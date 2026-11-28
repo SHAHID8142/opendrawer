@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/edit-text/Tool';
+
+const title = 'Edit text in a PDF: click a line and retype it';
+const description =
+  'Replace a line of text in a PDF in place — same position, matching size, approximate font. No reflow, scans need OCR first. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Edit text',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Will the replacement look exactly like the original?',
+    answer:
+      'Rarely. The replacement draws in Helvetica at the original size — a close match for many documents, visibly different for unusual or embedded fonts. The original glyphs are covered by a patch matching the page background.',
+  },
+  {
+    question: 'What if my replacement is longer than the line?',
+    answer:
+      'It shrinks in whole-point steps until it fits the original width. Below five points it stops, and the result tells you the line still may not fit.',
+  },
+  {
+    question: 'Why does nothing happen on my scanned page?',
+    answer:
+      'A scan is a photograph — there is no text to click. Run the OCR tool first to get the words out, then rebuild a text page with Text to PDF.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="edit-text"
+      breadcrumbLabel="Edit text"
+      heading="Edit text"
+      lead="Click any line of text on the page, retype it, and the replacement lands in the same spot at a matching size. The rest of the page is untouched."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'The replacement draws in Helvetica, so unusual or embedded fonts are approximated.',
+            'No reflow: a longer replacement shrinks to fit the original width, or is flagged.',
+            'The background patch matches white pages; coloured page backgrounds show it.',
+            'Latin characters only, one line at a time, and no automatic pagination.',
+            'Scanned pages have no text to click — run OCR first. Signatures stop being valid.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="edit-text" />
+  </div>
+</Base>

@@ -99,6 +99,18 @@
   background: var(--color-redact);
 }
 
+.text-layer-line {
+  position: absolute;
+  background: transparent;
+  cursor: text;
+  border-radius: var(--radius-sm);
+}
+
+.text-layer-line:hover {
+  outline: 1px solid var(--color-border-subtle);
+  background: var(--color-bg);
+}
+
 
 .whiteout-stage {
   position: relative;

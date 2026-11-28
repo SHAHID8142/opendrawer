@@ -170,3 +170,113 @@ export async function readPdfLines(
     await loading.destroy();
   }
 }
+
+export interface PdfTextRegion {
+  /** Line text without control characters. */
+  text: string;
+  /** Baseline origin in PDF points, bottom-left origin. */
+  x: number;
+  y: number;
+  /** Approximate rendered width and font size, in points. */
+  width: number;
+  size: number;
+}
+
+export interface PdfRegionPage {
+  pageNumber: number;
+  width: number;
+  height: number;
+  regions: PdfTextRegion[];
+}
+
+export type PdfRegionsResult =
+  | { ok: true; pages: PdfRegionPage[] }
+  | { ok: false; code: PdfTextErrorCode; message: string };
+
+/**
+ * Reads positioned text lines for the edit-text overlay: every visual line keeps its
+ * baseline origin, rendered width and font size, so replacement text can land exactly
+ * where the original was.
+ */
+export async function readPdfTextRegions(
+  fileName: string,
+  bytes: Uint8Array,
+  onProgress: (done: number, total: number) => void,
+): Promise<PdfRegionsResult> {
+  let pdfjs;
+  try {
+    pdfjs = await import('pdfjs-dist');
+    const workerModule = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
+    pdfjs.GlobalWorkerOptions.workerSrc = workerModule.default;
+  } catch {
+    return failure('FAILED', 'The PDF reader could not be loaded. Reload the page and try again.');
+  }
+  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false });
+  let doc;
+  try {
+    doc = await loading.promise;
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : String(cause);
+    if (/password/i.test(message)) {
+      return failure('ENCRYPTED', '"' + fileName + '" is password protected. Remove the password first.');
+    }
+    return failure('CORRUPT', '"' + fileName + '" could not be opened. The file may be damaged or incomplete.');
+  }
+  try {
+    if (doc.numPages > MAX_PDF_TEXT_PAGES) {
+      return failure('TOO_MANY_PAGES', 'That is ' + doc.numPages + ' pages. This reader stops at ' + MAX_PDF_TEXT_PAGES + ' pages at once. Split the document first.');
+    }
+    const pages: PdfRegionPage[] = [];
+    onProgress(0, doc.numPages);
+    for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber += 1) {
+      const page = await doc.getPage(pageNumber);
+      try {
+        const viewport = page.getViewport({ scale: 1 });
+        const content = await page.getTextContent();
+        const regions: PdfTextRegion[] = [];
+        let lineText = '';
+        let lineX = 0;
+        let lineY = 0;
+        let lineSize = 0;
+        let lineWidth = 0;
+        for (const item of content.items) {
+          if (!('str' in item) || item.str === '') continue;
+          const transform = 'transform' in item ? item.transform : [1, 0, 0, 1, 0, 0];
+          const size = Math.hypot(transform[2], transform[3]) || 10;
+          const startX = transform[4];
+          const baselineY = transform[5];
+          if (lineText === '') {
+            lineX = startX;
+            lineY = baselineY;
+            lineSize = size;
+          }
+          lineText += item.str;
+          lineWidth += 'width' in item && typeof item.width === 'number' ? item.width : item.str.length * size * 0.5;
+          lineSize = Math.max(lineSize, size);
+          if (item.hasEOL === true) {
+            if (lineText.trim() !== '') {
+              regions.push({ text: lineText.replace(/\s+$/, ''), x: lineX, y: lineY, width: lineWidth, size: lineSize });
+            }
+            lineText = '';
+            lineWidth = 0;
+            lineSize = 0;
+          }
+        }
+        if (lineText.trim() !== '') {
+          regions.push({ text: lineText.replace(/\s+$/, ''), x: lineX, y: lineY, width: lineWidth, size: lineSize });
+        }
+        pages.push({ pageNumber, width: viewport.width, height: viewport.height, regions });
+      } finally {
+        page.cleanup();
+      }
+      onProgress(pageNumber, doc.numPages);
+    }
+    const withText = pages.filter((page) => page.regions.length > 0);
+    if (withText.length === 0) {
+      return failure('NO_TEXT', '"' + fileName + '" has no selectable text. It is probably a scan or photographs of pages.');
+    }
+    return { ok: true, pages: withText };
+  } finally {
+    await loading.destroy();
+  }
+}

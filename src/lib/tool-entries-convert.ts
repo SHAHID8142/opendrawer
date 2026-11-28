@@ -38,6 +38,17 @@ export const convertTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'edit-text',
+    name: 'Edit text',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'delete',
+    short: 'Click a line and retype it.',
+    blurb:
+      'Replace a line of text in place — same position, matching size, approximate font. No reflow; scans need OCR first.',
+    status: 'live',
+  },
+  {
     id: 'pdf-to-longimage',
     name: 'PDF to long image',
     category: 'Documents',
