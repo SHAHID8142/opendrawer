@@ -8,9 +8,15 @@ asking questions.
 `inspect-pdf` are live, `pdf-to-image` followed as the first Wave 1 tool, and `images-to-pdf`
 now covers the pdf-lib creation path, and `merge-pdf` starts the Organise group, followed by `split-pdf`, `rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `page-numbers`, `watermark-pdf`, `crop-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `add-text`, `date-stamp`, `stamp-pdf`, `insert-blank`, `ocr-pdf`, `resize-pdf`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `n-up-pdf`, `edit-metadata`, `split-by-bookmarks`, `redact-pdf`, `booklet-pdf`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`, `favicon-generator`, `duplicate-pages`, `compress-to-size`, `resize-image`, `add-text`, `date-stamp`, `stamp-pdf`, `insert-blank`, `attachments`, `bates-numbering`, `sign-pdf`, `compare-pdf`, `whiteout` and `text-to-pdf`. Fifty-two tools are live:
 **wave 1 is complete** (with `split-each-page` folded into `split-pdf`), and the image and text
-toolkits shipped ahead of their phases. The open work is the wave-2 editors (`edit-text`,
-`annotate`), the rest of the wave-3 converters (`pdf-to-html`, `pdf-to-word`, `form-builder`), and the
-service-worker offline page. This document stays the ordering; update it when a step lands.
+toolkits shipped ahead of their phases. All wave-2 editors and the offline service
+worker are now live. The open work is `pdf-to-word` (needs a `docx` dependency — a human
+§7 decision) and the documented debt: worker migration for the remaining heavy raster
+and OCR paths — compress-to-size is done (OffscreenCanvas worker); pdf-to-image, the OCR
+loop, redact apply and the annotate/whiteout paths stay on the main thread with page and
+pixel caps for now, because PDF.js cannot render from inside a nested worker here (fake
+worker fallback hangs at first render, verified live). The OCR time budget and
+coordinate-transform unit tests for rotated pages have landed. This document stays the
+ordering; update it when a step lands.
 
 **Guardrails for the whole phase:** `AGENTS.md` rules; AGPL headers; no network requests during
 processing; every tool declares its limits in the UI.
