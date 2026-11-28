@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/annotate/Tool';
+
+const title = 'Annotate a PDF: highlight, underline and strike through text';
+const description =
+  'Mark up a PDF by dragging boxes: yellow highlights, underlines and strikethrough lines, written into the page content. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Annotate',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Are these editable annotations?',
+    answer:
+      'No. The marks are drawn into the page content, so any viewer shows them — but they cannot be removed or edited afterwards. PDF annotation objects (including sticky notes) are not offered yet.',
+  },
+  {
+    question: 'Do highlights hide the text?',
+    answer:
+      'No. The highlight is 40% transparent yellow, so the words stay readable. It also does not remove anything — it is the visual opposite of Redact.',
+  },
+  {
+    question: 'Can I underline a whole paragraph?',
+    answer:
+      'Yes: drag one box across the paragraph and the underline runs along its bottom edge. Mixed kinds are fine — switch the kind between drags.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="annotate"
+      breadcrumbLabel="Annotate"
+      heading="Annotate"
+      lead="Mark up a PDF by dragging: yellow highlights, underlines and strikethrough lines, on any pages you choose. Nothing is uploaded."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Marks are drawn into the page: not editable PDF annotation objects, not removable afterwards.',
+            'Highlight, underline and strikethrough only — sticky notes, freehand ink and shapes are not offered yet.',
+            'Marks are placed by freehand boxes, so precision depends on your drag.',
+            'Password-protected PDFs are refused. Remove the password first.',
+            'Digital signatures stop being valid, because the file is rewritten.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="annotate" />
+  </div>
+</Base>

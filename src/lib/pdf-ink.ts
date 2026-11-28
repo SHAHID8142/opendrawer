@@ -16,3 +16,7 @@ export const PDF_REDACT_INK = rgb(0, 0, 0);
 
 /** White paint for the whiteout tool: a cover, never a removal. */
 export const PDF_WHITEOUT_FILL = rgb(1, 1, 1);
+
+/** Annotate marks: a translucent-drawn yellow and the red of lines. */
+export const PDF_HIGHLIGHT_INK = rgb(1, 0.87, 0.35);
+export const PDF_MARK_RED = rgb(0.79, 0.09, 0.06);

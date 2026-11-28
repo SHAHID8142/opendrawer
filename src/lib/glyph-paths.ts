@@ -34,6 +34,7 @@ export type GlyphKind =
   | 'create-pdf'
   | 'pdf-to-markdown'
   | 'scan-to-pdf'
+  | 'annotate'
   | 'pdf-to-html'
   | 'form-builder'
   | 'ocr-pdf'
@@ -118,6 +119,8 @@ export const GLYPH_PATHS: Record<GlyphKind, string> = {
     '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /><path d="M8 13h3" />',
   'scan-to-pdf':
     '<path d="M20 10V8a2.4 2.4 0 0 0-.706-1.704l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.35" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M16 14a2 2 0 0 0-2 2" /><path d="M16 22a2 2 0 0 1-2-2" /><path d="M20 14a2 2 0 0 1 2 2" /><path d="M20 22a2 2 0 0 0 2-2" />',
+  'annotate':
+    '<path d="m9 11-6 6v3h9l3-3" /><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" />',
   'pdf-to-html':
     '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M8 13h8" /><path d="M8 17h5" /><path d="M10 5h4" />',
   'form-builder':

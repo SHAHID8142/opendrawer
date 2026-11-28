@@ -27,6 +27,17 @@ export const convertTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'annotate',
+    name: 'Annotate',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'delete',
+    short: 'Highlight, underline, strike.',
+    blurb:
+      'Draw highlight, underline and strikethrough marks onto chosen pages by dragging boxes.',
+    status: 'live',
+  },
+  {
     id: 'pdf-to-longimage',
     name: 'PDF to long image',
     category: 'Documents',
