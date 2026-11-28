@@ -1,14 +1,33 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Proves redaction geometry: clamping, ordering and the minimum drag size.
+// Proves redaction geometry (clamping, ordering, minimum drag size) and the rasterised-page cap.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { PDFDocument } from 'pdf-lib';
 
 import {
+  MAX_REDACTED_PAGES,
   MIN_RECT,
   normalizeRect,
   redactedName,
   rectToPixels,
 } from '../../src/tools/redact-pdf/engine.ts';
+import { applyRedactions } from '../../src/tools/redact-pdf/apply.ts';
+
+type Rect = { x: number; y: number; width: number; height: number };
+
+function boxes(pages: number): Record<number, Rect[]> {
+  const byPage: Record<number, Rect[]> = {};
+  for (let page = 1; page <= pages; page += 1) {
+    byPage[page] = [{ x: 0.1, y: 0.1, width: 0.2, height: 0.2 }];
+  }
+  return byPage;
+}
+
+async function onePagePdf(): Promise<Uint8Array> {
+  const pdf = await PDFDocument.create();
+  pdf.addPage([200, 100]);
+  return pdf.save();
+}
 
 test('normalises a drag regardless of direction', () => {
   const rect = normalizeRect({ x: 80, y: 60 }, { x: 20, y: 10 }, 200, 100);
@@ -44,4 +63,13 @@ test('converts a stored rect back to canvas pixels', () => {
 
 test('names the redacted file after the input', () => {
   assert.equal(redactedName('Contract.PDF'), 'Contract-redacted.pdf');
+});
+
+test('refuses to rasterise more redacted pages than the cap', async () => {
+  // The refusal happens before any rendering: pdfjs is browser-only, so reaching
+  // TOO_MANY_PAGES here proves the guard sits in front of the main-thread raster loop.
+  const result = await applyRedactions('a.pdf', await onePagePdf(), boxes(MAX_REDACTED_PAGES + 1), () => {});
+  assert.equal(result.ok, false);
+  if (result.ok) return;
+  assert.equal(result.code, 'TOO_MANY_PAGES');
 });

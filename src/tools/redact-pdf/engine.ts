@@ -17,6 +17,9 @@ export interface Point {
 /** A drag smaller than this many canvas pixels is treated as a click, not a box. */
 export const MIN_RECT = 3;
 export const MAX_PIXELS = 40_000_000;
+// Redacted pages are rasterised on the main thread; the cap keeps a hostile selection
+// from freezing the tab. Pages without boxes are lossless copies and stay uncounted.
+export const MAX_REDACTED_PAGES = 50;
 
 export function normalizeRect(
   start: Point,

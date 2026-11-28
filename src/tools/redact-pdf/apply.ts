@@ -5,9 +5,9 @@
 
 import { PDFDocument } from 'pdf-lib';
 import { REDACT_FILL } from '../../lib/pdf-ink.ts';
-import { MAX_PIXELS, rectToPixels, totalAreas, type NormalizedRect } from './engine';
+import { MAX_PIXELS, MAX_REDACTED_PAGES, rectToPixels, totalAreas, type NormalizedRect } from './engine.ts';
 
-export type ApplyErrorCode = 'NO_AREAS' | 'ENCRYPTED' | 'CORRUPT' | 'FAILED';
+export type ApplyErrorCode = 'NO_AREAS' | 'TOO_MANY_PAGES' | 'ENCRYPTED' | 'CORRUPT' | 'FAILED';
 
 export type ApplyResult =
   | { ok: true; bytes: Uint8Array; pages: number; redactedPages: number; areas: number }
@@ -45,6 +45,16 @@ export async function applyRedactions(
 ): Promise<ApplyResult> {
   const areas = totalAreas(byPage);
   if (areas === 0) return failure('NO_AREAS', 'Draw at least one black box first.');
+
+  // Count the pages that will be rasterised before any rendering starts, so a hostile
+  // selection is refused instead of freezing the tab mid-loop.
+  const markedPages = Object.values(byPage).filter((rects) => rects.length > 0).length;
+  if (markedPages > MAX_REDACTED_PAGES) {
+    return failure(
+      'TOO_MANY_PAGES',
+      `${markedPages} pages have redaction boxes; this tool rasterises at most ${MAX_REDACTED_PAGES} pages per run. Redact in two passes, or delete the extra pages first.`,
+    );
+  }
 
   let source;
   try {
