@@ -2,7 +2,10 @@
 // Browser-side OCR: render each chosen page with PDF.js, then read it with a self-hosted
 // Tesseract worker. Nothing is uploaded; the worker and language data are same-origin assets.
 
-import { MAX_PAGES, OCR_DPI, isUsableOcrText, type OcrPage } from './engine';
+import { MAX_PAGES, OCR_DPI, isUsableOcrText, type OcrPage } from './engine.ts';
+
+/** Wall-clock budget per run: 20 pages of dense text is minutes, not forever. */
+export const OCR_BUDGET_MS = 10 * 60 * 1000;
 
 /** Set by the logger so progress reports the page currently being recognised. */
 let currentPage = 1;
@@ -23,6 +26,7 @@ export type OcrErrorCode =
   | 'ENCRYPTED'
   | 'CORRUPT'
   | 'TOO_MANY_PAGES'
+  | 'TIME_BUDGET'
   | 'NO_TEXT'
   | 'WORKER_FAILED'
   | 'FAILED';
@@ -89,6 +93,7 @@ export async function ocrPdf(
   }
 
   let worker: OcrWorker | null = null;
+  const deadline = Date.now() + OCR_BUDGET_MS;
   try {
     throwIfAborted(signal);
     for (const pageNumber of pages) {
@@ -129,6 +134,12 @@ export async function ocrPdf(
     const unusablePages: number[] = [];
     for (const [index, pageNumber] of pages.entries()) {
       throwIfAborted(signal);
+      if (Date.now() > deadline) {
+        return failure(
+          'TIME_BUDGET',
+          `Reading stopped after ${Math.round(OCR_BUDGET_MS / 60000)} minutes, the budget for one run, with ${index} of ${pages.length} pages read. Try fewer pages at a time.`,
+        );
+      }
       currentPage = index + 1;
       onProgress({ page: currentPage, total: pages.length, percent: 0 });
 

@@ -39,3 +39,9 @@ test('explains the page limit before work starts', () => {
   assert.equal(pageLimitMessage(MAX_PAGES), null);
   assert.match(pageLimitMessage(MAX_PAGES + 1) ?? '', /stops at 20 pages/);
 });
+
+test('the OCR budget is generous but bounded', async () => {
+  const { OCR_BUDGET_MS } = await import('../../src/tools/ocr-pdf/ocr.ts');
+  assert.ok(OCR_BUDGET_MS >= 5 * 60 * 1000, 'at least five minutes');
+  assert.ok(OCR_BUDGET_MS <= 15 * 60 * 1000, 'at most fifteen minutes');
+});

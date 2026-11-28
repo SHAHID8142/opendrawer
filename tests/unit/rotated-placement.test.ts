@@ -4,7 +4,7 @@
 // unrotated content space, so identical input coordinates must yield identical operators.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 
 import { applyMarks } from '../../src/tools/annotate/engine.ts';
 import { applyWhiteout } from '../../src/tools/whiteout/engine.ts';
@@ -16,7 +16,7 @@ async function rotatedPagePdf(rotation: 0 | 90 | 180 | 270): Promise<Uint8Array>
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const page = pdf.addPage([400, 300]);
   page.drawText('target line', { x: 40, y: 60, size: 14, font });
-  page.setRotation({ type: 'degrees', angle: rotation });
+  page.setRotation(degrees(rotation));
   return pdf.save();
 }
 
