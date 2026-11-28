@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/sign-pdf/Tool';
+
+const title = 'Sign a PDF: place your signature image or typed name';
+const description =
+  'Place a photo of your handwritten signature, or type your name, onto chosen PDF pages. Clearly labelled as a visible mark — not a certified signature. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Sign PDF',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Is this a certified electronic signature?',
+    answer:
+      'No. A placed image or typed name is a visible mark that looks like a signature. It proves nothing about who signed and does not detect later changes. Certified signatures are a different technology this site deliberately does not pretend to offer.',
+  },
+  {
+    question: 'What kind of image works best?',
+    answer:
+      'Sign white paper, photograph or scan it, and export it as PNG or JPEG. A PNG keeps its transparent background; a JPEG gets a white box behind the ink.',
+  },
+  {
+    question: 'Can I remove the signature afterwards?',
+    answer:
+      'No. Like ink on paper, the placed signature is part of the page content. Keep the original file if you may need a clean copy.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="sign-pdf"
+      breadcrumbLabel="Sign PDF"
+      heading="Sign PDF"
+      lead="Place your signature — an image or a typed name — on the pages you choose, in the size and corner you control. Clearly a visible mark, never a certified signature."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'This is not a certified electronic signature: it proves nothing about identity and does not detect tampering.',
+            'Signature images must be PNG or JPEG, placed at 15–120 mm width.',
+            'Typed names are Latin-only labels, not signature acts.',
+            'The signature cannot be removed afterwards; keep the original file.',
+            'Digital signatures already in the file stop being valid.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="sign-pdf" />
+  </div>
+</Base>

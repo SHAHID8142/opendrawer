@@ -268,4 +268,15 @@ export const editTools: ToolEntry[] = [
       'Number every page sequentially — your prefix, padded number and suffix — in the corner and size you choose.',
     status: 'live',
   },
+  {
+    id: 'sign-pdf',
+    name: 'Sign PDF',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'convert',
+    short: 'Place a visible signature.',
+    blurb:
+      'Place your signature image or a typed name on chosen pages — a visible mark, clearly not a certified signature.',
+    status: 'live',
+  },
 ];
