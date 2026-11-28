@@ -7,7 +7,7 @@ reference, not a wish list.
 
 | Tool | Version | Why |
 | --- | --- | --- |
-| Node.js | 20+ (22 LTS recommended) | Astro and the PDF libraries use modern ESM |
+| Node.js | 20+ (26 in CI and local development) | Astro and the PDF libraries use modern ESM |
 | npm | 10+ | Ships with Node; this repository uses `package.json` scripts only |
 | Git | any recent | Version control |
 | A browser | Chrome/Edge + Firefox | PDF.js rendering differs subtly between them |
@@ -67,6 +67,10 @@ Three rules that matter more than speed:
 2. **Limits before the tool runs.** They are part of the page, not a FAQ.
 3. **A tool is done when the gates pass and a fresh output opens in Chrome and Firefox** — not
    when it compiles.
+
+CI (`.github/workflows/ci.yml`) runs the same verification on GitHub Actions for every push to
+`main` and every pull request: `npm run check`, then `npm run gates` (which includes
+`npm run test:unit` and the Playwright UI gates) on Node 26.
 
 ## 4. MCP servers (for AI-assisted development)
 
