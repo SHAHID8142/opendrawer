@@ -81,4 +81,15 @@ export const convertTools: ToolEntry[] = [
       'Turn photos of pages into one PDF with grayscale, contrast and rotation cleanup — no deskew, honestly stated.',
     status: 'live',
   },
+  {
+    id: 'pdf-to-html',
+    name: 'PDF to HTML',
+    category: 'Documents',
+    group: 'Convert',
+    accent: 'convert',
+    short: 'Flowing text, escaped.',
+    blurb:
+      'Convert the text layer of a PDF into a standalone HTML page with guessed headings and bullets.',
+    status: 'live',
+  },
 ];

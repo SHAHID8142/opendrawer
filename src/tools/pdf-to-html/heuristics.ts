@@ -78,7 +78,7 @@ export function linesToHtml(lines: PdfTextLine[]): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Converted document</title>
-<style>body{margin:48px auto;max-width:42rem;font-family:sans-serif;line-height:1.5;color:#17150f}</style>
+<style>body{margin:48px auto;max-width:42rem;font-family:sans-serif;line-height:1.5}</style>
 </head>
 <body>
 ${out.join('\n')}
