@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { PDFArray, PDFDict, PDFName, PDFPage, PDFRawStream } from 'pdf-lib';
 
 export type FlagSeverity = 'info' | 'warning';

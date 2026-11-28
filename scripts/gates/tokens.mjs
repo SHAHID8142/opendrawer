@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 #!/usr/bin/env node
 // UI-G1 — token lint. Fails on a colour literal, a pixel font size, a millisecond duration
 // or an inline style outside the allowed token files.

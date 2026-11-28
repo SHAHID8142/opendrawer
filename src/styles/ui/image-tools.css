@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
 /* Compressed preview: keep a wide photo inside the card. */
 .compressed-preview img {
   display: block;

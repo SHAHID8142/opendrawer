@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 #!/usr/bin/env node
 // UI-G2 — contrast, computed from the token file itself. Light theme only.
 import { readFile } from 'node:fs/promises';
