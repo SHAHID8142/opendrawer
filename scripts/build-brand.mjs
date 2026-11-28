@@ -185,7 +185,11 @@ const browser = await chromium.launch();
 try {
   if (!ogOnly) {
     await renderPng(browser, iconHtml(180, 122), 180, 180, join(brandDir, 'apple-touch-icon.png'));
+    await renderPng(browser, iconHtml(192, 130), 192, 192, join(brandDir, 'icon-192.png'));
     await renderPng(browser, iconHtml(512, 348), 512, 512, join(brandDir, 'icon-512.png'));
+    // Maskable variants shrink the mark inside the 80% safe zone Android may crop to.
+    await renderPng(browser, iconHtml(192, 112), 192, 192, join(brandDir, 'icon-maskable-192.png'));
+    await renderPng(browser, iconHtml(512, 300), 512, 512, join(brandDir, 'icon-maskable-512.png'));
   }
   await renderPng(browser, ogHtml(), 1200, 630, join(brandDir, 'og.png'));
 } finally {
@@ -195,5 +199,5 @@ try {
 console.log(
   ogOnly
     ? 'Generated og.png (1200x630).'
-    : 'Generated apple-touch-icon.png (180x180), icon-512.png (512x512), og.png (1200x630).',
+    : 'Generated apple-touch-icon.png (180x180), icon-192.png, icon-512.png, maskable icons, og.png (1200x630).',
 );

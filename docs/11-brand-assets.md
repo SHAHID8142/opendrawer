@@ -28,7 +28,10 @@ Source of truth: `public/brand/master-logo.svg` (normalized 4-path geometry, no 
 | `lockup-paper.svg` | Monochrome `#fffdf8` mark + wordmark (`372 × 72`) | Dark ink or vermilion grounds |
 | `favicon.svg` | `mark-color.svg` with dark-mode `@media` CSS (`.od-ink` -> `#f4f0e8`, `.od-rule` -> `#e05a33`) | Browser tabs in light and dark OS chrome |
 | `apple-touch-icon.png` | `180 × 180` sunlit `#fcfaf6` clay ground, freestanding `mark-color.svg` at ~68% | iOS home screen |
-| `icon-512.png` | `512 × 512` sunlit `#fcfaf6` clay ground, freestanding `mark-color.svg` at ~68% | App icon and social avatar |
+| `icon-192.png` | `192 × 192` sunlit ground, `mark-color.svg` at ~68% | Web app manifest |
+| `icon-512.png` | `512 × 512` sunlit ground, freestanding `mark-color.svg` at ~68% | App icon and social avatar |
+| `icon-maskable-192.png` | `192 × 192`, mark shrunk to ~58% inside the Android 80% safe zone | Android adaptive icons |
+| `icon-maskable-512.png` | `512 × 512`, mark at ~58% safe zone | Android adaptive icons |
 | `og.png` | `1200 × 630` sculpted light-clay card on `#f4f0e8` ground with `#b83510` top rule | Open Graph and social previews |
 
 ## Which colour on which ground
@@ -73,5 +76,7 @@ below 3:1 contrast.
 
 Run `node scripts/build-brand.mjs` whenever `mark-color.svg`, the palette, or the OG copy changes.
 The script uses Playwright Chromium (`@playwright/test`) to render `apple-touch-icon.png` (`180 × 180`),
-`icon-512.png` (`512 × 512`), and `og.png` (`1200 × 630`) directly from `public/brand/mark-color.svg`.
+`icon-192.png`, `icon-512.png`, the two maskable variants, and `og.png` (`1200 × 630`) directly from
+`public/brand/mark-color.svg`. The manifest at `public/manifest.webmanifest` (linked from
+`Base.astro`) lists the PNG icons and `favicon.svg` for the install flow.
 Commit the regenerated PNGs alongside the script and SVG changes; do not edit the PNGs by hand.
