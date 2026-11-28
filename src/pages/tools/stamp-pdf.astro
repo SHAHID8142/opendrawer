@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/stamp-pdf/Tool';
+
+const title = 'Stamp a word on PDF pages: PAID, DRAFT, RECEIVED';
+const description =
+  'Stamp a loud one-word label — PAID, DRAFT, RECEIVED, CONFIDENTIAL or your own — onto chosen PDF pages in the size and position you choose. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Stamp PDF',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which words are built in?',
+    answer:
+      'DRAFT, PAID, RECEIVED, COPY, APPROVED, URGENT, CONFIDENTIAL and FINAL. One click fills the word; you can also type any short word of your own.',
+  },
+  {
+    question: 'Is a stamp a legal proof of payment?',
+    answer:
+      'No. It is a printed word on the page, like a rubber stamp. It carries no verification, timestamp or identity.',
+  },
+  {
+    question: 'Can I remove the stamp later?',
+    answer:
+      'No. The word is drawn into the page content. Keep the original file if you may need a clean copy.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="stamp-pdf"
+      breadcrumbLabel="Stamp PDF"
+      heading="Stamp a word"
+      lead="Mark a document in one click: DRAFT, PAID, RECEIVED, CONFIDENTIAL — or any word of yours — on the pages you choose, at the size you set."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'A stamp is a printed word. It proves nothing about payment, approval or identity.',
+            'Latin letters only; the built-in font has no other scripts yet.',
+            'One word per run, in black, in a preset corner or the centre.',
+            'The stamp cannot be removed afterwards; keep the original file.',
+            'Digital signatures stop being valid, because the file is rewritten.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="stamp-pdf" />
+  </div>
+</Base>

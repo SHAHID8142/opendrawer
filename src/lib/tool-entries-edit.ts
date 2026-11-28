@@ -93,6 +93,17 @@ export const editTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'stamp-pdf',
+    name: 'Stamp a word',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'convert',
+    short: 'DRAFT, PAID, RECEIVED.',
+    blurb:
+      'Stamp a preset word or your own short word onto chosen pages, at a size and position you control.',
+    status: 'live',
+  },
+  {
     id: 'ocr-pdf',
     name: 'OCR PDF',
     category: 'Documents',
