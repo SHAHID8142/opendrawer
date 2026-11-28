@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 
-import { placeImage } from '../../src/tools/add-image/placement.ts';
+import { placeImage } from '../../src/lib/image-place.ts';
 import { addImageToPdf } from '../../src/tools/add-image/engine.ts';
 
 const box = { x: 0, y: 0, width: 300, height: 400 };

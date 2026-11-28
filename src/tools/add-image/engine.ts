@@ -4,7 +4,7 @@
 
 import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
-import { placeImage, type Placement } from './placement.ts';
+import { placeImage, type Placement } from '../../lib/image-place.ts';
 
 export interface FileInput {
   name: string;

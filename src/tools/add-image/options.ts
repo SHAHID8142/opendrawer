@@ -3,7 +3,7 @@
 
 import { parsePageSelection, validatePageRangeSyntax } from '../../lib/page-range';
 import { MAX_MARGIN_MM, MAX_WIDTH_MM, MIN_WIDTH_MM } from './engine';
-import type { Placement } from './placement';
+import type { Placement } from '../../lib/image-place';
 
 export interface ImageSettings {
   placement: Placement;

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Pure geometry for add-image: corner/centre placement, aspect ratio and fitting inside a page.
+// Shared image geometry: corner/centre placement, aspect ratio and fitting inside a page.
+// add-image and sign-pdf reuse this so placement and limits cannot drift apart.
 // PDF points, origin bottom-left, before the page's own rotation is applied.
 
 export type Placement = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right' | 'centre';
