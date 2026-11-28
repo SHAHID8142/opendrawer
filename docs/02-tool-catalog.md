@@ -16,7 +16,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `create-pdf` | Blank page builder — count, A4/Letter, optional Latin title | pdf-lib | ●●● | Up to 500 pages. Full text layout lives in `text-to-pdf`; images and shapes are not placed. |
 | `images-to-pdf` | Photos/images → one PDF | pdf-lib | ●●● | Images are re-encoded; very large photos are downscaled with a notice. |
 | `text-to-pdf` | Text or simple Markdown → PDF | pdf-lib (Helvetica) | ●●● | Headings, bullets and paragraphs only; no bold/italic, links, tables or images. Latin only. A4, one font family, no custom margins. |
-| `scan-to-pdf` | Camera/photo pages → clean PDF | pdf.js canvas + pdf-lib | ●● | Grayscale/contrast/rotate only; **not** perspective correction or true deskew. |
+| `scan-to-pdf` | Photos of pages → one cleaned PDF | canvas cleanup + pdf-lib | ●● | Grayscale/contrast/quarter-turn only; **not** perspective correction or deskew. Pages are images, 50 photos / 25 MB caps. |
 | `html-to-pdf` | Print a local HTML file to PDF | browser print (sandboxed preview) | ● | Uses the browser's print dialog; headers, footers and backgrounds depend on it. Scripts stripped and blocked. |
 | `form-builder` | Create a fillable AcroForm | pdf-lib | ●● | Text fields, checkboxes, radios, dropdowns only; no calculations, no XFA. |
 
