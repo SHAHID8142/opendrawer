@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/compress-to-size/Tool';
+
+const title = 'Compress a PDF to a target size like 200 KB';
+const description =
+  'Shrink a PDF until it fits the size you need — a form portal limit, an email attachment, an upload cap. Starts lossless; rasterises pages only when it must, and tells you which happened.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Compress to a size',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'What does the tool try first?',
+    answer:
+      'A lossless rebuild that keeps text selectable. Only if that misses the target do pages get rasterised at lower detail until something fits, and the result always says which stage won.',
+  },
+  {
+    question: 'Why does the text become images sometimes?',
+    answer:
+      'Hitting a small size usually requires turning pages into JPEG pictures, which are far smaller than text and vector data. If a rasterised stage wins, the text can no longer be selected or searched.',
+  },
+  {
+    question: 'What if it cannot reach the target?',
+    answer:
+      'It says so and offers the smallest file it managed, with the original untouched on your device.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="compress-to-size"
+      breadcrumbLabel="Compress to a size"
+      heading="Compress to a size"
+      lead="Give a target in kilobytes — an email limit or a portal upload cap — and the tool tries progressively harder stages until the file fits, or honestly reports the closest it got."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'A target below the lossless floor is only reached by turning pages into images, so text stops being selectable and search.',
+            'Rasterised rebuilds stop at 100 pages and 40 megapixels per page; split a longer document first.',
+            'Password-protected PDFs are refused. Remove the password first.',
+            'Rasterised rebuilds do not carry bookmarks, form fields, or metadata into the new file.',
+            'Digital signatures stop being valid once the file is rebuilt.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="compress-to-size" />
+  </div>
+</Base>

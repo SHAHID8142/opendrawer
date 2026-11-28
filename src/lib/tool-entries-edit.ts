@@ -93,6 +93,17 @@ export const editTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'compress-to-size',
+    name: 'Compress to a size',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'convert',
+    short: 'Hit a target like 200 KB.',
+    blurb:
+      'Shrink a PDF until it fits the size you need, starting lossless and rasterising pages only when it must.',
+    status: 'live',
+  },
+  {
     id: 'protect-pdf',
     name: 'Protect PDF',
     category: 'Documents',

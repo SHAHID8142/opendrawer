@@ -22,6 +22,7 @@ export type GlyphKind =
   | 'ocr-pdf'
   | 'resize-pdf'
   | 'compress-pdf'
+  | 'compress-to-size'
   | 'protect-pdf'
   | 'unlock-pdf'
   | 'repair-pdf'
@@ -75,6 +76,8 @@ export const GLYPH_PATHS: Record<GlyphKind, string> = {
     '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M14 15H9v-5" /><path d="M16 3h5v5" /><path d="M21 3 9 15" />',
   'compress-pdf':
     '<path d="m14 10 7-7" /><path d="M20 10h-6V4" /><path d="m3 21 7-7" /><path d="M4 14h6v6" />',
+  'compress-to-size':
+    '<circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" />',
   'protect-pdf':
     '<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
   'unlock-pdf':
