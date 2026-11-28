@@ -30,7 +30,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `extract-pages` | Keep only chosen pages | pdf-lib | ●●● | — |
 | `delete-pages` | Remove chosen pages | pdf-lib | ●●● | Cannot delete every page (a PDF must have at least one). |
 | `reorder-pages` | Drag to reorder / reverse | pdf-lib | ●●● | Thumbnails render lazily; 1000+ page files are slow to preview. |
-| `duplicate-pages` | Copy pages within the document | pdf-lib | ●●● | — |
+| `duplicate-pages` | Copy pages within the document | pdf-lib | ●●● | Output capped at 1000 pages. Digital signatures stop being valid. |
 | `rotate-pdf` | Rotate all or selected pages | pdf-lib | ●●● | Rotation is metadata; some scanners bake rotation into the image. |
 | `insert-blank` | Insert blank pages at positions | pdf-lib | ●●● | Page size must be chosen. |
 | `crop-pdf` | Trim margins | pdf-lib | ●●● | Cropping hides, it does not delete content outside the box — say so. |

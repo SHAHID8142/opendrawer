@@ -82,6 +82,17 @@ export const coreTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'duplicate-pages',
+    name: 'Duplicate pages',
+    category: 'Documents',
+    group: 'Organise',
+    accent: 'convert',
+    short: 'Repeat chosen pages in place.',
+    blurb:
+      'Copy the pages you choose and insert each duplicate right after its original, without re-rendering a page.',
+    status: 'live',
+  },
+  {
     id: 'extract-pages',
     name: 'Extract pages',
     category: 'Documents',

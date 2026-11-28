@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/duplicate-pages/Tool';
+
+const title = 'Duplicate PDF pages: repeat chosen pages in place';
+const description =
+  'Copy the pages you choose and insert each duplicate right after its original. Pages are copied, not re-rendered, and nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Duplicate pages',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Where does the copy go?',
+    answer:
+      'Right after its original. Duplicating page 2 in a three-page file gives a four-page file with the pages 1, 2, 2, 3.',
+  },
+  {
+    question: 'Does duplicating change the page content?',
+    answer:
+      'No. Pages are copied, so text, images and rotation stay exactly as they were. The file gets longer, not different.',
+  },
+  {
+    question: 'Why is the save button disabled?',
+    answer:
+      'It enables once the range names at least one existing page. The range must stay inside the document and under 1000 pages of output.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="duplicate-pages"
+      breadcrumbLabel="Duplicate pages"
+      heading="Duplicate pages"
+      lead="Repeat a page without rebuilding the file: pick the pages, and each copy is inserted immediately after its original. Nothing is re-rendered."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'The output is capped at 1000 pages; split a very long document first.',
+            'Password-protected PDFs are refused. Remove the password first.',
+            'Pages are copied, not compressed, so the file size grows with every duplicate.',
+            'Bookmarks, form fields and document metadata are not carried into the new file.',
+            'Digital signatures stop being valid once the page count changes.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="duplicate-pages" />
+  </div>
+</Base>
