@@ -1534,4 +1534,28 @@ test.describe('UI-G8 and the file flow', () => {
     });
     expect(foreign, 'requests that left the origin').toEqual([]);
   });
+
+  test('runs the raster ladder in a worker for a tiny target', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+
+    await page.goto('/tools/compress-to-size');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#compress-size-input').setInputFiles({
+      name: 'one.pdf',
+      mimeType: 'application/pdf',
+      buffer: await createPdf(5),
+    });
+    await page.fill('#compress-size-target', '1');
+    await page.getByRole('button', { name: 'Compress to the target' }).click();
+    await expect(page.getByRole('status')).toContainText('Could not reach 1 KB', { timeout: 120_000 });
+    await expect(page.getByText('This tool could not reach 1 KB')).toBeVisible();
+
+    const origin = new URL(page.url()).origin;
+    const foreign = requests.filter((url) => {
+      if (url.startsWith('data:') || url.startsWith('blob:')) return false;
+      return new URL(url).origin !== origin;
+    });
+    expect(foreign, 'requests that left the origin').toEqual([]);
+  });
 });
