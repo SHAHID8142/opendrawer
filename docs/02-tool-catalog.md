@@ -18,7 +18,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `text-to-pdf` | Text or simple Markdown → PDF | pdf-lib (Helvetica) | ●●● | Headings, bullets and paragraphs only; no bold/italic, links, tables or images. Latin only. A4, one font family, no custom margins. |
 | `scan-to-pdf` | Photos of pages → one cleaned PDF | canvas cleanup + pdf-lib | ●● | Grayscale/contrast/quarter-turn only; **not** perspective correction or deskew. Pages are images, 50 photos / 25 MB caps. |
 | `html-to-pdf` | Print a local HTML file to PDF | browser print (sandboxed preview) | ● | Uses the browser's print dialog; headers, footers and backgrounds depend on it. Scripts stripped and blocked. |
-| `form-builder` | Create a fillable AcroForm | pdf-lib | ●● | Text fields, checkboxes, radios, dropdowns only; no calculations, no XFA. |
+| `form-builder` | Create a fillable AcroForm | pdf-lib | ●●● | Up to 20 stacked fields: text, checkboxes, dropdowns. No radios, calculations or XFA. Names must be unique Latin. |
 
 ## B. Organise (structure edits — lossless, the most reliable group)
 

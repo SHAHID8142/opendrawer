@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/form-builder/Tool';
+
+const title = 'Form builder: create a fillable PDF form';
+const description =
+  'Build a standard fillable AcroForm with named text lines, checkboxes and dropdowns, stacked on A4 or Letter pages. No accounts, no uploads.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Form builder',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Can people fill this in any viewer?',
+    answer:
+      'Yes. It is a standard AcroForm — the same field type most PDF software writes — so it fills in Adobe Reader, Preview, browsers, and this site’s own Fill forms tool.',
+  },
+  {
+    question: 'Can fields calculate totals or validate formats?',
+    answer:
+      'No. Calculations, validation scripts and XFA are out of scope on purpose: scripts inside PDFs are exactly what sanitise strips away.',
+  },
+  {
+    question: 'Why is there a field limit?',
+    answer:
+      'Fields stack down a single page, and about 20 fields fit legibly. Split a longer form across two documents.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="form-builder"
+      breadcrumbLabel="Form builder"
+      heading="Form builder"
+      lead="Create a standard fillable PDF form — named text lines, checkboxes and dropdowns — without a single upload."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Up to 20 fields stacked down one page; no multi-page flow.',
+            'Text lines, checkboxes and dropdowns only — no radios, signatures or calculations.',
+            'Field names are Latin letters, digits, spaces, dashes and underscores, and must be unique.',
+            'Dropdowns need at least two choices.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="form-builder" />
+  </div>
+</Base>

@@ -92,4 +92,15 @@ export const convertTools: ToolEntry[] = [
       'Convert the text layer of a PDF into a standalone HTML page with guessed headings and bullets.',
     status: 'live',
   },
+  {
+    id: 'form-builder',
+    name: 'Form builder',
+    category: 'Documents',
+    group: 'Create',
+    accent: 'create',
+    short: 'Text, checkbox, dropdown fields.',
+    blurb:
+      'Build a standard fillable AcroForm with named text lines, checkboxes and dropdowns on A4 or Letter.',
+    status: 'live',
+  },
 ];
