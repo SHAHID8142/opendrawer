@@ -253,6 +253,17 @@ export const editTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'resize-image',
+    name: 'Resize image',
+    category: 'Images',
+    group: 'Optimise & secure',
+    accent: 'images',
+    short: 'New pixel size, quality kept.',
+    blurb:
+      'Scale one image or a batch by percentage or fit it inside a width and height, keeping the aspect ratio.',
+    status: 'live',
+  },
+  {
     id: 'crop-image',
     name: 'Crop image',
     category: 'Images',

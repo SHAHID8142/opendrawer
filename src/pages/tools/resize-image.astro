@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/resize-image/Tool';
+
+const title = 'Resize images locally: percentage or fit within a box';
+const description =
+  'Scale one photo or a whole batch by percentage, or fit images inside a maximum width and height with the aspect ratio kept. Runs on your device with no upload.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Resize image',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Does resizing keep the aspect ratio?',
+    answer:
+      'Yes. Percent scaling scales both sides equally, and fit-within scales the image down until the longer side touches your box without overshooting the other.',
+  },
+  {
+    question: 'Why will it not enlarge beyond the original in fit mode?',
+    answer:
+      'Making an image bigger than it was adds no detail — it only softens the pixels. Use a percentage above 100 if you really need it.',
+  },
+  {
+    question: 'Can I resize a whole folder at once?',
+    answer:
+      'Yes, as a batch: choose several files, and the same rule is applied to each, with a ZIP download when more than one succeeds.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="resize-image"
+      breadcrumbLabel="Resize image"
+      heading="Resize images"
+      lead="Scale a photo or a whole batch to the pixels you need — by percentage or fitted inside a maximum width and height — without uploading anything."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Images up to 25 MB and 40 megapixels each; larger files are skipped with a reason.',
+            'Fit-within never enlarges — upscaling adds blur, not detail.',
+            'PNG stays lossless and can stay large; JPEG drops transparency and re-encoding removes EXIF metadata.',
+            'Animations keep only their first frame.',
+            'Quality, format and size rule are one choice per batch, not per image.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="resize-image" />
+  </div>
+</Base>
