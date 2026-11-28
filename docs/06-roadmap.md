@@ -75,7 +75,7 @@ single most-used tool on comparable sites, so it should lead this phase.
 - PWA install flow and a proper offline page.
 - Accessibility audit with a screen reader, not only Lighthouse.
 - Self-hosting guide (one-page deploy on any static host).
-- Public fixture corpus so contributors can test without sharing real documents.
+- Public fixture corpus: `npm run fixtures` writes synthetic documents to `tmp/fixtures/` for every refusal and pagination path.
 
 ## Deliberately deferred, possibly forever
 

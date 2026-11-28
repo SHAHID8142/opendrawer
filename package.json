@@ -12,6 +12,7 @@
     "dev": "astro dev",
     "prebuild": "node scripts/copy-ocr-assets.mjs",
     "build": "astro build",
+    "fixtures": "node scripts/build-fixtures.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "gate:tokens": "node scripts/gates/tokens.mjs",

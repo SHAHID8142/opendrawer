@@ -46,6 +46,7 @@ and every commit builds and passes the gates on its own.
 | --- | --- |
 | `npm run dev` | Astro dev server with HMR |
 | `npm run build` | Static build to `dist/` |
+| `npm run fixtures` | Write the synthetic test corpus to `tmp/fixtures/` (gitignored) |
 | `npm run preview` | Serve the build |
 | `npm run check` | `astro check` — TypeScript and template diagnostics |
 | `npm run gate:tokens` | UI-G1: no raw colour, px font-size, ms duration or inline style |
