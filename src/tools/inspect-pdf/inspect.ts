@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Pure structural PDF inspector: checks metadata, scripts, embedded files, forms, and page sizes.
 import { PDFDocument, PDFName } from 'pdf-lib';
-import { formatBytes } from '../../lib/format';
+import { formatBytes } from '../../lib/format.ts';
 import {
   buildPrivacyFlags,
   countEmbeddedFiles,
@@ -14,7 +14,7 @@ import {
   type FlagSeverity,
   type MetadataSummary,
   type PrivacyFlag,
-} from './pdf-features';
+} from './pdf-features.ts';
 
 export type { FlagSeverity, PrivacyFlag };
 
