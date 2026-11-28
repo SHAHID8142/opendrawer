@@ -1451,4 +1451,33 @@ test.describe('UI-G8 and the file flow', () => {
     await expect(page.locator('#render-progress')).toBeHidden();
     await expect(page.getByRole('status')).toContainText('Rendering cancelled.');
   });
+
+  test('compares two PDF versions and lists the changed lines', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+
+    await page.goto('/tools/compare-pdf');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#compare-left-input').setInputFiles({
+      name: 'old.pdf',
+      mimeType: 'application/pdf',
+      buffer: await createPdf(1),
+    });
+    await page.locator('#compare-right-input').setInputFiles({
+      name: 'new.pdf',
+      mimeType: 'application/pdf',
+      buffer: await createPdf(1, { labelPrefix: 'Revised' }),
+    });
+    await page.getByRole('button', { name: 'Compare the files' }).click();
+    await expect(page.getByRole('status')).toContainText('1 added, 1 removed', { timeout: 60_000 });
+    await expect(page.getByText('+ Revised 1')).toBeVisible();
+    await expect(page.getByText('− Page 1')).toBeVisible();
+
+    const origin = new URL(page.url()).origin;
+    const foreign = requests.filter((url) => {
+      if (url.startsWith('data:') || url.startsWith('blob:')) return false;
+      return new URL(url).origin !== origin;
+    });
+    expect(foreign, 'requests that left the origin').toEqual([]);
+  });
 });

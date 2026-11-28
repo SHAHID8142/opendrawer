@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Line diff for the text-diff tool. Pure, bounded and dependency-free.
+// Line diff shared by text-diff and compare-pdf. Pure, bounded and dependency-free.
 
 export type DiffKind = 'equal' | 'added' | 'removed';
 

@@ -83,7 +83,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `sanitise-pdf` | Strip JavaScript, embedded files, XFA, metadata, attachments | pdf-lib rebuild + annotation strip | ●●● | Reports exactly what was removed. Bookmarks and form fields do not survive; external links kept unless requested. |
 | `repair-pdf` | Recover a damaged file | qpdf WASM | ●● | Cannot recover content that is physically missing. |
 | `flatten-pdf` | Bake forms and annotations into the page | pdf-lib | ●●● | The result is no longer fillable. |
-| `compare-pdf` | Text-level diff of two PDFs | pdf.js | ●● | Text only; images and layout changes are not compared. |
+| `compare-pdf` | Text-level diff of two PDFs | pdf.js + local diff | ●● | Text only; images and layout changes are not compared. 200 pages and ~1000 diff lines per side. |
 | `inspect-pdf` | Page count, sizes, fonts, images, encryption, metadata, signatures | pdf-lib + own parser | ●●● | Read-only. Useful as a "before you send this" privacy check. |
 | `edit-metadata` | Edit or remove title/author/dates | pdf-lib | ●●● | Existing XMP metadata may need a second pass. |
 | `watermark-pdf` | Text or image watermark, tiled or single | pdf-lib | ●●● | Added as a new layer; not removable by this app. |

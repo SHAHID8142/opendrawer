@@ -279,4 +279,15 @@ export const editTools: ToolEntry[] = [
       'Place your signature image or a typed name on chosen pages — a visible mark, clearly not a certified signature.',
     status: 'live',
   },
+  {
+    id: 'compare-pdf',
+    name: 'Compare PDF',
+    category: 'Documents',
+    group: 'Inspect',
+    accent: 'inspect',
+    short: 'Two versions, line diff.',
+    blurb:
+      'Read the text of two PDF versions and see exactly which lines were added or removed. Text only.',
+    status: 'live',
+  },
 ];

@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/compare-pdf/Tool';
+
+const title = 'Compare two PDFs: find the text differences';
+const description =
+  'Read the text of two PDF versions and see exactly which lines were added or removed. Text only, with the limits stated. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Compare PDF',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Does it compare layout, images or formatting?',
+    answer:
+      'No. It compares the selectable text of the two files, line by line. Different fonts, moved images or changed margins are invisible to it when the words stay the same.',
+  },
+  {
+    question: 'Why does it say a file has no text?',
+    answer:
+      'Scanned pages are photographs, so there is no text layer to read. Run the OCR tool on both files first, then compare the recognised text.',
+  },
+  {
+    question: 'How large can the files be?',
+    answer:
+      'Up to 200 pages each and about 1000 diff lines. Longer documents should be split and compared in parts.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="compare-pdf"
+      breadcrumbLabel="Compare PDF"
+      heading="Compare PDF"
+      lead="Put two versions side by side and see exactly which text lines were added or removed. Text only, and honest about it."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Text only: images, layout, fonts and formatting are not compared.',
+            'Scanned pages have no text layer; recognise their text first or nothing can be compared.',
+            'Up to 200 pages and about 1000 diff lines per side.',
+            'Password-protected PDFs are refused. Remove the password first.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="compare-pdf" />
+  </div>
+</Base>

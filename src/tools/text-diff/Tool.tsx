@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { bytesToBlob } from '../../lib/blob';
 import { downloadBlob } from '../../lib/download';
 import { DiffView } from './DiffView';
-import { diffLines, toUnified, type DiffSummary } from './diff';
+import { diffLines, toUnified, type DiffSummary } from '../../lib/diff-lines.ts';
 
 type Result = { ok: true; diff: DiffSummary } | { ok: false; message: string } | null;
 

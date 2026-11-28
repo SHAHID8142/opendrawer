@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Renders the line diff with old/new line numbers and a change marker.
-import type { DiffLine } from './diff';
+import type { DiffLine } from '../../lib/diff-lines.ts';
 
 interface Props {
   lines: DiffLine[];

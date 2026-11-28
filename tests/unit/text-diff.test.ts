@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { diffLines, MAX_LINES, toUnified } from '../../src/tools/text-diff/diff.ts';
+import { diffLines, MAX_LINES, toUnified } from '../../src/lib/diff-lines.ts';
 
 const options = { ignoreCase: false, ignoreTrailingWhitespace: false };
 
