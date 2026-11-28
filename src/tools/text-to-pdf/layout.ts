@@ -91,7 +91,7 @@ export function layoutLines(blocks: TextBlock[], measure: (text: string, size: n
   const columnWidth = PAGE_WIDTH_PT - MARGIN_PT * 2;
   const lines: LaidLine[] = [];
   let overflow = false;
-  const push = (text: string, size: number, kind: TextBlock['kind'], spaceBefore: number, bold: boolean) => {
+  const push = (text: string, size: number, spaceBefore: number, bold: boolean) => {
     const wrapped = wrapLine(text, columnWidth, (sample) => measure(sample, size, bold));
     overflow = overflow || wrapped.overflow;
     for (const [index, part] of wrapped.lines.entries()) {
@@ -101,20 +101,20 @@ export function layoutLines(blocks: TextBlock[], measure: (text: string, size: n
   for (const block of blocks) {
     switch (block.kind) {
       case 'heading1':
-        push(block.lines[0] ?? '', BASE_SIZE_PT * 1.8, 'heading1', 18, true);
+        push(block.lines[0] ?? '', BASE_SIZE_PT * 1.8, 18, true);
         break;
       case 'heading2':
-        push(block.lines[0] ?? '', BASE_SIZE_PT * 1.45, 'heading2', 14, true);
+        push(block.lines[0] ?? '', BASE_SIZE_PT * 1.45, 14, true);
         break;
       case 'heading3':
-        push(block.lines[0] ?? '', BASE_SIZE_PT * 1.2, 'heading3', 12, true);
+        push(block.lines[0] ?? '', BASE_SIZE_PT * 1.2, 12, true);
         break;
       case 'bullet':
-        push(`•  ${block.lines[0] ?? ''}`, BASE_SIZE_PT, 'bullet', 4, false);
-        for (const extra of block.lines.slice(1)) push(`   ${extra}`, BASE_SIZE_PT, 'bullet', 0, false);
+        push(`•  ${block.lines[0] ?? ''}`, BASE_SIZE_PT, 4, false);
+        for (const extra of block.lines.slice(1)) push(`   ${extra}`, BASE_SIZE_PT, 0, false);
         break;
       case 'paragraph':
-        push(block.lines.join(' '), BASE_SIZE_PT, 'paragraph', 8, false);
+        push(block.lines.join(' '), BASE_SIZE_PT, 8, false);
         break;
     }
   }

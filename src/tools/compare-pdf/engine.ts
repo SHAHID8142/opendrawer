@@ -32,8 +32,6 @@ export type CompareResult =
 
 /** The pure half: diff two extracted texts with the shared line limits. */
 export function diffPdfTexts(
-  leftName: string,
-  rightName: string,
   leftText: string,
   rightText: string,
   options: CompareOptions,
@@ -67,7 +65,7 @@ export async function comparePdfs(
   if (!rightText.ok) {
     return { ok: false, code: rightText.code, message: `Second file: ${rightText.message}` };
   }
-  const diff = diffPdfTexts(left.name, right.name, leftText.text, rightText.text, options);
+  const diff = diffPdfTexts(leftText.text, rightText.text, options);
   if (!diff.ok) return diff;
   return { ...diff, leftPages: leftText.pageCount, rightPages: rightText.pageCount };
 }

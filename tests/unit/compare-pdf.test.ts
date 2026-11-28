@@ -10,7 +10,7 @@ import { diffPdfTexts } from '../../src/tools/compare-pdf/engine.ts';
 const options = { ignoreCase: false, ignoreTrailingWhitespace: true };
 
 test('finds no differences between identical texts', () => {
-  const result = diffPdfTexts('a.pdf', 'b.pdf', 'alpha\nbeta', 'alpha\nbeta', options);
+  const result = diffPdfTexts('alpha\nbeta', 'alpha\nbeta', options);
   assert.equal(result.ok, true);
   if (!result.ok) return;
   assert.equal(result.diff.added, 0);
@@ -19,7 +19,7 @@ test('finds no differences between identical texts', () => {
 });
 
 test('reports added and removed lines between versions', () => {
-  const result = diffPdfTexts('old.pdf', 'new.pdf', 'alpha\nbeta', 'alpha\ngamma\ndelta', options);
+  const result = diffPdfTexts('alpha\nbeta', 'alpha\ngamma\ndelta', options);
   assert.equal(result.ok, true);
   if (!result.ok) return;
   assert.equal(result.diff.removed, 1);
@@ -27,11 +27,11 @@ test('reports added and removed lines between versions', () => {
 });
 
 test('case and trailing-space rules follow the options', () => {
-  const strict = diffPdfTexts('a.pdf', 'b.pdf', 'Hello', 'hello', options);
+  const strict = diffPdfTexts('Hello', 'hello', options);
   assert.equal(strict.ok, true);
   if (!strict.ok) return;
   assert.equal(strict.diff.unchanged, 0);
-  const loose = diffPdfTexts('a.pdf', 'b.pdf', 'Hello', 'hello', { ignoreCase: true, ignoreTrailingWhitespace: true });
+  const loose = diffPdfTexts('Hello', 'hello', { ignoreCase: true, ignoreTrailingWhitespace: true });
   assert.equal(loose.ok, true);
   if (!loose.ok) return;
   assert.equal(loose.diff.unchanged, 1);
@@ -39,7 +39,7 @@ test('case and trailing-space rules follow the options', () => {
 
 test('an over-long side is refused with the line cap named', () => {
   const big = 'line\n'.repeat(MAX_LINES * 200 + 1);
-  const result = diffPdfTexts('a.pdf', 'b.pdf', big, 'alpha', options);
+  const result = diffPdfTexts(big, 'alpha', options);
   assert.equal(result.ok, false);
   if (!result.ok) assert.equal(result.code, 'TOO_MANY_LINES');
 });

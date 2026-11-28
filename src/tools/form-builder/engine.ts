@@ -62,7 +62,7 @@ export function nameError(name: string): string | null {
 }
 
 export async function buildFormPdf(
-  input: FormBuilderFileInput,
+  _input: FormBuilderFileInput,
   options: FormBuilderOptions,
 ): Promise<FormBuilderResult> {
   if (options.fields.length === 0) {

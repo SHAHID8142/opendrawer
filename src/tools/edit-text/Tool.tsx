@@ -30,8 +30,6 @@ export default function Tool() {
   useEffect(() => setReady(true), []);
   const busy = phase === 'working';
 
-  const regionError =
-    replacement.length === 0 && selected !== null ? 'Type the replacement text.' : null;
   const lengthError = replacement.length > MAX_REPLACEMENT_LENGTH ? `Keep it under ${MAX_REPLACEMENT_LENGTH} characters.` : null;
   const currentPage = pages.find((page) => page.pageNumber === pageNumber) ?? null;
   const canRun =
@@ -146,7 +144,6 @@ export default function Tool() {
 
   const scale = currentPage ? Math.min(1.6, 900 / currentPage.width) : 1;
   const canvasWidth = currentPage ? Math.ceil(currentPage.width * scale) : 0;
-  const canvasHeight = currentPage ? Math.ceil(currentPage.height * scale) : 0;
 
   return (
     <div className="stack" data-ready={ready ? 'true' : 'false'}>

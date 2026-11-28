@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { FileDrop } from '../../components/FileDrop';
 import { decodeImageFile } from '../../lib/decode-image';
-import { downloadBlob } from '../../lib/download';
 import { formatBytes } from '../../lib/format';
 import { byteLimitMessage } from '../../lib/image-format';
 import { zipStore } from '../../lib/zip';

@@ -33,7 +33,6 @@ export interface SuggestSource {
 
 export const MAX_SUGGESTIONS = 8;
 const MAX_NEAR_STEMS = 400;
-const MAX_FORMS_PER_STEM = 40;
 
 export class Suggester {
   private readonly source: SuggestSource;

@@ -46,7 +46,6 @@ const MAX_FORMS_PER_STEM = 40;
 export class HunspellEngine {
   readonly id: string;
   private readonly affix: AffixFile;
-  private readonly codec: FlagCodec;
   private readonly words: Map<string, string>;
   private readonly stems: string[];
   private readonly byLength = new Map<number, number[]>();
@@ -59,7 +58,6 @@ export class HunspellEngine {
   constructor(source: DictionarySource) {
     this.id = source.id;
     this.affix = source.affix;
-    this.codec = source.codec;
     this.words = source.words;
     this.stems = [...source.words.keys()];
     this.stems.forEach((stem, index) => {

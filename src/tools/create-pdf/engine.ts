@@ -35,7 +35,7 @@ function failure(code: CreatePdfErrorCode, message: string): CreatePdfResult {
 }
 
 export async function createPdfDocument(
-  input: CreatePdfFileInput,
+  _input: CreatePdfFileInput,
   options: CreatePdfOptions,
 ): Promise<CreatePdfResult> {
   if (!Number.isInteger(options.pageCount) || options.pageCount < MIN_PAGES || options.pageCount > MAX_PAGES) {

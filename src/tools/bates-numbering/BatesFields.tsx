@@ -2,7 +2,7 @@
 // The label fieldset for bates-numbering: prefix, suffix, start, padding, size and corner,
 // with a live first/last preview.
 
-import { MAX_STAMP_MARGIN_MM, MAX_STAMP_SIZE_PT, MIN_STAMP_SIZE_PT, type TextPlacement } from '../../lib/text-stamp.ts';
+import { MAX_STAMP_SIZE_PT, MIN_STAMP_SIZE_PT, type TextPlacement } from '../../lib/text-stamp.ts';
 import { composeBatesLabel, MAX_BATES_PREFIX } from './engine';
 
 interface Props {

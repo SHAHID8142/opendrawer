@@ -7,7 +7,7 @@ import { bytesToBlob } from '../../lib/blob';
 import { downloadBlob } from '../../lib/download';
 import { parseExplicitPages, parsePageSelection, togglePageInRange, validatePageRangeSyntax } from '../../lib/page-range';
 import { countPdfPages } from '../../lib/pdf';
-import { MAX_STAMP_MARGIN_MM, MAX_STAMP_SIZE_PT, MIN_STAMP_SIZE_PT, type TextPlacement } from '../../lib/text-stamp.ts';
+import { MAX_STAMP_SIZE_PT, MIN_STAMP_SIZE_PT, type TextPlacement } from '../../lib/text-stamp.ts';
 import { DateOptionsFields } from './DateOptionsFields';
 import { addDateStamp, formatDate, type DateStyle } from './engine';
 

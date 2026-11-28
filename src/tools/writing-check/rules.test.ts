@@ -5,10 +5,6 @@ import assert from 'node:assert/strict';
 
 import { applyClearFixes, mechanicalIssues, writingStats } from './rules.ts';
 
-function ids(text: string) {
-  return mechanicalIssues(text).map((issue) => issue.ruleId);
-}
-
 test('flags a repeated word and suggests removing the duplicate', () => {
   const issues = mechanicalIssues('This is the the report.');
   const repeated = issues.find((issue) => issue.ruleId === 'repeated-word');
