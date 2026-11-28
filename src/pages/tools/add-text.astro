@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/add-text/Tool';
+
+const title = 'Add text to PDF pages: stamp a line anywhere';
+const description =
+  'Write a line of text on chosen pages of a PDF — a header, a note, a page label — with a set size, margin and position. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Add text',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which characters can I use?',
+    answer:
+      'Latin letters, digits and punctuation. The built-in Helvetica font carries no other scripts yet; characters outside that range are refused with the exact offending characters named.',
+  },
+  {
+    question: 'Can I remove the text again afterwards?',
+    answer:
+      'No. The line is drawn into the page content, like text from a typewriter. Keep your original file if you might change your mind.',
+  },
+  {
+    question: 'What happens if the line is too wide?',
+    answer:
+      'The result tells you exactly how many pages could not fit the line at that size, so you can reduce the size or shorten the text and try again.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="add-text"
+      breadcrumbLabel="Add text"
+      heading="Add text"
+      lead="Stamp a line of text — a header, a note, a case number — onto the pages you choose, in a size and corner you control. Nothing is uploaded."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Latin characters only; non-Latin scripts need an embedded font that is not built in yet.',
+            'One text line per run, in black, in a preset corner or the centre — not free placement by clicking.',
+            'Pages stored with a rotation flag show the text rotated with the page.',
+            'The text cannot be removed again; keep the original file.',
+            'Digital signatures stop being valid, because the file is rewritten.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="add-text" />
+  </div>
+</Base>

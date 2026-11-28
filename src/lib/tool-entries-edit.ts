@@ -71,6 +71,17 @@ export const editTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'add-text',
+    name: 'Add text',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'convert',
+    short: 'Stamp a line of text.',
+    blurb:
+      'Write a line of text in a corner or the centre of chosen pages, with a set size and margin.',
+    status: 'live',
+  },
+  {
     id: 'ocr-pdf',
     name: 'OCR PDF',
     category: 'Documents',

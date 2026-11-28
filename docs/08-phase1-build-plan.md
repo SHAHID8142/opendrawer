@@ -6,10 +6,10 @@ asking questions.
 
 **Current state (November 2026):** steps 0–2 are done — the Astro shell, the design system and
 `inspect-pdf` are live, `pdf-to-image` followed as the first Wave 1 tool, and `images-to-pdf`
-now covers the pdf-lib creation path, and `merge-pdf` starts the Organise group, followed by `split-pdf`, `rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `page-numbers`, `watermark-pdf`, `crop-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `ocr-pdf`, `resize-pdf`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `n-up-pdf`, `edit-metadata`, `split-by-bookmarks`, `redact-pdf`, `booklet-pdf`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image` and `favicon-generator`. Forty-two tools are live:
+now covers the pdf-lib creation path, and `merge-pdf` starts the Organise group, followed by `split-pdf`, `rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `page-numbers`, `watermark-pdf`, `crop-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `add-text`, `ocr-pdf`, `resize-pdf`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `n-up-pdf`, `edit-metadata`, `split-by-bookmarks`, `redact-pdf`, `booklet-pdf`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image` and `favicon-generator`. Forty-two tools are live:
 **wave 1 is complete** (with `split-each-page` folded into `split-pdf`), and the image and text
 toolkits shipped ahead of their phases. The open work is the wave-2 editors (`edit-text`,
-`add-text`, `annotate`, `whiteout`, `sign-pdf`, `date-stamp`, `compare-pdf`, `stamp-pdf`,
+`annotate`, `whiteout`, `sign-pdf`, `date-stamp`, `compare-pdf`, `stamp-pdf`,
 `bates-numbering`, `insert-blank`, `attachments`), the wave-3 converters, and the queued
 uploaded-file previews. This document stays the ordering; update it when a step lands.
 
@@ -102,8 +102,11 @@ Each item is one folder under `src/tools/<id>/` and one line in `registry.ts`.
 Per `06-roadmap.md`. Wave 2 begins with `edit-text`, which needs the coordinate transform from
 Step 1 and a text-layer overlay; wave 3 adds Tesseract and the conversion tools.
 
-**Queued for next phase (tool pages `/tools/<slug>`):**
-- [ ] **Uploaded file previews:** Add lightweight local previews (on-demand PDF page thumbnails via PDF.js and image thumbnails via `FileList`) across tool pages, freeing canvas buffers explicitly after render.
+**Done (was queued): uploaded file previews.** Every tool page shows them through `FileDrop`,
+which mounts the shared `UploadedPreview` studio (`src/components/UploadedPreview.tsx` +
+`src/lib/preview.ts`): on-demand PDF page thumbnails via PDF.js with incremental
+"load next pages" batches, image galleries, click-to-toggle page selection, and explicit
+object-URL revocation plus canvas buffer release after render.
 
 ---
 
