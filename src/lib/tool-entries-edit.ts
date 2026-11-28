@@ -126,61 +126,6 @@ export const editTools: ToolEntry[] = [
     status: 'live',
   },
   {
-    id: 'compress-pdf',
-    name: 'Compress PDF',
-    category: 'Documents',
-    group: 'Edit',
-    accent: 'convert',
-    short: 'Squeeze a PDF without losing quality.',
-    blurb:
-      'Shrink a PDF losslessly by rebuilding its streams; images are not resampled.',
-    status: 'live',
-  },
-  {
-    id: 'compress-to-size',
-    name: 'Compress to a size',
-    category: 'Documents',
-    group: 'Edit',
-    accent: 'convert',
-    short: 'Hit a target like 200 KB.',
-    blurb:
-      'Shrink a PDF until it fits the size you need, starting lossless and rasterising pages only when it must.',
-    status: 'live',
-  },
-  {
-    id: 'protect-pdf',
-    name: 'Protect PDF',
-    category: 'Documents',
-    group: 'Edit',
-    accent: 'convert',
-    short: 'Encrypt with a password.',
-    blurb:
-      'Encrypt a PDF with an AES-256 password that never leaves the tab.',
-    status: 'live',
-  },
-  {
-    id: 'unlock-pdf',
-    name: 'Unlock PDF',
-    category: 'Documents',
-    group: 'Edit',
-    accent: 'convert',
-    short: 'Remove a known password.',
-    blurb:
-      'Remove a password you already know, with no cracking or guessing.',
-    status: 'live',
-  },
-  {
-    id: 'sanitise-pdf',
-    name: 'Sanitise PDF',
-    category: 'Documents',
-    group: 'Edit',
-    accent: 'convert',
-    short: 'Strip scripts, attachments, XFA.',
-    blurb:
-      'Rebuild a PDF without JavaScript, open actions, embedded files, XFA, launch annotations and metadata, and see exactly what was removed.',
-    status: 'live',
-  },
-  {
     id: 'repair-pdf',
     name: 'Repair PDF',
     category: 'Documents',
@@ -288,6 +233,17 @@ export const editTools: ToolEntry[] = [
     short: 'Two versions, line diff.',
     blurb:
       'Read the text of two PDF versions and see exactly which lines were added or removed. Text only.',
+    status: 'live',
+  },
+  {
+    id: 'whiteout',
+    name: 'Whiteout',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'delete',
+    short: 'Paint over, not remove.',
+    blurb:
+      'Paint white boxes over parts of a page for clean prints. Cosmetic only — the content underneath stays in the file; Redact removes it.',
     status: 'live',
   },
 ];

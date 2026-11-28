@@ -99,3 +99,32 @@
   background: var(--color-redact);
 }
 
+
+.whiteout-stage {
+  position: relative;
+  margin-block: var(--space-3);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  user-select: none;
+}
+
+.whiteout-stage canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.whiteout-overlay {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* The preview box reads as white paint on the page; a border keeps it visible. */
+.whiteout-box {
+  position: absolute;
+  background: var(--color-bg);
+  border: 1px dashed var(--color-border-subtle);
+}

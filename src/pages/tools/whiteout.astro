@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/whiteout/Tool';
+
+const title = 'Whiteout PDF areas: paint over content visually';
+const description =
+  'Paint white boxes over parts of a PDF page — visual cleanup only. The content underneath stays in the file; use Redact when it must be destroyed. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Whiteout',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Does whiteout remove the content?',
+    answer:
+      'No, and it never claims to. It paints an opaque white rectangle over the page. The text underneath is still in the file — copy-paste, search and text extraction will find it. When content must be destroyed, use the Redact tool instead.',
+  },
+  {
+    question: 'What is it good for, then?',
+    answer:
+      'Visual cleanup: covering scribbles, stamps, scanner artefacts or notes on pages you will print or present, where a clean look matters more than what is stored underneath.',
+  },
+  {
+    question: 'Why does the preview box have a dashed border?',
+    answer:
+      'So you can see the painted area on a white page. The exported box is plain white with no border.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="whiteout"
+      breadcrumbLabel="Whiteout"
+      heading="Whiteout"
+      lead="Paint white over parts of a page — a visual fix for prints and presentations. The content underneath stays in the file; Redact is the tool that removes it."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Whiteout does not remove anything: the covered text stays selectable, searchable and extractable.',
+            'It is not redaction. Use Redact when content must be destroyed.',
+            'Boxes are plain white rectangles; they cannot be moved or removed afterwards.',
+            'Password-protected PDFs are refused. Remove the password first.',
+            'Digital signatures stop being valid, because the file is rewritten.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="whiteout" />
+  </div>
+</Base>

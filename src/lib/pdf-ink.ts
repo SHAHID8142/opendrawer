@@ -13,3 +13,6 @@ export const PDF_WATERMARK_INK = rgb(0.36, 0.33, 0.28);
 /** True black for redaction, both the canvas fill and the PDF rectangle. Never soften it. */
 export const REDACT_FILL = 'rgb(0, 0, 0)';
 export const PDF_REDACT_INK = rgb(0, 0, 0);
+
+/** White paint for the whiteout tool: a cover, never a removal. */
+export const PDF_WHITEOUT_FILL = rgb(1, 1, 1);

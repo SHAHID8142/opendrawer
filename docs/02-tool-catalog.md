@@ -47,7 +47,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `add-text` | Stamp a text line in a corner or centre | pdf-lib (Helvetica) | ●●● | Latin characters only; one line per run, black, preset positions; a too-wide line is reported per page. Not removable afterwards. |
 | `add-image` | Place an image or logo | pdf-lib | ●●● | PNG/JPEG; other formats are converted first and may lose transparency. |
 | `annotate` | Highlight, underline, strikethrough, shapes, freehand, sticky notes | pdf.js overlay + pdf-lib | ●●● | Annotations can be flattened into the page or kept as editable annotations. |
-| `whiteout` | Cover an area with the page colour | pdf-lib | ●● | Cosmetic only — **not** redaction (content remains extractable). Labelled as such. |
+| `whiteout` | Cover an area with white by free-draw | pdf-lib | ●● | Cosmetic only — **not** redaction (content remains selectable and extractable). Every surface says so and points to Redact. |
 | `sign-pdf` | Place a signature image or typed name | pdf-lib (Helvetica) | ●●● | **Not** a certified e-signature: proves nothing about identity, detects no tampering. PNG/JPEG at 15–120 mm; Latin typed names. Not removable afterwards. |
 | `fill-forms` | Fill AcroForm fields, then flatten | pdf-lib | ●● | XFA forms (some government PDFs) are unsupported and detected explicitly. |
 | `date-stamp` | Print a date on chosen pages (3 styles) | pdf-lib (Helvetica) | ●●● | A label from your device's calendar, not a trusted timestamp. Black text, preset corner. Not removable afterwards. |
