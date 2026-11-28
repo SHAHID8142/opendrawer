@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The text fieldset for add-text: the line, its size, margin and preset position.
 
-import { MAX_MARGIN_MM, MAX_SIZE_PT, MAX_TEXT_LENGTH, MIN_SIZE_PT, type TextPlacement } from './placement.ts';
+import {
+  MAX_STAMP_MARGIN_MM,
+  MAX_STAMP_SIZE_PT,
+  MIN_STAMP_SIZE_PT,
+  type TextPlacement,
+} from '../../lib/text-stamp.ts';
+import { MAX_TEXT_LENGTH } from './engine';
 
 interface Props {
   text: string;
@@ -71,8 +77,8 @@ export function TextOptionsFields({
             className="input"
             type="number"
             inputMode="numeric"
-            min={MIN_SIZE_PT}
-            max={MAX_SIZE_PT}
+            min={MIN_STAMP_SIZE_PT}
+            max={MAX_STAMP_SIZE_PT}
             value={sizePt}
             aria-invalid={sizeError ? 'true' : undefined}
             onChange={(event) => onSizeChange(event.target.value)}
@@ -88,7 +94,7 @@ export function TextOptionsFields({
             type="number"
             inputMode="numeric"
             min="0"
-            max={MAX_MARGIN_MM}
+            max={MAX_STAMP_MARGIN_MM}
             value={marginMm}
             aria-invalid={marginError ? 'true' : undefined}
             onChange={(event) => onMarginChange(event.target.value)}

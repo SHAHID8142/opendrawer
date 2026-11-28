@@ -1,19 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Draws a text line onto chosen pages in a Helvetica font. The text becomes part of the
-// page content stream: it is not a removable layer and not redaction.
+// Validates a text-stamp request for add-text and delegates the drawing to lib/text-stamp.
 
-import { grayscale, PDFDocument, StandardFonts } from 'pdf-lib';
+import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
-import { MM_TO_PT } from '../add-image/engine.ts';
 import {
-  MAX_MARGIN_MM,
-  MAX_SIZE_PT,
-  MAX_TEXT_LENGTH,
-  MIN_SIZE_PT,
+  MAX_STAMP_MARGIN_MM,
+  MAX_STAMP_SIZE_PT,
+  MIN_STAMP_SIZE_PT,
+  STAMP_MM_TO_PT,
   nonLatinSample,
-  placeText,
+  stampText,
   type TextPlacement,
-} from './placement.ts';
+} from '../../lib/text-stamp.ts';
 
 export interface AddTextFileInput {
   name: string;
@@ -43,6 +41,8 @@ export type AddTextResult =
   | { ok: true; bytes: Uint8Array; placed: number; overflowPages: number }
   | { ok: false; code: AddTextErrorCode; message: string };
 
+export const MAX_TEXT_LENGTH = 200;
+
 function failure(code: AddTextErrorCode, message: string): AddTextResult {
   return { ok: false, code, message };
 }
@@ -70,15 +70,15 @@ export async function addTextToPdf(
   }
   if (
     !Number.isFinite(options.sizePt) ||
-    options.sizePt < MIN_SIZE_PT ||
-    options.sizePt > MAX_SIZE_PT ||
+    options.sizePt < MIN_STAMP_SIZE_PT ||
+    options.sizePt > MAX_STAMP_SIZE_PT ||
     !Number.isFinite(options.marginMm) ||
     options.marginMm < 0 ||
-    options.marginMm > MAX_MARGIN_MM
+    options.marginMm > MAX_STAMP_MARGIN_MM
   ) {
     return failure(
       'INVALID_OPTIONS',
-      `Choose a size between ${MIN_SIZE_PT} and ${MAX_SIZE_PT} points and a margin up to ${MAX_MARGIN_MM} mm.`,
+      `Choose a size between ${MIN_STAMP_SIZE_PT} and ${MAX_STAMP_SIZE_PT} points and a margin up to ${MAX_STAMP_MARGIN_MM} mm.`,
     );
   }
   if (!looksLikePdf(input.bytes)) {
@@ -114,23 +114,14 @@ export async function addTextToPdf(
   }
 
   try {
-    const font = await pdf.embedFont(StandardFonts.Helvetica);
-    const marginPt = options.marginMm * MM_TO_PT;
-    let overflowPages = 0;
-    for (const pageNumber of unique) {
-      const page = pdf.getPage(pageNumber - 1);
-      const box = page.getCropBox();
-      const textWidth = font.widthOfTextAtSize(text, options.sizePt);
-      const spot = placeText(box, textWidth, options.sizePt, marginPt, options.placement);
-      if (spot.overflows) overflowPages += 1;
-      page.drawText(text, {
-        x: spot.x,
-        y: spot.y,
-        size: options.sizePt,
-        font,
-        color: grayscale(0),
-      });
-    }
+    const overflowPages = await stampText({
+      pdf,
+      text,
+      sizePt: options.sizePt,
+      marginPt: options.marginMm * STAMP_MM_TO_PT,
+      pages: unique,
+      placement: options.placement,
+    });
     return { ok: true, bytes: await pdf.save(), placed: unique.length, overflowPages };
   } catch {
     return failure('FAILED', 'The text could not be written onto the pages. Try a smaller size.');

@@ -4,12 +4,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument } from 'pdf-lib';
 
-import { addTextToPdf } from '../../src/tools/add-text/engine.ts';
+import { addTextToPdf, MAX_TEXT_LENGTH } from '../../src/tools/add-text/engine.ts';
 import {
-  MAX_TEXT_LENGTH,
   nonLatinSample,
   placeText,
-} from '../../src/tools/add-text/placement.ts';
+} from '../../src/lib/text-stamp.ts';
 
 const BOX = { x: 0, y: 0, width: 595, height: 842 };
 const MARGIN = 42.52; // 15 mm in points

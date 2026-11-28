@@ -7,16 +7,9 @@ import { bytesToBlob } from '../../lib/blob';
 import { downloadBlob } from '../../lib/download';
 import { parseExplicitPages, parsePageSelection, togglePageInRange, validatePageRangeSyntax } from '../../lib/page-range';
 import { countPdfPages } from '../../lib/pdf';
-import { addTextToPdf } from './engine';
+import { addTextToPdf, MAX_TEXT_LENGTH } from './engine';
 import { TextOptionsFields } from './TextOptionsFields';
-import {
-  MAX_MARGIN_MM,
-  MAX_SIZE_PT,
-  MAX_TEXT_LENGTH,
-  MIN_SIZE_PT,
-  nonLatinSample,
-  type TextPlacement,
-} from './placement.ts';
+import { MAX_STAMP_MARGIN_MM, MAX_STAMP_SIZE_PT, MIN_STAMP_SIZE_PT, nonLatinSample, type TextPlacement } from '../../lib/text-stamp.ts';
 
 type Phase = 'idle' | 'working' | 'done' | 'error';
 
@@ -48,12 +41,12 @@ export default function Tool() {
           ? `The built-in font covers Latin letters only; remove: ${offenders.join(' ')}`
           : null;
   const sizeError =
-    !Number.isFinite(parsedSize) || parsedSize < MIN_SIZE_PT || parsedSize > MAX_SIZE_PT
-      ? `Size must be ${MIN_SIZE_PT}–${MAX_SIZE_PT} points.`
+    !Number.isFinite(parsedSize) || parsedSize < MIN_STAMP_SIZE_PT || parsedSize > MAX_STAMP_SIZE_PT
+      ? `Size must be ${MIN_STAMP_SIZE_PT}–${MAX_STAMP_SIZE_PT} points.`
       : null;
   const marginError =
-    !Number.isFinite(parsedMargin) || parsedMargin < 0 || parsedMargin > MAX_MARGIN_MM
-      ? `Margin must be 0–${MAX_MARGIN_MM} mm.`
+    !Number.isFinite(parsedMargin) || parsedMargin < 0 || parsedMargin > MAX_STAMP_MARGIN_MM
+      ? `Margin must be 0–${MAX_STAMP_MARGIN_MM} mm.`
       : null;
   const syntaxError = validatePageRangeSyntax(range);
   const selection =

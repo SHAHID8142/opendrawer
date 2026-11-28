@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Pure geometry for add-text: corner/centre placement of a text line inside the crop box.
-// PDF points, origin bottom-left, before the page's own rotation is applied.
+// Shared text-line stamping: geometry, the Latin-only rule, and the pdf-lib draw call.
+// add-text, date-stamp and stamp-pdf reuse this so placement and limits cannot drift apart.
+
+import { grayscale, PDFDocument, StandardFonts } from 'pdf-lib';
+
+/** 1 mm in PDF points; PDF pages are measured in 1/72 inch. */
+export const STAMP_MM_TO_PT = 72 / 25.4;
 
 export type TextPlacement = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right' | 'centre';
 
@@ -17,6 +22,10 @@ export interface TextSpot {
   /** True when the line is wider than the page allows at this size. */
   overflows: boolean;
 }
+
+export const MIN_STAMP_SIZE_PT = 6;
+export const MAX_STAMP_SIZE_PT = 96;
+export const MAX_STAMP_MARGIN_MM = 30;
 
 export function placeText(
   box: TextBox,
@@ -56,15 +65,9 @@ export function placeText(
   return { x, y, overflows };
 }
 
-export const MIN_TEXT_LENGTH = 1;
-export const MAX_TEXT_LENGTH = 200;
-export const MIN_SIZE_PT = 6;
-export const MAX_SIZE_PT = 96;
-export const MAX_MARGIN_MM = 30;
-
 /**
  * Helvetica is a WinAnsi font: characters outside Latin-1 printable range cannot be
- * encoded. Returns up to three offending characters so the error can name them.
+ * encoded. Returns up to three offending characters so an error can name them.
  */
 export function nonLatinSample(text: string): string[] {
   const offenders: string[] = [];
@@ -75,4 +78,36 @@ export function nonLatinSample(text: string): string[] {
     if (offenders.length === 3) break;
   }
   return offenders;
+}
+
+export interface StampRequest {
+  /** A loaded document; the caller owns validation of pages and options. */
+  pdf: PDFDocument;
+  text: string;
+  sizePt: number;
+  marginPt: number;
+  pages: number[];
+  placement: TextPlacement;
+}
+
+/** Draws the trimmed line once per page. Returns how many pages could not fit it. */
+export async function stampText(request: StampRequest): Promise<number> {
+  const font = await request.pdf.embedFont(StandardFonts.Helvetica);
+  const text = request.text.trim();
+  let overflowPages = 0;
+  for (const pageNumber of request.pages) {
+    const page = request.pdf.getPage(pageNumber - 1);
+    const box = page.getCropBox();
+    const textWidth = font.widthOfTextAtSize(text, request.sizePt);
+    const spot = placeText(box, textWidth, request.sizePt, request.marginPt, request.placement);
+    if (spot.overflows) overflowPages += 1;
+    page.drawText(text, {
+      x: spot.x,
+      y: spot.y,
+      size: request.sizePt,
+      font,
+      color: grayscale(0),
+    });
+  }
+  return overflowPages;
 }
