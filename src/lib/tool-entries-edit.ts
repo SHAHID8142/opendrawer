@@ -246,4 +246,15 @@ export const editTools: ToolEntry[] = [
       'Paint white boxes over parts of a page for clean prints. Cosmetic only — the content underneath stays in the file; Redact removes it.',
     status: 'live',
   },
+  {
+    id: 'pdf-to-longimage',
+    name: 'PDF to long image',
+    category: 'Documents',
+    group: 'Convert',
+    accent: 'convert',
+    short: 'All pages, one tall image.',
+    blurb:
+      'Stack every page of a PDF into one tall PNG or JPEG at the width you choose, ready for scrolling.',
+    status: 'live',
+  },
 ];

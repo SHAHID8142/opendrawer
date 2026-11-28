@@ -61,7 +61,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `pdf-to-markdown` | Text + headings → Markdown | pdf.js heuristics | ●● | Headings, lists and tables are guessed from layout. |
 | `pdf-to-html` | Text + images → HTML | pdf.js | ●● | Absolute positioning; not responsive. |
 | `pdf-to-word` | Reconstruct a .docx | pdf.js + docx | ● | Body text survives; headings, bold/italic runs and tables only partly. Never present this as a faithful conversion. |
-| `pdf-to-longimage` | All pages as one tall image | pdf.js | ●● | Huge canvases fail on mobile beyond a few pages. |
+| `pdf-to-longimage` | All pages stacked into one tall PNG/JPEG | pdf.js canvas | ●● | Image only — text stops being selectable. 50 pages, 20,000 px tall, 80 MP caps. |
 | `extract-images` | Pull embedded images out | pdf.js / pdf-lib | ●●● | Images are extracted in their stored encoding; some are raw masks. |
 | `office-to-pdf` | **Not offered** | — | — | Needs LibreOffice; the browser build is ~150 MB, slow and unreliable. Explain why instead of shipping it. |
 

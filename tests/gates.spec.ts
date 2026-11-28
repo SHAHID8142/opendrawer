@@ -1480,4 +1480,32 @@ test.describe('UI-G8 and the file flow', () => {
     });
     expect(foreign, 'requests that left the origin').toEqual([]);
   });
+
+  test('stacks a PDF into one tall image without leaving the origin', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+
+    await page.goto('/tools/pdf-to-longimage');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#longimage-input').setInputFiles({
+      name: 'stack.pdf',
+      mimeType: 'application/pdf',
+      buffer: await createPdf(2),
+    });
+    await page.getByRole('button', { name: 'Stack all pages' }).click();
+    await expect(page.getByRole('status')).toContainText('Stacked 2 pages', { timeout: 60_000 });
+    await expect(page.getByText('800 × 2,263 px')).toBeVisible();
+
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download the image' }).click();
+    const saved = await download;
+    expect(saved.suggestedFilename()).toBe('stack-long.png');
+
+    const origin = new URL(page.url()).origin;
+    const foreign = requests.filter((url) => {
+      if (url.startsWith('data:') || url.startsWith('blob:')) return false;
+      return new URL(url).origin !== origin;
+    });
+    expect(foreign, 'requests that left the origin').toEqual([]);
+  });
 });

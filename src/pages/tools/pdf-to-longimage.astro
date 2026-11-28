@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/pdf-to-longimage/Tool';
+
+const title = 'PDF to one long image: stack every page vertically';
+const description =
+  'Render every page of a PDF and stack them into a single tall PNG or JPEG, ready for scrolling or sharing. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — PDF to long image',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Why is the height limited?',
+    answer:
+      'Browsers cap how tall a canvas can be, especially on phones. The tool refuses stacks above 20,000 pixels before starting rather than producing a broken image.',
+  },
+  {
+    question: 'What happens with mixed page sizes?',
+    answer:
+      'Every page scales to the width you chose, based on the widest page in the document, so nothing is cropped. Narrower pages keep their proportions.',
+  },
+  {
+    question: 'PNG or JPEG?',
+    answer:
+      'PNG keeps text crisp and supports large sizes without artefacts, but files get big. JPEG is smaller and softer — fine for photos, less ideal for text.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="pdf-to-longimage"
+      breadcrumbLabel="PDF to long image"
+      heading="PDF to long image"
+      lead="Stack every page of a PDF into one tall, scrollable image at the width you choose — for chats, notes apps and feeds that dislike PDFs."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Up to 50 pages, 20,000 pixels tall and 80 megapixels per image; the tool refuses bigger stacks before starting.',
+            'The output is an image: text in it is no longer selectable or searchable.',
+            'Mixed page sizes all scale to the chosen width on the widest page.',
+            'Password-protected PDFs are refused. Remove the password first.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="pdf-to-longimage" />
+  </div>
+</Base>
