@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/pdf-to-html/Tool';
+
+const title = 'PDF to HTML: a clean, flowing web page from your document';
+const description =
+  'Convert a text PDF into a standalone HTML page — headings guessed from font sizes, bullets kept, all text escaped. Images and tables are skipped, and the tool says so. Runs in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — PDF to HTML',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Is the output pixel-accurate?',
+    answer:
+      'No, and it is not meant to be. The absolute-positioned PDF page becomes flowing HTML: headings from font sizes, bullets kept, paragraphs as paragraphs.',
+  },
+  {
+    question: 'Is the HTML safe to open?',
+    answer:
+      'Yes. Every text node is escaped, so characters like < and & become their harmless HTML entities. The file carries no scripts.',
+  },
+  {
+    question: 'Scanned documents?',
+    answer:
+      'Have no text layer at all. Run the OCR tool on the scan first, then convert the recognised text.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="pdf-to-html"
+      breadcrumbLabel="PDF to HTML"
+      heading="PDF to HTML"
+      lead="Turn a text PDF into a standalone HTML page — flowing text with guessed headings and bullets, everything escaped."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Absolute layout becomes flowing text; pixel positions, columns and margins are not kept.',
+            'Tables collapse into loose lines and images are dropped: the text layer is all this tool converts.',
+            'Heading levels are guesses from relative font sizes, not facts.',
+            'Scanned pages have no text layer — run OCR first or nothing converts.',
+            'Password-protected PDFs are refused. Remove the password first.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="pdf-to-html" />
+  </div>
+</Base>
