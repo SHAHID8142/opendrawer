@@ -13,7 +13,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 
 | ID | Tool | Engine | Reliability | Limits to state in the UI |
 | --- | --- | --- | --- | --- |
-| `create-pdf` | Blank page builder — page size, margins, text, images, shapes, multiple pages | pdf-lib + jsPDF | ●●● | Text layout is manual (positions, not flow). No automatic pagination of long text. |
+| `create-pdf` | Blank page builder — count, A4/Letter, optional Latin title | pdf-lib | ●●● | Up to 500 pages. Full text layout lives in `text-to-pdf`; images and shapes are not placed. |
 | `images-to-pdf` | Photos/images → one PDF | pdf-lib | ●●● | Images are re-encoded; very large photos are downscaled with a notice. |
 | `text-to-pdf` | Text or simple Markdown → PDF | pdf-lib (Helvetica) | ●●● | Headings, bullets and paragraphs only; no bold/italic, links, tables or images. Latin only. A4, one font family, no custom margins. |
 | `scan-to-pdf` | Camera/photo pages → clean PDF | pdf.js canvas + pdf-lib | ●● | Grayscale/contrast/rotate only; **not** perspective correction or true deskew. |

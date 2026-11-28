@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/create-pdf/Tool';
+
+const title = 'Create a PDF: blank or titled pages, A4 or Letter';
+const description =
+  'Generate a brand-new PDF with the page count, page size and optional title you choose. Latin text only. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Create PDF',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'How do I add content to the pages?',
+    answer:
+      'This tool makes the shell; write into it with the Text to PDF tool, or place images and text on the pages with Add an image and Add text after downloading.',
+  },
+  {
+    question: 'What page sizes are available?',
+    answer:
+      'A4 (210 × 297 mm) and US Letter (8.5 × 11 in) — the two sizes printers and form portals expect.',
+  },
+  {
+    question: 'Is there a page limit?',
+    answer:
+      'Up to 500 pages per document, which covers any realistic blank-pad use.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="create-pdf"
+      breadcrumbLabel="Create PDF"
+      heading="Create PDF"
+      lead="Generate a fresh PDF with the page count and size you need — optionally with a title on page one. Nothing is uploaded."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Up to 500 pages of A4 or US Letter; no custom page sizes yet.',
+            'Blank pages plus an optional Latin title on page one — full text layout lives in the Text to PDF tool.',
+            'No images, shapes or headers on the created pages.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="create-pdf" />
+  </div>
+</Base>

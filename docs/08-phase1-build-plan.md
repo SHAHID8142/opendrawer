@@ -9,7 +9,7 @@ asking questions.
 now covers the pdf-lib creation path, and `merge-pdf` starts the Organise group, followed by `split-pdf`, `rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `page-numbers`, `watermark-pdf`, `crop-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `add-text`, `date-stamp`, `stamp-pdf`, `insert-blank`, `ocr-pdf`, `resize-pdf`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `n-up-pdf`, `edit-metadata`, `split-by-bookmarks`, `redact-pdf`, `booklet-pdf`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`, `favicon-generator`, `duplicate-pages`, `compress-to-size`, `resize-image`, `add-text`, `date-stamp`, `stamp-pdf`, `insert-blank`, `attachments`, `bates-numbering`, `sign-pdf`, `compare-pdf`, `whiteout` and `text-to-pdf`. Fifty-two tools are live:
 **wave 1 is complete** (with `split-each-page` folded into `split-pdf`), and the image and text
 toolkits shipped ahead of their phases. The open work is the wave-2 editors (`edit-text`,
-`annotate`), the rest of the wave-3 converters (`scan-to-pdf`, `create-pdf`, `pdf-to-markdown`,
+`annotate`), the rest of the wave-3 converters (`scan-to-pdf`, `pdf-to-markdown`,
 `pdf-to-html`, `pdf-to-word`, `form-builder`), and the
 service-worker offline page. This document stays the ordering; update it when a step lands.
 

@@ -268,4 +268,15 @@ export const editTools: ToolEntry[] = [
       'Preview a local HTML file with scripts stripped, then save it as a PDF through your browser’s print dialog.',
     status: 'live',
   },
+  {
+    id: 'create-pdf',
+    name: 'Create PDF',
+    category: 'Documents',
+    group: 'Create',
+    accent: 'create',
+    short: 'New blank or titled pages.',
+    blurb:
+      'Generate a fresh PDF with the page count, A4 or Letter size and optional title you choose.',
+    status: 'live',
+  },
 ];
