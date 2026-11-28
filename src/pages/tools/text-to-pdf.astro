@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/text-to-pdf/Tool';
+
+const title = 'Text to PDF: turn notes into a clean document';
+const description =
+  'Paste plain text or simple Markdown — headings, bullets, paragraphs — and get a paginated PDF in a readable layout. Latin text, no accounts, no uploads.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Text to PDF',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which Markdown works?',
+    answer:
+      'The basics only: #, ## and ### headings, - or * bullet lines, and ordinary paragraphs. Bold, links, tables and images are printed as plain text.',
+  },
+  {
+    question: 'Which characters can I use?',
+    answer:
+      'Latin letters, digits and punctuation. The built-in fonts carry no other scripts yet; unsupported characters are refused with the exact ones named.',
+  },
+  {
+    question: 'How is the page laid out?',
+    answer:
+      'A4 pages with even margins, 11-point Helvetica for text, larger bold for headings. Words wrap automatically; a single word too wide for the column is reported rather than cut.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="text-to-pdf"
+      breadcrumbLabel="Text to PDF"
+      heading="Text to PDF"
+      lead="Paste notes or simple Markdown and download a clean, paginated PDF — headings, bullets and wrapped paragraphs, nothing fancy."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Basic Markdown only: headings, bullets, paragraphs. Bold, links, tables and images print as plain text.',
+            'Latin characters only; non-Latin scripts need a font this tool does not embed yet.',
+            'One font family, one page size (A4), no custom margins.',
+            'Up to 200,000 characters per document.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="text-to-pdf" />
+  </div>
+</Base>

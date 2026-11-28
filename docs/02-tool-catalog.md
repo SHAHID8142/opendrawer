@@ -15,7 +15,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | --- | --- | --- | --- | --- |
 | `create-pdf` | Blank page builder — page size, margins, text, images, shapes, multiple pages | pdf-lib + jsPDF | ●●● | Text layout is manual (positions, not flow). No automatic pagination of long text. |
 | `images-to-pdf` | Photos/images → one PDF | pdf-lib | ●●● | Images are re-encoded; very large photos are downscaled with a notice. |
-| `text-to-pdf` | Text or Markdown → PDF | jsPDF / pdfmake | ●● | Basic Markdown only (headings, lists, bold/italic, code, simple tables). No CSS. |
+| `text-to-pdf` | Text or simple Markdown → PDF | pdf-lib (Helvetica) | ●●● | Headings, bullets and paragraphs only; no bold/italic, links, tables or images. Latin only. A4, one font family, no custom margins. |
 | `scan-to-pdf` | Camera/photo pages → clean PDF | pdf.js canvas + pdf-lib | ●● | Grayscale/contrast/rotate only; **not** perspective correction or true deskew. |
 | `html-to-pdf` | Print a local HTML file to PDF | browser print | ● | Uses the browser's print dialog; headers/footers depend on the browser. |
 | `form-builder` | Create a fillable AcroForm | pdf-lib | ●● | Text fields, checkboxes, radios, dropdowns only; no calculations, no XFA. |

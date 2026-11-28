@@ -27,6 +27,17 @@ export const coreTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'text-to-pdf',
+    name: 'Text to PDF',
+    category: 'Documents',
+    group: 'Create',
+    accent: 'create',
+    short: 'Notes into a clean document.',
+    blurb:
+      'Paste plain text or simple Markdown — headings, bullets, paragraphs — and download a paginated PDF.',
+    status: 'live',
+  },
+  {
     id: 'merge-pdf',
     name: 'Merge PDF',
     category: 'Documents',
