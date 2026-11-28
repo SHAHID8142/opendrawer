@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/sanitise-pdf/Tool';
+
+const title = 'Sanitise a PDF: strip scripts, attachments, XFA and metadata';
+const description =
+  'Rebuild a PDF without JavaScript, open actions, embedded files, XFA forms, launch annotations and metadata, and see exactly what was removed. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Sanitise PDF',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'How does sanitising remove the dangerous parts?',
+    answer:
+      'The file is rebuilt from scratch: the new document simply has no JavaScript name tree, no automatic open action, no embedded file store, no XFA form, and no metadata. Dangerous page annotations are stripped one by one.',
+  },
+  {
+    question: 'Does it scan for every possible threat?',
+    answer:
+      'No. It removes the hazard classes named on this page from the file you give it. It cannot vouch for what a file does elsewhere, and a cleaned file is not a guarantee that its content is safe to trust.',
+  },
+  {
+    question: 'Why do my form fields disappear?',
+    answer:
+      'Form fields, including XFA, are document-level structures the rebuild does not carry over. Fill the form first and flatten it, then sanitise, if you need the answers to stay visible.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="sanitise-pdf"
+      breadcrumbLabel="Sanitise PDF"
+      heading="Sanitise PDF"
+      lead="Strip the parts of a PDF that can act on their own — scripts, auto-open actions, embedded files, XFA and metadata — and get a report of exactly what was removed."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'It removes the hazard classes listed here; it is not a malware scanner and cannot vouch for the remaining content.',
+            'Bookmarks, form fields and document metadata do not survive the rebuild.',
+            'External links are kept unless you turn the option on.',
+            'Password-protected PDFs are refused. Remove the password first.',
+            'Digital signatures stop being valid, because every byte of the file is rewritten.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="sanitise-pdf" />
+  </div>
+</Base>

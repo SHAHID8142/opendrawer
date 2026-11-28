@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Sanitise: rebuilds the PDF into a fresh document, which drops catalog-level hazards by
+// construction (JavaScript trees, OpenAction, embedded files, XFA, metadata, bookmarks,
+// AcroForm), then strips dangerous page annotations one level at a time.
+
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
+import { looksLikePdf } from '../../lib/pdf.ts';
+import { collectFacts, describeRemovals, type SanitiseFacts } from './detect.ts';
+
+export interface SanitiseInput {
+  name: string;
+  bytes: Uint8Array;
+}
+
+export interface SanitiseOptions {
+  /** Also remove /Link annotations whose action opens an external URI. */
+  stripExternalLinks: boolean;
+}
+
+export type SanitiseErrorCode = 'NOT_PDF' | 'ENCRYPTED' | 'CORRUPT' | 'FAILED';
+
+export type SanitiseResult =
+  | { ok: true; bytes: Uint8Array; facts: SanitiseFacts; removed: string[] }
+  | { ok: false; code: SanitiseErrorCode; message: string };
+
+function asDict(value: unknown): PDFDict | undefined {
+  if (value instanceof PDFDict) return value;
+  if (value instanceof PDFRawStream) return value.dict;
+  return undefined;
+}
+
+function isKept(annot: PDFDict, stripExternalLinks: boolean): boolean {
+  const action = asDict(annot.lookup(PDFName.of('A')));
+  const actionType = action?.get(PDFName.of('S'))?.toString() ?? null;
+  if (actionType === '/Launch' || actionType === '/ImportData') return false;
+  const subtype = annot.get(PDFName.of('Subtype'))?.toString();
+  if (subtype === '/FileAttachment') return false;
+  if (stripExternalLinks && subtype === '/Link' && actionType === '/URI') return false;
+  return true;
+}
+
+/** Rewrites each page's /Annots without the entries the options refuse. */
+function stripPageAnnots(output: PDFDocument, stripExternalLinks: boolean): void {
+  for (const page of output.getPages()) {
+    const annots = page.node.Annots();
+    if (!(annots instanceof PDFArray)) continue;
+    const kept: unknown[] = [];
+    for (let index = 0; index < annots.size(); index += 1) {
+      const entry = annots.get(index);
+      const dict = asDict(annots.lookup(index));
+      if (dict && !isKept(dict, stripExternalLinks)) continue;
+      kept.push(entry);
+    }
+    if (kept.length === annots.size()) continue;
+    if (kept.length === 0) {
+      page.node.delete(PDFName.of('Annots'));
+    } else {
+      page.node.set(PDFName.of('Annots'), output.context.obj(kept));
+    }
+  }
+}
+
+export async function sanitisePdf(
+  input: SanitiseInput,
+  options: SanitiseOptions,
+): Promise<SanitiseResult> {
+  if (!looksLikePdf(input.bytes)) {
+    return { ok: false, code: 'NOT_PDF', message: `"${input.name}" is not a PDF file.` };
+  }
+  let source;
+  try {
+    source = await PDFDocument.load(input.bytes, { updateMetadata: false });
+  } catch (cause) {
+    const message = cause instanceof Error ? cause.message : '';
+    if (/encrypt|password/i.test(message)) {
+      return {
+        ok: false,
+        code: 'ENCRYPTED',
+        message: `"${input.name}" is password protected. Remove the password first, then sanitise it.`,
+      };
+    }
+    return {
+      ok: false,
+      code: 'CORRUPT',
+      message: `"${input.name}" could not be read. The file may be damaged; try Repair first.`,
+    };
+  }
+
+  const facts = collectFacts(source);
+
+  try {
+    // A fresh document carries none of the source catalog: no Names/JavaScript, no
+    // OpenAction, no EmbeddedFiles, no AcroForm/XFA, no Info metadata, no outlines.
+    const output = await PDFDocument.create();
+    const copied = await output.copyPages(
+      source,
+      source.getPageIndices(),
+    );
+    for (const page of copied) output.addPage(page);
+    stripPageAnnots(output, options.stripExternalLinks);
+    const bytes = await output.save({ updateMetadata: false });
+    return { ok: true, bytes, facts, removed: describeRemovals(facts) };
+  } catch {
+    return {
+      ok: false,
+      code: 'FAILED',
+      message: 'The cleaned file could not be written. Try again, possibly without the link option.',
+    };
+  }
+}

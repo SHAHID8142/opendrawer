@@ -78,7 +78,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `protect-pdf` | AES-256 password + permissions | qpdf WASM | ●●● | Passwords are not recoverable. Permissions are advisory — viewers may ignore them. |
 | `unlock-pdf` | Remove encryption **with the known password** | qpdf WASM | ●●● | Cannot open a file without its user password. Owner-password-only files can be stripped, and the UI explains that this was never security. |
 | `redact-pdf` | Truly remove text/areas | pdf.js + pdf-lib | ● | Rasterises affected pages, so those pages lose selectable text. That is the point. Test asserts the text is gone. |
-| `sanitise-pdf` | Strip JavaScript, embedded files, XFA, metadata, attachments | qpdf + pdf-lib | ●●● | Reports exactly what was removed. |
+| `sanitise-pdf` | Strip JavaScript, embedded files, XFA, metadata, attachments | pdf-lib rebuild + annotation strip | ●●● | Reports exactly what was removed. Bookmarks and form fields do not survive; external links kept unless requested. |
 | `repair-pdf` | Recover a damaged file | qpdf WASM | ●● | Cannot recover content that is physically missing. |
 | `flatten-pdf` | Bake forms and annotations into the page | pdf-lib | ●●● | The result is no longer fillable. |
 | `compare-pdf` | Text-level diff of two PDFs | pdf.js | ●● | Text only; images and layout changes are not compared. |

@@ -126,6 +126,17 @@ export const editTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'sanitise-pdf',
+    name: 'Sanitise PDF',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'convert',
+    short: 'Strip scripts, attachments, XFA.',
+    blurb:
+      'Rebuild a PDF without JavaScript, open actions, embedded files, XFA, launch annotations and metadata, and see exactly what was removed.',
+    status: 'live',
+  },
+  {
     id: 'repair-pdf',
     name: 'Repair PDF',
     category: 'Documents',
