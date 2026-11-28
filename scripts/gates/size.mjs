@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
 #!/usr/bin/env node
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // UI-G10 — file size. Large files hide responsibilities and invite regressions.
 // Hard ceiling 300 lines for source, style and gate code; warn from 220 so a file
 // is split by concern before it becomes a dumping ground.

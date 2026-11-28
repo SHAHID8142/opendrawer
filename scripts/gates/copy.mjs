@@ -1,5 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
 #!/usr/bin/env node
+// SPDX-License-Identifier: AGPL-3.0-or-later
 // UI-G6 — copy lint. Plain words, no hype, no exclamation marks, no placeholder text.
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
