@@ -47,6 +47,11 @@ and every commit builds and passes the gates on its own.
 | `npm run dev` | Astro dev server with HMR |
 | `npm run build` | Static build to `dist/` |
 | `npm run fixtures` | Write the synthetic test corpus to `tmp/fixtures/` (gitignored) |
+
+`public/sw.js` is a hand-written offline service worker: navigations are network-first
+with `/offline/` as the cached fallback, hashed build assets, OCR engines and dictionaries
+are cache-first, and everything is same-origin GET only. A cache-version bump in the worker
+is the whole update procedure. |
 | `npm run preview` | Serve the build |
 | `npm run check` | `astro check` — TypeScript and template diagnostics |
 | `npm run gate:tokens` | UI-G1: no raw colour, px font-size, ms duration or inline style |
@@ -56,7 +61,7 @@ and every commit builds and passes the gates on its own.
 | `npm run test:unit` | `node:test` engine suite, no DOM |
 | `npm run gates` | Token, contrast, copy, size, unit tests, build, then the Playwright UI gates |
 
-Current routes: `/`, `/privacy`, `/tools/inspect-pdf`, `/tools/pdf-to-image`,
+Current routes: `/`, `/privacy`, `/offline`, `/tools/inspect-pdf`, `/tools/pdf-to-image`,
 `/tools/images-to-pdf`, `/tools/text-to-pdf`, `/tools/merge-pdf`, `/tools/split-pdf`, `/tools/rotate-pdf`, `/tools/delete-pages`, `/tools/reorder-pages`, `/tools/duplicate-pages`, `/tools/extract-pages`, `/tools/page-numbers`, `/tools/watermark-pdf`, `/tools/crop-pdf`, `/tools/flatten-pdf`, `/tools/extract-text`, `/tools/add-image`, `/tools/add-text`, `/tools/date-stamp`, `/tools/stamp-pdf`, `/tools/insert-blank`, `/tools/attachments`, `/tools/bates-numbering`, `/tools/sign-pdf`, `/tools/compare-pdf`, `/tools/whiteout`, `/tools/pdf-to-longimage`, `/tools/html-to-pdf`, `/tools/create-pdf`, `/tools/scan-to-pdf`, `/tools/pdf-to-markdown`, `/tools/form-builder`, `/tools/ocr-pdf`, `/tools/resize-pdf`, `/tools/compress-pdf`, `/tools/compress-to-size`, `/tools/protect-pdf`, `/tools/unlock-pdf`, `/tools/sanitise-pdf`,
 `/tools/repair-pdf`, `/tools/fill-forms`, `/tools/extract-images`, `/tools/n-up-pdf`, `/tools/edit-metadata`, `/tools/split-by-bookmarks`, `/tools/redact-pdf`, `/tools/booklet-pdf`, `/tools/writing-check`, `/tools/text-transform`, `/tools/text-statistics`, `/tools/text-diff`, `/tools/image-to-text`, `/tools/compress-image`, `/tools/resize-image`, `/tools/crop-image`, `/tools/rotate-image`, `/tools/convert-image`, `/tools/favicon-generator`. Fifty-seven tools are live;
 `docs/10-scope-and-taxonomy.md` defines the categories, and `AGENTS.md` §3 defines the

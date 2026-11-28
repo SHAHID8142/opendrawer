@@ -134,5 +134,18 @@ const isPrivacy = pathname === '/privacy' || pathname.startsWith('/privacy/');
         }
       });
     </script>
+
+    <script>
+      // The offline service worker. Astro bundles this tag into a hashed module, so the
+      // CSP (script-src 'self') is satisfied without inline code.
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch(() => {
+            // A failed registration must never break the page: tools already work offline
+            // after their first load.
+          });
+        });
+      }
+    </script>
   </body>
 </html>

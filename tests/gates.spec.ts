@@ -1508,4 +1508,30 @@ test.describe('UI-G8 and the file flow', () => {
     });
     expect(foreign, 'requests that left the origin').toEqual([]);
   });
+
+  test('registers the offline service worker and serves the fallback', async ({ page }) => {
+    await page.goto('/tools/inspect-pdf');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    const registered = await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      return registration.active !== null;
+    });
+    expect(registered, 'a service worker must control the page').toBe(true);
+
+    const offline = await page.evaluate(async () => {
+      const response = await fetch('/offline/');
+      return response.status;
+    });
+    expect(offline).toBe(200);
+
+    const origin = new URL(page.url()).origin;
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.reload();
+    const foreign = requests.filter((url) => {
+      if (url.startsWith('data:') || url.startsWith('blob:')) return false;
+      return new URL(url).origin !== origin;
+    });
+    expect(foreign, 'requests that left the origin').toEqual([]);
+  });
 });

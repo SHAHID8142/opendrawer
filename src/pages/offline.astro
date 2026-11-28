@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+
+const title = 'Offline — OpenDrawer';
+const description = 'You are offline. Tools you already loaded keep working without the network.';
+---
+
+<Base title={`${title}`} description={description}>
+  <div class="stack-lg">
+    <h1>You are offline</h1>
+    <p>
+      This page is the fallback the site serves when the network is gone. Anything you already
+      loaded keeps working without the network — open a tool you visited before and use it as
+      usual. Nothing is uploaded, because there is nowhere to upload to.
+    </p>
+    <p>
+      <a class="btn btn--primary" href="/">Back to the home page</a>
+    </p>
+    <p class="muted">
+      If tools you have not visited before will not open, that is expected: their code loads on
+      demand. Reconnect once and they will work offline from then on.
+    </p>
+  </div>
+</Base>

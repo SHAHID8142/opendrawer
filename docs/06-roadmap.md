@@ -72,7 +72,7 @@ single most-used tool on comparable sites, so it should lead this phase.
 ## Phase 3 — reach and polish
 
 - Translations: Hindi, Bengali, Indonesian, Spanish, Arabic, French; full RTL support.
-- PWA install flow and a proper offline page.
+- PWA install flow (manifest) and a proper offline page (service worker, `public/sw.js`).
 - Accessibility audit with a screen reader, not only Lighthouse.
 - Self-hosting guide (one-page deploy on any static host).
 - Public fixture corpus: `npm run fixtures` writes synthetic documents to `tmp/fixtures/` for every refusal and pagination path.
