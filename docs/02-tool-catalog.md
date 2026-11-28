@@ -58,7 +58,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | --- | --- | --- | --- | --- |
 | `pdf-to-image` | Pages → JPG/PNG at chosen DPI, zipped | pdf.js | ●●● | A 300 DPI A4 page is ~8 MP; memory grows with DPI × pages. |
 | `extract-text` | Extract text, page by page | pdf.js | ●● | Scanned pages have no text layer — offer OCR instead. |
-| `pdf-to-markdown` | Text + headings → Markdown | pdf.js heuristics | ●● | Headings, lists and tables are guessed from layout. |
+| `pdf-to-markdown` | Text layer → Markdown with guessed headings/bullets | pdf.js heuristics | ●● | Headings guessed from relative font sizes; bullets from leading marks. Tables collapse, images drop, inline styles lost. |
 | `pdf-to-html` | Text + images → HTML | pdf.js | ●● | Absolute positioning; not responsive. |
 | `pdf-to-word` | Reconstruct a .docx | pdf.js + docx | ● | Body text survives; headings, bold/italic runs and tables only partly. Never present this as a faithful conversion. |
 | `pdf-to-longimage` | All pages stacked into one tall PNG/JPEG | pdf.js canvas | ●● | Image only — text stops being selectable. 50 pages, 20,000 px tall, 80 MP caps. |

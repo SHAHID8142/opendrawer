@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/pdf-to-markdown/Tool';
+
+const title = 'PDF to Markdown: headings and bullets, guessed honestly';
+const description =
+  'Convert a text PDF into Markdown — headings guessed from font sizes, bullets from leading marks. Tables, images and inline styles are skipped, and the tool says so. Runs in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — PDF to Markdown',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'How are headings guessed?',
+    answer:
+      'By font size relative to the body text: twice the body size becomes an H1, one-and-a-half an H2, slightly larger an H3. A document with unusual typography may guess wrong — read the result.',
+  },
+  {
+    question: 'What happens to tables and images?',
+    answer:
+      'They are skipped. Tables turn into loose lines of text and images disappear; this tool converts the text layer only.',
+  },
+  {
+    question: 'Scanned documents?',
+    answer:
+      'Have no text layer at all. Run the OCR tool on the scan first and convert the recognised text instead.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="pdf-to-markdown"
+      breadcrumbLabel="PDF to Markdown"
+      heading="PDF to Markdown"
+      lead="Turn a text PDF into a .md file — headings from font sizes, bullets from leading marks, everything else as plain lines. Read the result before you rely on it."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Tables collapse into loose lines and images are dropped: the text layer is all this tool converts.',
+            'Heading levels are guesses from relative font sizes, not facts.',
+            'Inline bold, italic and links are lost; the words survive, the styling does not.',
+            'Scanned pages have no text layer — run OCR first or nothing converts.',
+            'Password-protected PDFs are refused. Remove the password first.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="pdf-to-markdown" />
+  </div>
+</Base>

@@ -279,4 +279,15 @@ export const editTools: ToolEntry[] = [
       'Generate a fresh PDF with the page count, A4 or Letter size and optional title you choose.',
     status: 'live',
   },
+  {
+    id: 'pdf-to-markdown',
+    name: 'PDF to Markdown',
+    category: 'Documents',
+    group: 'Convert',
+    accent: 'convert',
+    short: 'Guessed headings and bullets.',
+    blurb:
+      'Convert the text layer of a PDF into Markdown — headings guessed from font sizes, bullets from leading marks.',
+    status: 'live',
+  },
 ];
