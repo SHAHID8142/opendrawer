@@ -50,7 +50,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `whiteout` | Cover an area with the page colour | pdf-lib | ●● | Cosmetic only — **not** redaction (content remains extractable). Labelled as such. |
 | `sign-pdf` | Draw, type or upload a signature | pdf-lib | ●● | A picture signature, not a certified e-signature. No identity proof, no tamper evidence. |
 | `fill-forms` | Fill AcroForm fields, then flatten | pdf-lib | ●● | XFA forms (some government PDFs) are unsupported and detected explicitly. |
-| `date-stamp` | Add a date/time stamp | pdf-lib | ●●● | Local device time; no trusted timestamp. |
+| `date-stamp` | Print a date on chosen pages (3 styles) | pdf-lib (Helvetica) | ●●● | A label from your device's calendar, not a trusted timestamp. Black text, preset corner. Not removable afterwards. |
 
 ## D. Convert
 

@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/date-stamp/Tool';
+
+const title = 'Date-stamp PDF pages: print today’s date on your document';
+const description =
+  'Stamp a date onto chosen PDF pages in three styles, in the corner and size you choose. The date comes from your device. Runs entirely in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Date stamp',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which date does it use?',
+    answer:
+      'The one you pick — it defaults to your device’s calendar today. You can stamp any real calendar date, past or future.',
+  },
+  {
+    question: 'Is a stamped date legally meaningful?',
+    answer:
+      'It is a printed label, nothing more. It does not prove when the file was created, signed or sent — there is no trusted timestamp involved.',
+  },
+  {
+    question: 'Can I remove the stamp later?',
+    answer:
+      'No. Like printed ink, the stamp is part of the page content. Keep the original file if you might need a clean copy.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="date-stamp"
+      breadcrumbLabel="Date stamp"
+      heading="Date stamp"
+      lead="Print a date on the pages you choose — today's by default, in your preferred style, corner and size. Nothing is uploaded."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'A stamped date is a label from your device, not a trusted timestamp.',
+            'Three styles only; the text is placed in a preset corner, in black.',
+            'The stamp cannot be removed afterwards; keep the original file.',
+            'Password-protected PDFs are refused. Remove the password first.',
+            'Digital signatures stop being valid, because the file is rewritten.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="date-stamp" />
+  </div>
+</Base>

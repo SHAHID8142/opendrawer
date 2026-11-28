@@ -82,6 +82,17 @@ export const editTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'date-stamp',
+    name: 'Date stamp',
+    category: 'Documents',
+    group: 'Edit',
+    accent: 'convert',
+    short: 'Print a date on pages.',
+    blurb:
+      'Stamp a calendar date onto chosen pages in three styles, in the corner and size you choose.',
+    status: 'live',
+  },
+  {
     id: 'ocr-pdf',
     name: 'OCR PDF',
     category: 'Documents',
