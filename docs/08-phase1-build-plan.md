@@ -14,8 +14,9 @@ worker are now live. The open work is `pdf-to-word` (needs a `docx` dependency â
 and OCR paths â€” compress-to-size is done (OffscreenCanvas worker); pdf-to-image, the OCR
 loop, redact apply and the annotate/whiteout paths stay on the main thread with page and
 pixel caps for now, because PDF.js cannot render from inside a nested worker here (fake
-worker fallback hangs at first render, verified live). The OCR time budget and
-coordinate-transform unit tests for rotated pages have landed. This document stays the
+worker fallback hangs at first render, verified live). The OCR time budget,
+coordinate-transform unit tests for rotated pages, and standardFontDataUrl
+same-origin font assets have landed. This document stays the
 ordering; update it when a step lands.
 
 **Guardrails for the whole phase:** `AGENTS.md` rules; AGPL headers; no network requests during
