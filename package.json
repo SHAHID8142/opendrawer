@@ -28,6 +28,7 @@
     "@neslinesli93/qpdf-wasm": "^0.3.1",
     "@tesseract.js-data/eng": "^1.0.0",
     "astro": "^7.4.13",
+    "docx": "^9.16.2",
     "heic-decode": "^2.1.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",

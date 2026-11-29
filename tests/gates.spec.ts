@@ -4,8 +4,9 @@ import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
 import { readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { tools } from '../src/lib/tools';
 
-const ROUTES = ['/', '/privacy', '/tools/inspect-pdf', '/tools/pdf-to-image', '/tools/images-to-pdf', '/tools/merge-pdf', '/tools/split-pdf', '/tools/rotate-pdf', '/tools/delete-pages', '/tools/reorder-pages', '/tools/extract-pages', '/tools/page-numbers', '/tools/watermark-pdf', '/tools/crop-pdf', '/tools/flatten-pdf', '/tools/extract-text', '/tools/add-image', '/tools/ocr-pdf', '/tools/resize-pdf', '/tools/compress-pdf', '/tools/protect-pdf', '/tools/unlock-pdf', '/tools/repair-pdf', '/tools/fill-forms', '/tools/extract-images', '/tools/n-up-pdf', '/tools/edit-metadata', '/tools/split-by-bookmarks', '/tools/redact-pdf', '/tools/booklet-pdf', '/tools/writing-check', '/tools/text-transform', '/tools/text-statistics', '/tools/text-diff', '/tools/image-to-text', '/tools/compress-image', '/tools/crop-image', '/tools/rotate-image', '/tools/convert-image', '/tools/favicon-generator'];
+const ROUTES = ['/', '/privacy', ...tools.map((tool) => `/tools/${tool.id}`)];
 
 async function createPdf(
   pageCount: number,
@@ -629,6 +630,23 @@ test.describe('UI-G8 and the file flow', () => {
     await page.getByRole('button', { name: 'Download the text file' }).click();
     const saved = await download;
     expect(saved.suggestedFilename()).toBe('notes.txt');
+  });
+
+  test('converts the text layer to a .docx and results in a download', async ({ page }) => {
+    await page.goto('/tools/pdf-to-word');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#word-input').setInputFiles({
+      name: 'report.pdf',
+      mimeType: 'application/pdf',
+      buffer: await createPdf(2, { labelPrefix: 'Paragraph' }),
+    });
+    await page.getByRole('button', { name: 'Convert to .docx' }).click();
+    await expect(page.getByRole('status')).toContainText('Converted 2 pages', { timeout: 30_000 });
+
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download the .docx' }).click();
+    const saved = await download;
+    expect(saved.suggestedFilename()).toBe('report.docx');
   });
 
   test('adds an image to the chosen pages and downloads the PDF', async ({ page }) => {

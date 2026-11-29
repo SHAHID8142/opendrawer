@@ -93,6 +93,17 @@ export const convertTools: ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'pdf-to-word',
+    name: 'PDF to Word',
+    category: 'Documents',
+    group: 'Convert',
+    accent: 'convert',
+    short: 'Text layer into a .docx.',
+    blurb:
+      'Rebuild a text PDF as an editable Word document: body text survives, headings are guessed, layout and tables do not.',
+    status: 'live',
+  },
+  {
     id: 'scan-to-pdf',
     name: 'Scan to PDF',
     category: 'Documents',

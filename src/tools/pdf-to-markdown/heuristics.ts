@@ -2,30 +2,14 @@
 // Markdown heuristics over extracted text lines: font-size headings, bullet shapes.
 // Pure, so node --test covers the guesses without a browser.
 
+import { bodySize } from '../../lib/body-size.ts';
 import type { PdfTextLine } from '../../lib/pdf-text.ts';
+
+export { bodySize };
 
 export interface MarkdownOptions {
   /** ×1.5 of the body size becomes ##, ×2 becomes #. */
   headingFactor?: number;
-}
-
-/** The most common font size on the page set — treated as body text. */
-export function bodySize(lines: PdfTextLine[]): number {
-  const counts = new Map<number, number>();
-  for (const line of lines) {
-    const rounded = Math.round(line.size * 2) / 2;
-    counts.set(rounded, (counts.get(rounded) ?? 0) + 1);
-  }
-  // Ties break toward the smaller size: body text is the most common AND the baseline.
-  let best = Number.POSITIVE_INFINITY;
-  let bestCount = -1;
-  for (const [size, count] of counts) {
-    if (count > bestCount || (count === bestCount && size < best)) {
-      best = size;
-      bestCount = count;
-    }
-  }
-  return Number.isFinite(best) ? best : 10;
 }
 
 const BULLET_START = /^[-•*‣▪·]\s+/;

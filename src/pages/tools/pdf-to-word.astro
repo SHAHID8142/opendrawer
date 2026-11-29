@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/pdf-to-word/Tool';
+
+const title = 'PDF to Word: convert a text PDF into an editable .docx';
+const description =
+  'Extract the text layer of a PDF into a Word document (.docx) that you can edit. A reconstruction, not a faithful conversion — always read the result. Runs in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — PDF to Word',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'How faithful is the conversion?',
+    answer:
+      'Body text survives well. Headings are guessed from font sizes. Bold and italic runs, tables, images, columns and page layout do not survive. Always read the .docx before you rely on it.',
+  },
+  {
+    question: 'Can I convert a scanned PDF?',
+    answer:
+      'Not directly — a scan is a photograph with no text layer. Run the OCR tool first to extract the words, then build the .docx from the recognised text.',
+  },
+  {
+    question: 'Will the .docx look like the PDF?',
+    answer:
+      'No. The PDF page becomes flowing text in Word. Fonts, spacing and page breaks are rebuilt to the defaults of your word processor.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="pdf-to-word"
+      breadcrumbLabel="PDF to Word"
+      heading="PDF to Word"
+      lead="Turn a text PDF into an editable .docx — body text survives, headings are guessed, and the result always needs review. Nothing is uploaded."
+    />
+
+    <div class="tool-layout">
+      <div class="tool-main stack-lg">
+        <Tool client:load />
+      </div>
+
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'A reconstruction, not a faithful conversion: bold/italic runs, tables, images, columns and page layout are lost.',
+            'Heading levels are guesses from relative font sizes, not facts.',
+            'Scanned pages have no text layer — run OCR first or nothing converts.',
+            'Password-protected PDFs are refused. Remove the password first.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+      </aside>
+    </div>
+    <RelatedTools currentId="pdf-to-word" />
+  </div>
+</Base>
