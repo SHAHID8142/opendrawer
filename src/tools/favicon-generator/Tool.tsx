@@ -74,7 +74,7 @@ export default function Tool() {
       <div className="card stack">
         <FileDrop
           id="favicon-input"
-          accept="image/*"
+          accept="image/*,.svg,.ico"
           label="Square-ish logo or image"
           hint="PNG, JPEG, WebP, AVIF, GIF, BMP, ICO or SVG up to 25 MB. It is fitted into each square icon without cropping."
           buttonLabel="Choose an image"

@@ -59,6 +59,7 @@ const faq = [
         <LimitsNote
           title="What this tool cannot do"
           items={[
+            'SVG and ICO input are rasterised first: an icon uses its largest stored size, and an SVG is drawn at its declared size, capped at 4096 px. Any script inside an SVG is removed before it is drawn.',
             'Batches use one output format, quality and size for every file.',
             'It does not use a smarter encoder than your browser; JPEG and WebP quality are the browser settings.',
             'PNG is lossless and may be larger than a photo; lower quality does not apply to it.',

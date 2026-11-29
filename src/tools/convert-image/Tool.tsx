@@ -134,7 +134,7 @@ export default function Tool() {
       <div className="card stack">
         <FileDrop
           id="convert-input"
-          accept="image/*"
+          accept="image/*,.svg,.ico"
           multiple
           label="Images to convert"
           hint="Select one or several images up to 25 MB each — PNG, JPEG, WebP, AVIF, GIF, BMP, ICO or SVG. Output is a ZIP when more than one succeeds."

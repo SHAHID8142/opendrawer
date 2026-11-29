@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FileDrop } from '../../components/FileDrop';
 import { downloadBlob } from '../../lib/download';
 import { formatBytes } from '../../lib/format';
-import { byteLimitMessage, sniffImage } from '../../lib/image-format';
+import { byteLimitMessage } from '../../lib/image-format';
+import { decodeImageFile } from '../../lib/decode-image.ts';
 import { CropStage } from './CropStage';
 import { cropImage } from './crop';
 import { clampRect, cropFileName, fullRect, type CropFormat, type CropRect } from './engine';
@@ -67,28 +68,23 @@ export default function Tool() {
       setPhase('error');
       return;
     }
-    const sniffed = sniffImage(new Uint8Array(await chosen.arrayBuffer()));
-    if (!sniffed.ok) {
-      setImage(null);
-      setError(sniffed.message);
-      setPhase('error');
-      return;
-    }
-    try {
-      const bitmap = await createImageBitmap(chosen);
-      const width = bitmap.width;
-      const height = bitmap.height;
-      bitmap.close();
-      if (imageUrl.current) URL.revokeObjectURL(imageUrl.current);
-      const url = URL.createObjectURL(chosen);
-      imageUrl.current = url;
-      setImage({ file: chosen, url, width, height });
-      setRect(fullRect(width, height));
-    } catch {
+    const decoded = await decodeImageFile(chosen);
+    if (!decoded) {
       setImage(null);
       setError('The image could not be decoded. Re-export it as PNG or JPEG and try again.');
       setPhase('error');
+      return;
     }
+    const width = decoded.width;
+    const height = decoded.height;
+    decoded.close();
+    if (imageUrl.current) URL.revokeObjectURL(imageUrl.current);
+    // Browsers cannot preview an .ico or .svg through a plain object URL consistently, so the
+    // stage draws from the same decoder instead.
+    const url = URL.createObjectURL(chosen);
+    imageUrl.current = url;
+    setImage({ file: chosen, url, width, height });
+    setRect(fullRect(width, height));
   }
 
   async function crop() {
@@ -118,7 +114,7 @@ export default function Tool() {
       <div className="card stack">
         <FileDrop
           id="crop-input"
-          accept="image/png,image/jpeg,image/webp,image/avif"
+          accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.svg,.ico"
           label="Image to crop"
           hint="PNG, JPEG, WebP or AVIF up to 25 MB. Drag the box to move it and the corner to resize."
           buttonLabel="Choose an image"

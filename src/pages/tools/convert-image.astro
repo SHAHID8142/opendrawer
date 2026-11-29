@@ -53,6 +53,7 @@ const faq = [
         <LimitsNote
           title="What this tool cannot do"
           items={[
+            'SVG and ICO files are rasterised on the way in: an icon uses its largest stored size, and SVG scripts and remote references are stripped before drawing.',
             'It only opens formats your browser can decode; HEIC and TIFF often need another converter.',
             'It cannot output GIF or AVIF, because browsers do not encode them reliably.',
             'Batches use one output format and quality for every file.',

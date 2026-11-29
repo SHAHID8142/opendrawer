@@ -9,7 +9,7 @@ import Tool from '../../tools/crop-image/Tool';
 
 const title = 'Crop image: exact pixels, offline';
 const description =
-  'Crop a PNG, JPEG, WebP or AVIF image by dragging a box or typing exact pixel values. Preview and download without uploading anything.';
+  'Crop a PNG, JPEG, WebP, AVIF, SVG or ICO image by dragging a box or typing exact pixel values. Preview and download without uploading.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -53,6 +53,7 @@ const faq = [
         <LimitsNote
           title="What this tool cannot do"
           items={[
+            'SVG and ICO input are rasterised first: an icon uses its largest stored size, and an SVG is drawn at its declared size, capped at 4096 px.',
             'It does not rotate, straighten, filter or retouch the image.',
             'The box is constrained to the image; it cannot extend beyond the frame.',
             'Only one rectangle can be cropped at a time.',

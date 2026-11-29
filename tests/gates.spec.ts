@@ -14,6 +14,51 @@ import * as XLSX from 'xlsx';
 
 const ROUTES = ['/', '/privacy', ...tools.map((tool) => `/tools/${tool.id}`)];
 
+/** A two-entry .ico: a 16 px and a 48 px plain 32-bit bitmap, so a wrong pick is visible. */
+function makeIco(): Buffer {
+  const dib = (size: number, rgb: [number, number, number]) => {
+    const bytes = Buffer.alloc(40 + size * size * 4);
+    bytes.writeUInt32LE(40, 0);
+    bytes.writeInt32LE(size, 4);
+    bytes.writeInt32LE(size * 2, 8);
+    bytes.writeUInt16LE(1, 12);
+    bytes.writeUInt16LE(32, 14);
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        const at = 40 + ((size - 1 - y) * size + x) * 4;
+        bytes[at] = rgb[2];
+        bytes[at + 1] = rgb[1];
+        bytes[at + 2] = rgb[0];
+        bytes[at + 3] = 255;
+      }
+    }
+    return bytes;
+  };
+  const entries = [
+    { size: 16, data: dib(16, [255, 0, 0]) },
+    { size: 48, data: dib(48, [0, 128, 255]) },
+  ];
+  const header = Buffer.alloc(6 + entries.length * 16);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(entries.length, 4);
+  let offset = header.length;
+  entries.forEach((entry, index) => {
+    const base = 6 + index * 16;
+    header[base] = entry.size;
+    header[base + 1] = entry.size;
+    header.writeUInt16LE(32, base + 6);
+    header.writeUInt32LE(entry.data.length, base + 8);
+    header.writeUInt32LE(offset, base + 12);
+    offset += entry.data.length;
+  });
+  return Buffer.concat([header, ...entries.map((entry) => entry.data)]);
+}
+
+/** Width and height out of a PNG's IHDR chunk. */
+function pngSize(bytes: Buffer): { width: number; height: number } {
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
 async function createPdf(
   pageCount: number,
   options: { title?: string; author?: string; labelPrefix?: string } = {},
@@ -1262,6 +1307,48 @@ test.describe('UI-G8 and the file flow', () => {
     hints.set(DecodeHintType.TRY_HARDER, true);
     const result = new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(source)), hints);
     expect(result.getText()).toBe('5901234123457');
+  });
+
+  test('rasterises an SVG without running what is inside it', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.goto('/tools/convert-image');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+
+    const svg = [
+      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" onload="alert(1)">',
+      '<script>alert(1)</script>',
+      '<image href="https://example.com/tracker.png" width="10" height="10"/>',
+      '<rect width="120" height="80" fill="#c00"/>',
+      '</svg>',
+    ].join('');
+    await page.locator('#convert-input').setInputFiles({ name: 'drawing.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) });
+    await page.selectOption('#convert-format', 'png');
+    await page.getByRole('button', { name: 'Convert the images' }).click();
+    await expect(page.locator('#convert-heading')).toBeVisible();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download' }).first().click(),
+    ]);
+    expect(pngSize(await readFile(await download.path()))).toEqual({ width: 120, height: 80 });
+    expect(requests.filter((url) => url.includes('example.com'))).toEqual([]);
+  });
+
+  test('reads the largest picture out of an .ico', async ({ page }) => {
+    await page.goto('/tools/convert-image');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#convert-input').setInputFiles({ name: 'app.ico', mimeType: 'image/x-icon', buffer: makeIco() });
+    await page.selectOption('#convert-format', 'png');
+    await page.getByRole('button', { name: 'Convert the images' }).click();
+    await expect(page.locator('#convert-heading')).toBeVisible();
+    await expect(page.getByText('48 × 48')).toBeVisible();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download' }).first().click(),
+    ]);
+    expect(pngSize(await readFile(await download.path()))).toEqual({ width: 48, height: 48 });
   });
 
   test('writes a workbook Excel can read from pasted CSV', async ({ page }) => {

@@ -2,7 +2,8 @@
 // Browser-side image OCR with the self-hosted Tesseract worker. The image never leaves the tab.
 
 import { isUsableOcrText } from '../../lib/ocr-text';
-import { byteLimitMessage, pixelLimitMessage, sniffImage } from './engine';
+import { decodeImageFile, type DecodedImage } from '../../lib/decode-image.ts';
+import { byteLimitMessage, pixelLimitMessage } from './engine';
 import { processPixels, type PreprocessOptions } from './preprocess';
 
 interface OcrWorker {
@@ -27,10 +28,6 @@ export async function readImage(
   const tooBig = byteLimitMessage(file.size);
   if (tooBig !== null) return { ok: false, message: tooBig };
 
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const sniffed = sniffImage(bytes);
-  if (!sniffed.ok) return { ok: false, message: sniffed.message };
-
   let createWorker;
   try {
     ({ createWorker } = await import('tesseract.js'));
@@ -43,20 +40,19 @@ export async function readImage(
   }
 
   let worker: OcrWorker | null = null;
-  let bitmap: ImageBitmap | null = null;
+  let decoded: DecodedImage | null = null;
   let canvas: HTMLCanvasElement | null = null;
   try {
     throwIfAborted(signal);
-    try {
-      bitmap = await createImageBitmap(file);
-    } catch {
+    decoded = await decodeImageFile(file);
+    if (!decoded) {
       return {
         ok: false,
         message: 'The image could not be decoded. Re-export it as PNG or JPEG and try again.',
       };
     }
 
-    const tooManyPixels = pixelLimitMessage(bitmap.width, bitmap.height);
+    const tooManyPixels = pixelLimitMessage(decoded.width, decoded.height);
     if (tooManyPixels !== null) return { ok: false, message: tooManyPixels };
 
     try {
@@ -80,15 +76,15 @@ export async function readImage(
 
     throwIfAborted(signal);
     canvas = window.document.createElement('canvas');
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
+    canvas.width = decoded.width;
+    canvas.height = decoded.height;
     const context = canvas.getContext('2d');
     if (!context) return { ok: false, message: 'This browser did not provide a drawing surface.' };
     context.fillStyle = 'white';
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(bitmap, 0, 0);
-    bitmap.close();
-    bitmap = null;
+    context.drawImage(decoded.source, 0, 0);
+    decoded.close();
+    decoded = null;
     if (options.grayscale || options.contrast) {
       const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
       processPixels(pixels.data, options);
@@ -115,7 +111,7 @@ export async function readImage(
       message: 'Reading the image stopped unexpectedly. Reload the page and try again.',
     };
   } finally {
-    if (bitmap) bitmap.close();
+    decoded?.close();
     if (canvas) {
       canvas.width = 0;
       canvas.height = 0;

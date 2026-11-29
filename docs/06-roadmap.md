@@ -58,8 +58,10 @@ request, which this project never makes.
 - [x] A per-page CSP whose script hashes Astro generates at build time.
 - [x] Splash-free accessibility gates: axe on every route, target size, reflow, reduced motion.
 - [ ] Translations (Hindi, Bengali, Indonesian, Spanish, Arabic, French) and full RTL support.
-- [ ] A screen-reader pass with a practitioner, not only automated checks.
-- [ ] SVG rasterisation and ICO input for the image tools.
+- [ ] A screen-reader pass with a practitioner, not only automated checks (needs a person, not
+      code — every automated check we can run is already in the gates).
+- [x] SVG rasterisation and ICO input for the image tools: one shared decoder, an SVG sanitiser,
+      and an ICO directory reader that takes the largest entry.
 
 ## Deliberately deferred, possibly forever
 

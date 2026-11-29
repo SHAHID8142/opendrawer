@@ -63,6 +63,7 @@ const faq = [
         <LimitsNote
           title="What this tool cannot do"
           items={[
+            'SVG and ICO input are rasterised first: an .ico uses its largest stored size, and an SVG is drawn at its declared size, capped at 4096 px.',
             'It does not crop, round corners, remove a background or add padding beyond fitting the square.',
             'It does not choose colours or generate artwork; the source image is used as-is.',
             'The manifest only lists the Android icons it generates; add more sizes by hand if you need them.',

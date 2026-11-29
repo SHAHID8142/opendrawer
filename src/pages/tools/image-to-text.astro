@@ -9,7 +9,7 @@ import Tool from '../../tools/image-to-text/Tool';
 
 const title = 'Image to text: offline OCR for screenshots';
 const description =
-  'Read text from a PNG, JPEG, WebP or AVIF image with a self-hosted OCR engine. The image never leaves your browser and no account is needed.';
+  'Read text from a PNG, JPEG, WebP, AVIF, SVG or ICO image with a self-hosted OCR engine. Nothing leaves your browser and no account is needed.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -59,6 +59,7 @@ const faq = [
         <LimitsNote
           title="What this tool cannot do"
           items={[
+            'An SVG is rasterised and sanitised before reading, and an .ico uses its largest stored size, so a vector-only logo usually has no legible text.',
             'It reads English only, because that is the language model bundled today.',
             'Handwriting, stylised fonts and low-resolution photos often fail or produce wrong words.',
             'OCR never guarantees accuracy: check names, amounts, dates and punctuation by hand.',
