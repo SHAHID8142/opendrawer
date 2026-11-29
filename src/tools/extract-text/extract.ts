@@ -10,6 +10,7 @@ import {
   type ExtractOptions,
   type TextItem,
 } from './engine';
+import { STANDARD_FONT_DATA_URL } from '../../lib/pdfjs-assets.ts';
 
 export type ExtractErrorCode =
   | 'ENCRYPTED'
@@ -49,7 +50,7 @@ export async function extractText(
     return failure('FAILED', 'The PDF reader could not be loaded. Reload the page and try again.');
   }
 
-  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   let document;
   try {
     document = await loading.promise;

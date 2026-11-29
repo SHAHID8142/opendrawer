@@ -3,6 +3,7 @@
 // Tesseract worker. Nothing is uploaded; the worker and language data are same-origin assets.
 
 import { MAX_PAGES, OCR_DPI, isUsableOcrText, type OcrPage } from './engine.ts';
+import { STANDARD_FONT_DATA_URL } from '../../lib/pdfjs-assets.ts';
 
 /** Wall-clock budget per run: 20 pages of dense text is minutes, not forever. */
 export const OCR_BUDGET_MS = 10 * 60 * 1000;
@@ -74,7 +75,7 @@ export async function ocrPdf(
     );
   }
 
-  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   let document;
   try {
     document = await loading.promise;

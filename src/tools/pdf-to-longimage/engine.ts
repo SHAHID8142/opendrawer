@@ -3,6 +3,7 @@
 // buffers released between steps. The ceilings come from plan.ts.
 
 import { MAX_PAGES, planLongImage, type LongImagePlan } from './plan.ts';
+import { STANDARD_FONT_DATA_URL } from '../../lib/pdfjs-assets.ts';
 
 export type LongImageErrorCode =
   | 'NOT_PDF'
@@ -40,7 +41,7 @@ export async function renderLongImage(
   const workerModule = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
   pdfjs.GlobalWorkerOptions.workerSrc = workerModule.default;
 
-  const loading = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   let doc;
   try {
     doc = await loading.promise;

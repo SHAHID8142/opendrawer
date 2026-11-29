@@ -27,6 +27,7 @@ function isCacheFirstAsset(url) {
   return (
     url.pathname.startsWith('/_astro/') ||
     url.pathname.startsWith('/ocr/') ||
+    url.pathname.startsWith('/standard-fonts/') ||
     url.pathname.startsWith('/dictionaries/') ||
     url.pathname === '/offline/' ||
     url.pathname.startsWith('/brand/') ||

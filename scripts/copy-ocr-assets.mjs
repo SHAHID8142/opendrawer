@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copies the self-hosted OCR worker, WASM cores and English language data into public/ocr so the
 // browser never downloads them from a CDN. Regenerated on every dev/build run; not committed.
-import { copyFile, mkdir } from 'node:fs/promises';
+import { copyFile, cp, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -41,6 +41,15 @@ async function main() {
   await copyFile(worker, join(out, 'worker.min.js'));
   for (const name of CORE) await copyFile(join(coreDir, name), join(coreOut, name));
   await copyFile(lang, join(langOut, 'eng.traineddata.gz'));
+
+  // Standard-font substitutes for PDF.js: 16 files, 816 KB, copied once so
+  // standardFontDataUrl can point at a same-origin directory.
+  const fontsIn = join(root, 'node_modules', 'pdfjs-dist', 'standard_fonts');
+  const fontsOut = join(root, 'public', 'standard-fonts');
+  if (existsSync(fontsIn)) {
+    await mkdir(fontsOut, { recursive: true });
+    await cp(fontsIn, fontsOut, { recursive: true });
+  }
 }
 
 await main();

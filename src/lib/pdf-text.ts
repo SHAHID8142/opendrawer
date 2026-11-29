@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { STANDARD_FONT_DATA_URL } from '../lib/pdfjs-assets.ts';
 // Reads the selectable text of a PDF via PDF.js, loaded on demand. A focused version of
 // the extract-text reader for tools that need plain page text, not download options.
 
@@ -34,7 +35,7 @@ export async function readPdfText(
     return failure('FAILED', 'The PDF reader could not be loaded. Reload the page and try again.');
   }
 
-  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   let document;
   try {
     document = await loading.promise;
@@ -118,7 +119,7 @@ export async function readPdfLines(
   } catch {
     return failure('FAILED', 'The PDF reader could not be loaded. Reload the page and try again.');
   }
-  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   let doc;
   try {
     doc = await loading.promise;
@@ -211,7 +212,7 @@ export async function readPdfTextRegions(
   } catch {
     return failure('FAILED', 'The PDF reader could not be loaded. Reload the page and try again.');
   }
-  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   let doc;
   try {
     doc = await loading.promise;

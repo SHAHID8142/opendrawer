@@ -63,7 +63,7 @@ export async function renderPdfPages(
   const data = new Uint8Array(await file.arrayBuffer());
   if (signal.aborted) return { totalPages: 0, frames: [] };
 
-  const loading = pdfjs.getDocument({ data, useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data, useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   const abortHandler = () => void loading.destroy();
   signal.addEventListener('abort', abortHandler, { once: true });
 

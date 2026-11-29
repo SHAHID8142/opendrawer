@@ -6,6 +6,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { REDACT_FILL } from '../../lib/pdf-ink.ts';
 import { MAX_PIXELS, MAX_REDACTED_PAGES, rectToPixels, totalAreas, type NormalizedRect } from './engine.ts';
+import { STANDARD_FONT_DATA_URL } from '../../lib/pdfjs-assets.ts';
 
 export type ApplyErrorCode = 'NO_AREAS' | 'TOO_MANY_PAGES' | 'ENCRYPTED' | 'CORRUPT' | 'FAILED';
 
@@ -73,7 +74,7 @@ export async function applyRedactions(
   const pdfjs = await import('pdfjs-dist');
   const workerModule = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
   pdfjs.GlobalWorkerOptions.workerSrc = workerModule.default;
-  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   let view: Awaited<typeof loading.promise>;
   try {
     view = await loading.promise;

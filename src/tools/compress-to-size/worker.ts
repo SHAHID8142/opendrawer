@@ -5,6 +5,7 @@
 
 import { PDFDocument } from 'pdf-lib';
 import { RASTER_LADDER, fitsTarget, keepSmaller } from './planner.ts';
+import { STANDARD_FONT_DATA_URL } from '../../lib/pdfjs-assets.ts';
 
 export interface RasterRequest {
   id: number;
@@ -48,7 +49,7 @@ async function rasterRebuild(source: Uint8Array, dpi: number, quality: number): 
   const workerModule = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
   pdfjs.GlobalWorkerOptions.workerSrc = workerModule.default;
 
-  const loading = pdfjs.getDocument({ data: source.slice(), useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data: source.slice(), useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   try {
     const pdfDocument = await loading.promise;
     const output = await PDFDocument.create();

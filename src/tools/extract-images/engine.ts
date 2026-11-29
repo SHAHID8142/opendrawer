@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { STANDARD_FONT_DATA_URL } from '../../lib/pdfjs-assets.ts';
 // Extracts raster images as they are decoded by PDF.js. Vector art, masks and the original
 // embedded file stream are out of scope; each picture is rebuilt as a PNG at its drawn size.
 
@@ -141,7 +142,7 @@ export async function extractImages(
   const workerModule = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
   pdfjs.GlobalWorkerOptions.workerSrc = workerModule.default;
 
-  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data: bytes, useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   let pdfDocument;
   try {
     pdfDocument = await loading.promise;

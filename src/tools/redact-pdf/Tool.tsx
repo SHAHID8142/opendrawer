@@ -46,7 +46,7 @@ export default function Tool() {
       const pdfjs = await import('pdfjs-dist');
       const workerModule = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
       pdfjs.GlobalWorkerOptions.workerSrc = workerModule.default;
-      const task = pdfjs.getDocument({ data: new Uint8Array(await file!.arrayBuffer()), useSystemFonts: false });
+      const task = pdfjs.getDocument({ data: new Uint8Array(await file!.arrayBuffer()), useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
       loading = task;
       const doc = await task.promise;
       const page = await doc.getPage(pageNumber);

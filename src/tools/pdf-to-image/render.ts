@@ -86,7 +86,7 @@ export async function renderPdfToImages(
   const data = new Uint8Array(await file.arrayBuffer());
   throwIfAborted(signal);
 
-  const loading = pdfjs.getDocument({ data, useSystemFonts: false });
+  const loading = pdfjs.getDocument({ data, useSystemFonts: false, standardFontDataUrl: '/standard-fonts/' });
   const abortHandler = () => void loading.destroy();
   signal?.addEventListener('abort', abortHandler, { once: true });
 
