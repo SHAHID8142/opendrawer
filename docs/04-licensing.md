@@ -21,6 +21,7 @@ needs-verification / rejected.
 | PDF.js (`pdfjs-dist`) | rendering, text extraction | Apache-2.0 | approved | 6.x; Mozilla; loaded via route-level `import()` |
 | `@neslinesli93/qpdf-wasm` | qpdf 12.2.0 in WebAssembly | ISC wrapper / Apache-2.0 qpdf | approved | 0.3.1; 1.3 MB WASM loaded on demand by `src/lib/qpdf-worker.ts` |
 | Tesseract.js | OCR worker API | Apache-2.0 | approved | 7.0.0; worker, cores and English data are self-hosted from `/ocr/` |
+| `heic-decode` | HEIC image decoding (lazy fallback in decode-image.ts) | ISC wrapper / LGPL-3.0 libheif WASM | approved | 2.1.0; loaded on demand only when a HEIC file needs decoding; libheif WASM provenance in the table below |
 | tesseract.js-core | OCR WebAssembly | Apache-2.0 | approved | three LSTM cores copied by `scripts/copy-ocr-assets.mjs` |
 | `@tesseract.js-data/eng` | English traineddata | MIT package / Apache-2.0 data | approved | 4.0.0_best_int, served from this site; no CDN |
 | SCOWL / Ispell Hunspell dictionaries (en-US, en-GB, en-CA, en-AU) | English spellchecking | SCOWL/Ispell permissive terms | approved | 2020.12.07 build; licence text ships in `public/dictionaries/<locale>/LICENSE.txt` |
@@ -48,6 +49,7 @@ None of these appear in `package.json`; the rows record licence research only.
 | `docx` | PDF → Word reconstruction | MIT | needs-verification | Output quality would be the limitation, not the licence |
 | Mammoth.js | DOCX → HTML | BSD-2-Clause | needs-verification | Fidelity is basic |
 | Noto Sans family | embedded fonts for non-Latin text | SIL OFL 1.1 | needs-verification | Subset aggressively; include the OFL notice |
+| libheif WASM | HEIC decode inside `heic-decode` | LGPL-3.0 | needs-verification | Ships prebuilt inside the package; provenance pending until the WASM build recipe is confirmed upstream |
 | i18next | translations (phase 3) | MIT | needs-verification | — |
 | `vite-plugin-pwa` / Workbox | offline shell | MIT | needs-verification | A service worker is a product decision; not shipped |
 

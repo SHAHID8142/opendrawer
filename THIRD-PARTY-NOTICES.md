@@ -20,6 +20,8 @@ This file must be updated in the same commit that adds or upgrades a dependency.
 | Tesseract.js | 7.0.0 | Apache-2.0 | https://github.com/naptha/tesseract.js | OCR worker API, self-hosted under `/ocr/` |
 | tesseract.js-core | 6.1.2 | Apache-2.0 | https://github.com/naptha/tesseract.js-core | OCR WebAssembly cores, self-hosted under `/ocr/core/` |
 | Tesseract `tessdata` language packs | 4.0.0_best_int (eng) | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_best | English OCR model, self-hosted under `/ocr/lang/` |
+| `heic-decode` | 2.1.0 | ISC wrapper | https://github.com/catdad-experiments/heic-decode | HEIC image decoding, loaded on demand by decode-image.ts |
+| libheif WASM (inside `heic-decode`) | 1.19.x | LGPL-3.0 | https://github.com/strukturag/libheif | HEIF/HEIC WASM decoder shipped prebuilt inside `heic-decode`; used unmodified |
 
 No component is loaded from a CDN; the CSP allows same-origin only.
 

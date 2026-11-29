@@ -16,7 +16,7 @@ constraints and the same proof.
 | Category | Examples | Status |
 | --- | --- | --- |
 | Documents | PDF inspect, PDF → image, merge, split, compress, sanitise, OCR | Live (31 tools) |
-| Images | convert, compress, resize, crop, HEIC → JPG, SVG | Live (6 tools); HEIC and SVG still planned |
+| Images | convert, compress, resize, crop, HEIC → JPG, SVG | Live (6 tools); SVG still planned |
 | Audio and video | convert, trim, extract audio, video → GIF | Planned |
 | Text and data | case, counts, CSV/JSON, cleanup, diff | Live (5 tools); CSV/JSON still planned |
 | Everyday | units, dates, time zones, loan/EMI, BMI, tip split, QR codes, random strings | Planned |
