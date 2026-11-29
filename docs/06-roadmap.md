@@ -57,7 +57,14 @@ request, which this project never makes.
 - [x] Self-hosting guide (see the README) and a per-build `SITE_URL`.
 - [x] A per-page CSP whose script hashes Astro generates at build time.
 - [x] Splash-free accessibility gates: axe on every route, target size, reflow, reduced motion.
-- [ ] Translations (Hindi, Bengali, Indonesian, Spanish, Arabic, French) and full RTL support.
+- [x] Language scaffolding and two translated landing pages: `src/lib/i18n.ts` holds the copy,
+      `/es/` and `/ar/` are real pages (Arabic sets `dir="rtl"`), every page carries `hreflang`
+      alternates and a footer language switcher, and the chrome — nav, footer, skip link, search
+      label — follows the locale.
+- [ ] Translating the 86 tool pages, their limit notes, the FAQ blocks and the privacy page. Left
+      open on purpose: those strings carry safety claims, and machine-written ones would break the
+      rule that every tool states its real limits. Needs a reviewing speaker per language, then
+      the remaining four languages (Hindi, Bengali, Indonesian, French).
 - [ ] A screen-reader pass with a practitioner, not only automated checks (needs a person, not
       code — every automated check we can run is already in the gates).
 - [x] SVG rasterisation and ICO input for the image tools: one shared decoder, an SVG sanitiser,

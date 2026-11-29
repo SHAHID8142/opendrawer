@@ -12,7 +12,7 @@ import { readDocx } from '../src/lib/docx-text.ts';
 import { readPptx } from '../src/lib/pptx-text.ts';
 import * as XLSX from 'xlsx';
 
-const ROUTES = ['/', '/privacy', ...tools.map((tool) => `/tools/${tool.id}`)];
+const ROUTES = ['/', '/privacy', '/es', '/ar', ...tools.map((tool) => `/tools/${tool.id}`)];
 
 /** A two-entry .ico: a 16 px and a 48 px plain 32-bit bitmap, so a wrong pick is visible. */
 function makeIco(): Buffer {
@@ -1873,6 +1873,27 @@ test.describe('UI-G8 and the file flow', () => {
       return new URL(url).origin !== origin;
     });
     expect(foreign, 'requests that left the origin').toEqual([]);
+  });
+
+  test('serves the translated landing pages with a working language switcher', async ({ page }) => {
+    await page.goto('/');
+    expect(await page.locator('html').getAttribute('lang')).toBe('en');
+    expect(await page.locator('html').getAttribute('dir')).toBe('ltr');
+    const switcher = page.locator('.site-footer__lang');
+    await expect(switcher.getByRole('link', { name: 'Español' })).toHaveAttribute('href', '/es/');
+    await expect(switcher.getByRole('link', { name: 'English' })).toHaveAttribute('aria-current', 'true');
+
+    await page.goto('/es/');
+    expect(await page.locator('html').getAttribute('lang')).toBe('es');
+    await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Privacidad' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Herramientas de archivos');
+    await expect(page.getByRole('link', { name: 'Ver todas las herramientas' })).toHaveAttribute('href', '/#tools');
+
+    await page.goto('/ar/');
+    expect(await page.locator('html').getAttribute('dir')).toBe('rtl');
+    expect(await page.locator('html').getAttribute('lang')).toBe('ar');
+    await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveCount(1);
+    await expect(page.getByRole('navigation', { name: 'الرئيسية' })).toBeVisible();
   });
 
   test('registers the offline service worker and serves the fallback', async ({ page }) => {

@@ -252,3 +252,18 @@ in Figma: Figma's Dev Mode MCP (local, `http://127.0.0.1:3845/mcp`) for token an
 toolbars without labels; toasts that auto-dismiss before being read; progress bars that lie;
 "premium" upsell modals; cookie banners (there are no cookies); animated gradients; a dark pattern
 of any kind — this product's entire differentiation is that it does not manipulate the user.
+
+## Language and direction
+
+`src/lib/i18n.ts` is the single source of languages: `LOCALES` (tag, label, direction, route),
+`CHROME` (nav, footer, skip link, search label) and `LANDING` (the copy for the two translated
+landing pages). English lives at `/`; Spanish at `/es/` and Arabic at `/ar/`.
+
+- Every page renders `<html lang dir>` from that table, and `Base.astro` emits `hreflang`
+  alternates for all three.
+- The chrome is translated on every page. Tool pages, limits notes and the privacy page are English
+  until a native speaker reviews those claims.
+- Arabic switches the document to `dir="rtl"`; the layout mirrors because it is written with
+  logical properties and flex order, and the Playwright reflow gate runs on `/es/` and `/ar/` at
+  320, 360, 768 and 1280 px.
+- A string that is not in the table is a bug, not a fallback: do not invent per-page translations.

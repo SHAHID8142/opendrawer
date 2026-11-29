@@ -1,0 +1,87 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The translated landing pages. They exist so a Spanish or Arabic speaker meets the product in
+// their own language; the tool pages themselves stay English until a native reviewer has read
+// the limit notes, which is why every one of these pages says so plainly.
+import Base from '../../layouts/Base.astro';
+import ToolGlyph from '../../components/ToolGlyph.astro';
+import AmbientBackdrop from '../../components/AmbientBackdrop.astro';
+import { categories, liveTools } from '../../lib/tools';
+import { LANDING, LOCALES, TRANSLATED_LOCALES, type Locale } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return TRANSLATED_LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as 'es' | 'ar';
+const copy = LANDING[locale];
+const meta = LOCALES[locale as Locale];
+
+const groups = categories
+  .map((cat) => ({ ...cat, count: liveTools.filter((tool) => tool.category === cat.id).length }))
+  .filter((cat) => cat.count > 0);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: copy.heading,
+  inLanguage: meta.tag,
+  description: copy.description,
+  url: new URL(meta.path, Astro.site).href,
+};
+---
+
+<Base title={`${copy.title} — OpenDrawer`} description={copy.description} jsonLd={jsonLd} locale={locale}>
+  <div class="stack-lg page-fill">
+    <div class="hero-stage">
+      <AmbientBackdrop />
+      <header class="page-head">
+        <h1>{copy.heading}</h1>
+        <p class="page-head__lead">{copy.lead}</p>
+        <ul class="trust-line" aria-label={copy.guaranteesLabel}>
+          {copy.guarantees.map((item) => <li>{item}</li>)}
+        </ul>
+      </header>
+    </div>
+
+    <section class="stack" aria-labelledby="catalogue-heading">
+      <h2 id="catalogue-heading">{copy.catalogueHeading}</h2>
+      <ul class="value-cards" role="list">
+        {groups.map((cat) => (
+          <li class="value-card">
+            <ToolGlyph kind={cat.tone} tone={cat.tone} size="lg" />
+            <h3>{cat.id}</h3>
+            <p>{copy.catalogueCount(cat.count)}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="note">
+        <p>{copy.englishNote}</p>
+      </div>
+      <p>
+        <a class="btn btn--primary" href="/#tools">{copy.cta}</a>
+      </p>
+    </section>
+
+    <section class="stack principles-band" aria-labelledby="charter-heading">
+      <h2 id="charter-heading" class="muted section-heading">{copy.principlesHeading}</h2>
+      <ul class="value-cards" role="list">
+        <li class="value-card">
+          <ToolGlyph kind="device" tone="inspect" size="lg" />
+          <h3>{copy.principles[0]?.heading}</h3>
+          <p>{copy.principles[0]?.body}</p>
+        </li>
+        <li class="value-card">
+          <ToolGlyph kind="shield" tone="convert" size="lg" />
+          <h3>{copy.principles[1]?.heading}</h3>
+          <p>{copy.principles[1]?.body}</p>
+        </li>
+        <li class="value-card">
+          <ToolGlyph kind="heart" tone="documents" size="lg" />
+          <h3>{copy.principles[2]?.heading}</h3>
+          <p>{copy.principles[2]?.body}</p>
+        </li>
+      </ul>
+    </section>
+  </div>
+</Base>
