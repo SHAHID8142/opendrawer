@@ -74,7 +74,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `resize-image` | Batch scale by percentage or fit within a box | Canvas | ●●● | One rule per batch; ZIP when several succeed. Fit never enlarges. HEIC input supported via the built-in decoder. PNG stays lossless; JPEG drops transparency; metadata removed. 25 MB / 40 MP limits each. |
 | `crop-image` | Crop to a draggable box or exact pixels | Canvas | ●●● | One rectangle only. No rotation or straightening. Box stays inside the frame. HEIC input supported via the built-in decoder. JPEG drops transparency; metadata removed by re-encoding. 25 MB / 40 MP limits. |
 | `rotate-image` | Batch quarter turns and horizontal/vertical flips | Canvas | ●●● | One orientation per batch; ZIP when several succeed. 90° steps only, no free angle. No crop after rotation. JPEG drops transparency; metadata removed. 25 MB / 40 MP limits each. |
-| `convert-image` | Batch-convert any browser-readable image to PNG/JPEG/WebP/BMP/ICO | Canvas + local BMP/ICO encoders | ●● | One format and quality per batch; ZIP when several succeed. HEIC works via the built-in decoder fallback and baseline TIFF through the local reader. No GIF or AVIF output. ICO is a 16/32/48/256 px PNG icon set. JPEG/BMP flatten transparency; metadata removed. 25 MB / 40 MP limits each. |
+| `convert-image` | Batch-convert any image it can decode to PNG/JPEG/WebP/BMP/ICO/TIFF | Canvas + local BMP/ICO/TIFF encoders | ●● | One format and quality per batch; ZIP when several succeed. HEIC works via the built-in decoder fallback and baseline TIFF through the local reader. No GIF or AVIF output. ICO is a 16/32/48/256 px PNG icon set; TIFF output is one uncompressed 8-bit RGB image per file. JPEG/BMP/TIFF flatten transparency; metadata removed. 25 MB / 40 MP limits each. |
 | `favicon-generator` | Multi-size ICO, platform PNGs, maskable icons, manifest and snippet | Canvas + local ICO/ZIP writers | ●● | Fits the source into squares without cropping or background removal. Maskable icons pad to a fixed 80% safe zone. Manifest uses the name and colours you enter. Input depends on browser codecs. 25 MB / 40 MP limits. |
 
 Every image tool decodes through the same module (`src/lib/decode-image.ts`), so the input set is
@@ -85,11 +85,12 @@ parsed by our own directory reader so the largest stored picture is used rather 
 the browser would have picked. **TIFF** is read by our own baseline decoder (`src/lib/tiff-read.ts`):
 8-bit strips, uncompressed, LZW, Deflate or PackBits, with the horizontal predictor. Tiled,
 separated-plane, 16-bit and fax (CCITT) TIFFs are refused with a reason instead of being half-decoded
-into a wrong picture, which is the failure mode that matters for a scan. The three readers are
-unit-tested against hand-built fixtures and against two real files written by Apple's encoder
-(big-endian, uncompressed and LZW), and the browser gate converts a real SVG (asserting the tracker
-URL inside it was never requested), a two-size `.ico` (asserting the 48 px entry won) and an LZW TIFF
-(asserting the decoded colour and size).
+into a wrong picture, which is the failure mode that matters for a scan. Writing is the mirror image:
+`src/lib/tiff-write.ts` produces the plainest baseline file there is (one uncompressed 8-bit RGB
+strip), and Apple's own decoder reads its colours back. The readers are unit-tested against hand-built
+fixtures and against two real files written by Apple's encoder (big-endian, uncompressed and LZW); the
+browser gate converts a real SVG (asserting the tracker URL inside it was never requested), a two-size
+`.ico` (asserting the 48 px entry won), an LZW TIFF, and a TIFF written by the app itself.
 | `compress-to-size` | Hit a target (e.g. 200 KB) | qpdf + pdf.js rasterise + pdf-lib | ● | Tries progressively harder and stops when it fits; if it cannot, it says so. Rasterised stages turn text into images; 100-page and 40 MP caps apply. |
 | `protect-pdf` | AES-256 password + permissions | qpdf WASM | ●●● | Passwords are not recoverable. Permissions are advisory — viewers may ignore them. |
 | `unlock-pdf` | Remove encryption **with the known password** | qpdf WASM | ●●● | Only the real user password opens a file. Owner-password-only files (restrictions without a password) are refused. |
@@ -107,6 +108,7 @@ URL inside it was never requested), a two-size `.ico` (asserting the 48 px entry
 | `ocr-pdf` | Read scanned pages with self-hosted OCR, download the text as `.txt` | PDF.js + Tesseract.js | ●● | English only; accuracy depends on scan quality. The model loads from this site on first use, not from a third party. It does not add a text layer to the PDF. |
 | `attachments` | Embed files inside a PDF, or extract them | pdf-lib | ●●● | Up to 10 files / 25 MB each; extraction stops at 50 files. Attachments are neither hidden nor protected. |
 
+
 ## F. Writing
 
 | ID | Tool | Engine | Reliability | Limits to state in the UI |
@@ -116,8 +118,6 @@ URL inside it was never requested), a two-size `.ico` (asserting the 48 px entry
 | `text-statistics` | Word counts and English readability estimates | Local pure functions | ●● | Flesch formulas are English-only. Syllables are heuristic. Abbreviations can split sentences. Describes difficulty, not quality. |
 | `text-diff` | Compare two text drafts line by line | Local LCS diff | ●●● | Line-level only, no word highlights. Each side capped at 1,000 lines. No three-way or folder comparison. |
 | `image-to-text` | Read text from a screenshot or photo | Tesseract.js + Canvas | ●● | English only. Handwriting and stylised fonts often fail. 25 MB / 40 MP limits. Plain text output; no layout, tables or columns. Grayscale/contrast only, no deskew. Check names and numbers by hand. |
-| `password-generator` | Random passwords | `crypto.getRandomValues` + rejection sampling | ●●● | 8–128 characters, up to 20 at once. No leak check, no storage, no clipboard guarantee. |
-| `qr-code` | Text or link → QR code (PNG/SVG) | Own byte-mode encoder, versions 1–10 | ●●● | About 271 bytes at level L, fewer at Q/H. No logo, colour or rounded styles. |
 
 ## E2. Everyday
 

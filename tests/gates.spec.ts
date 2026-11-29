@@ -12,6 +12,7 @@ import { readDocx } from '../src/lib/docx-text.ts';
 import { readPptx } from '../src/lib/pptx-text.ts';
 import * as XLSX from 'xlsx';
 import { unzip } from '../src/lib/zip-archive.ts';
+import { decodeTiff } from '../src/lib/tiff-read.ts';
 
 const ROUTES = ['/', '/privacy', '/es', '/ar', ...tools.map((tool) => `/tools/${tool.id}`)];
 
@@ -1331,6 +1332,27 @@ test.describe('UI-G8 and the file flow', () => {
     expect(bmp.readInt32LE(22)).toBe(16);
     // The fixture is a flat (200, 30, 60) rectangle, stored BGR.
     expect(bmp.includes(Buffer.from([60, 30, 200]))).toBe(true);
+  });
+
+  test('writes a TIFF the reader opens again after a browser conversion', async ({ page }) => {
+    await page.goto('/tools/convert-image');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    const tiff = await readFile('tests/fixtures/plain-none.tiff');
+    await page.locator('#convert-input').setInputFiles({ name: 'flat.tiff', mimeType: 'image/tiff', buffer: tiff });
+    await page.selectOption('#convert-format', 'tiff');
+    await page.getByRole('button', { name: 'Convert the images' }).click();
+    await expect(page.locator('#convert-heading')).toBeVisible();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download' }).first().click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('flat-converted.tiff');
+    const written = await decodeTiff(new Uint8Array(await readFile(await download.path())));
+    expect(written.ok).toBe(true);
+    if (!written.ok) return;
+    expect([written.width, written.height]).toEqual([16, 16]);
+    expect([...written.rgba.slice(0, 3)]).toEqual([200, 30, 60]);
   });
 
   test('rasterises an SVG without running what is inside it', async ({ page }) => {

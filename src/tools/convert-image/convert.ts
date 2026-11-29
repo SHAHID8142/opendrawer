@@ -12,6 +12,7 @@ import {
   type ConvertFormat,
 } from './engine';
 import { decodeImageFile, type DecodedImage } from './decode';
+import { writeTiff } from '../../lib/tiff-write.ts';
 
 export interface ConvertOutcome {
   blob: Blob;
@@ -102,19 +103,19 @@ export async function convertImage(
     const target = made.canvas;
     const context = made.context;
     canvas = target;
-    if (format === 'jpeg' || format === 'bmp') {
+    if (format === 'jpeg' || format === 'bmp' || format === 'tiff') {
       context.fillStyle = 'white';
       context.fillRect(0, 0, target.width, target.height);
     }
     context.drawImage(decoded.source, 0, 0);
 
-    if (format === 'bmp') {
+    if (format === 'bmp' || format === 'tiff') {
       const data = context.getImageData(0, 0, target.width, target.height);
-      const bmp = encodeBmp(data.data, target.width, target.height);
+      const encoded = format === 'bmp' ? encodeBmp(data.data, target.width, target.height) : writeTiff(data.data, target.width, target.height);
       return {
         ok: true,
         outcome: {
-          blob: bytesToBlob(bmp, 'image/bmp'),
+          blob: bytesToBlob(encoded, convertMime(format)),
           width: target.width,
           height: target.height,
           sourceLabel,

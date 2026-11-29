@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Output naming, quality bounds and a dependency-free BMP encoder.
 
-export type ConvertFormat = 'png' | 'jpeg' | 'webp' | 'bmp' | 'ico';
+export type ConvertFormat = 'png' | 'jpeg' | 'webp' | 'bmp' | 'ico' | 'tiff';
 
 export const QUALITY_MIN = 40;
 export const QUALITY_MAX = 95;
@@ -13,6 +13,7 @@ export function convertMime(format: ConvertFormat): string {
   if (format === 'webp') return 'image/webp';
   if (format === 'bmp') return 'image/bmp';
   if (format === 'ico') return 'image/x-icon';
+  if (format === 'tiff') return 'image/tiff';
   return 'image/png';
 }
 

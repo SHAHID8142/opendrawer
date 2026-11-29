@@ -7,9 +7,9 @@ import RelatedTools from '../../components/RelatedTools.astro';
 import LimitsNote from '../../components/LimitsNote.astro';
 import Tool from '../../tools/convert-image/Tool';
 
-const title = 'Image converter: PNG, JPEG, WebP and ICO';
+const title = 'Image converter: PNG, JPEG, WebP, ICO, TIFF';
 const description =
-  'Convert one or many images your browser can read to PNG, JPEG, WebP, BMP or ICO. Get a ZIP for batches; nothing is uploaded.';
+  'Convert one or many images your browser can read to PNG, JPEG, WebP, BMP, ICO or TIFF. Get a ZIP for batches; nothing is uploaded.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -60,6 +60,7 @@ const faq = [
             'Batches use one output format and quality for every file.',
             'It does not resize, crop, rotate or retouch the image.',
             'ICO output is a square icon set (16/32/48/256 px); source images are fitted, not cropped.',
+            'TIFF output is one uncompressed 8-bit RGB image per file: portable and readable everywhere, but four to five times the size of a PNG.',
             'JPEG and BMP have no transparency; transparent areas become white.',
             'Animated images keep only the first frame.',
             'Re-encoding removes EXIF metadata; it cannot be preserved.',

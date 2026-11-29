@@ -172,10 +172,13 @@ export default function Tool() {
             <option value="png">PNG (lossless)</option>
             <option value="bmp">BMP (lossless, large)</option>
             <option value="ico">ICO (16/32/48/256 icon)</option>
+            <option value="tiff">TIFF (lossless, for scanners)</option>
           </select>
           <p className="field__hint">
             {format === 'ico'
               ? 'Each image becomes one multi-size .ico; transparency is kept.'
+              : format === 'tiff'
+                ? 'One uncompressed 8-bit TIFF per image: the shape scanner software and OCR queues expect, at the cost of a large file.'
               : keepsTransparency(format)
                 ? 'Transparency is kept where the format allows.'
                 : 'This format has no transparency; transparent areas become white.'}
@@ -184,7 +187,7 @@ export default function Tool() {
 
         <div className="field">
           <label className="field__label" htmlFor="convert-quality">
-            Quality: {format === 'png' || format === 'bmp' || format === 'ico' ? 'not used for this format' : quality}
+            Quality: {format === 'png' || format === 'bmp' || format === 'ico' || format === 'tiff' ? 'not used for this format' : quality}
           </label>
           <input
             id="convert-quality"
@@ -193,7 +196,7 @@ export default function Tool() {
             max={QUALITY_MAX}
             step={1}
             value={quality}
-            disabled={!ready || busy || format === 'png' || format === 'bmp' || format === 'ico'}
+            disabled={!ready || busy || format === 'png' || format === 'bmp' || format === 'ico' || format === 'tiff'}
             onChange={(event) => {
               setQuality(Number(event.target.value));
               clearResults();

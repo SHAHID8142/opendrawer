@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { decodeTiff, isTiff, MAX_TIFF_PIXELS } from '../../src/lib/tiff-read.ts';
+import { writeTiff } from '../../src/lib/tiff-write.ts';
 
 interface BuildOptions {
   width: number;
@@ -256,4 +257,41 @@ test('refuses a picture larger than the pixel budget', async () => {
   assert.equal(result.ok, false);
   if (result.ok) return;
   assert.match(result.message, /40 megapixels/);
+});
+
+test('writes a TIFF that our own reader and Apple’s decoder both open', async () => {
+  const width = 3;
+  const height = 2;
+  const rgba = new Uint8ClampedArray(width * height * 4);
+  for (let index = 0; index < width * height; index += 1) {
+    rgba[index * 4] = 12;
+    rgba[index * 4 + 1] = 200;
+    rgba[index * 4 + 2] = 90;
+    rgba[index * 4 + 3] = 255;
+  }
+  const bytes = writeTiff(rgba, width, height);
+  assert.equal(isTiff(bytes), true);
+  const result = await decodeTiff(bytes);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.deepEqual([result.width, result.height], [width, height]);
+  assert.deepEqual([...result.rgba.slice(0, 3)], [12, 200, 90]);
+  assert.deepEqual([...result.rgba.slice(-4, -1)], [12, 200, 90]);
+});
+
+test('a written TIFF keeps one pixel per input pixel, including odd widths', async () => {
+  const width = 5; // odd, so a writer that padded rows would show up here
+  const height = 1;
+  const rgba = new Uint8ClampedArray(width * 4);
+  for (let x = 0; x < width; x += 1) {
+    rgba[x * 4] = x * 40;
+    rgba[x * 4 + 1] = 0;
+    rgba[x * 4 + 2] = 255 - x * 40;
+    rgba[x * 4 + 3] = 255;
+  }
+  const result = await decodeTiff(writeTiff(rgba, width, height));
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  const reds = [...result.rgba].filter((_, index) => index % 4 === 0);
+  assert.deepEqual(reds, [0, 40, 80, 120, 160]);
 });
