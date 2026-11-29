@@ -11,6 +11,7 @@ import { tools } from '../src/lib/tools';
 import { readDocx } from '../src/lib/docx-text.ts';
 import { readPptx } from '../src/lib/pptx-text.ts';
 import * as XLSX from 'xlsx';
+import { unzip } from '../src/lib/zip-archive.ts';
 
 const ROUTES = ['/', '/privacy', '/es', '/ar', ...tools.map((tool) => `/tools/${tool.id}`)];
 
@@ -1372,6 +1373,34 @@ test.describe('UI-G8 and the file flow', () => {
       page.getByRole('button', { name: 'Download' }).first().click(),
     ]);
     expect(pngSize(await readFile(await download.path()))).toEqual({ width: 48, height: 48 });
+  });
+
+  test('turns a two-sheet workbook into a ZIP of CSVs', async ({ page }) => {
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['a', 'b'], [1, 2]]), 'First');
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['x'], [3]]), 'Second');
+    const bytes = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+
+    await page.goto('/tools/xlsx-to-csv');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#xlsx-file').setInputFiles({
+      name: 'two-sheets.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: bytes,
+    });
+    await page.getByRole('button', { name: 'Convert to CSV' }).click();
+    await expect(page.getByRole('status')).toContainText('2 sheets and 4 rows read');
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /Download all sheets as ZIP/ }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('two-sheets-csv.zip');
+    const zip = new Uint8Array(await readFile(await download.path()));
+    const entries = await unzip(zip);
+    expect(entries.map((entry) => entry.name).sort()).toEqual(['First.csv', 'Second.csv']);
+    const text = new TextDecoder().decode(entries.find((entry) => entry.name === 'First.csv')?.bytes);
+    expect(text).toBe('a,b\n1,2');
   });
 
   test('writes a workbook Excel can read from pasted CSV', async ({ page }) => {
