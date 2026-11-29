@@ -11,6 +11,8 @@ const allowed = new Set([
   'src/lib/theme-colors.ts',
   // PDF drawing colours cannot read CSS variables; one recorded literal instead.
   'src/lib/pdf-ink.ts',
+  // QR codes need pure black on pure white for scanners; one recorded pair instead.
+  'src/tools/qr-code/ink.ts',
 ]);
 const extensions = new Set(['.css', '.astro', '.tsx', '.ts']);
 

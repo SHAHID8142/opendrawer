@@ -1,0 +1,73 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/qr-code/Tool';
+
+const title = 'QR code generator: offline PNG and SVG codes';
+const description =
+  'Turn a link or text into a QR code in your browser and download it as PNG or SVG. Four error-correction levels, no upload, works offline.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — QR code generator',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Do the codes expire or track who scans them?',
+    answer:
+      'No. The code encodes the text you type directly, with no redirect service. It keeps working for as long as the thing it points to exists, and nobody can count the scans.',
+  },
+  {
+    question: 'Which error-correction level should I choose?',
+    answer:
+      'M is a good default. Raise it to Q or H for codes that will be printed small, laminated, or placed where they may get scratched or partly covered.',
+  },
+  {
+    question: 'Why is my text refused?',
+    answer:
+      'Byte-mode QR tops out at about 271 bytes here (versions 1 to 10). A very long URL or paragraph does not fit; use a short link or a lighter correction level.',
+  },
+  {
+    question: 'Can these codes be read by any phone?',
+    answer:
+      'Yes, they follow ISO/IEC 18004 byte mode and are verified against a real decoder. Test a printout with a phone before ordering a thousand stickers.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="qr-code"
+      breadcrumbLabel="QR code generator"
+      heading="QR code generator"
+      lead="A link, a Wi-Fi string or plain text becomes a QR code you can download as PNG or SVG. Generated in this tab."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Text and URLs only (byte mode). No logo in the middle and no coloured or rounded styles.',
+            'Versions 1 to 10: about 271 bytes of UTF-8 text at level L, fewer at Q or H.',
+            'No history and no short links — the text you type is the text the code carries.',
+            'Downloaded images are for your own use; QR codes are not visually encrypted, so anyone who scans one reads it.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="qr-code" />
+      </aside>
+    </div>
+  </div>
+</Base>

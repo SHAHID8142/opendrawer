@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { bytesToBlob } from '../../lib/blob';
 import { downloadBlob } from '../../lib/download';
-import { formatJson, MAX_JSON_CHARS, type JsonIndent } from './format';
+import { formatJson, type JsonIndent } from './format';
 
 const INDENTS: { value: string; label: string; indent: JsonIndent }[] = [
   { value: '2', label: '2 spaces', indent: 2 },

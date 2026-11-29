@@ -39,7 +39,8 @@ for each pack ships beside it in `public/dictionaries/<locale>/LICENSE.txt`.
 ## Build and test tooling (not shipped to users)
 
 Astro CLI, Vite (via Astro), `@astrojs/check`, TypeScript (Apache-2.0),
-`@playwright/test` and `@axe-core/playwright` (Apache-2.0), `@types/node` (MIT).
+`@playwright/test` and `@axe-core/playwright` (Apache-2.0), `jsqr` (Apache-2.0, used only by the
+QR test decoder), `@types/node` (MIT).
 The unit runner is Node's built-in `node --test`; there is no Vitest, ESLint or Prettier.
 
 | Component | Licence | Upstream | Used for |

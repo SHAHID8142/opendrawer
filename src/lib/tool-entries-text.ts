@@ -72,8 +72,31 @@ export const everydayTools: ToolEntry[] = [
       'Add a tip percentage, split the bill between any number of people and round each share up if you want.',
     status: 'live',
   },
+  {
+    id: 'password-generator',
+    name: 'Password generator',
+    category: 'Everyday',
+    group: 'Create',
+    accent: 'everyday',
+    short: 'Random passwords, nothing stored.',
+    blurb:
+      'Generate random passwords from the browser’s cryptographic generator, choose the character sets and copy them without storing a thing.',
+    status: 'live',
+  },
+  {
+    id: 'qr-code',
+    name: 'QR code generator',
+    category: 'Everyday',
+    group: 'Create',
+    accent: 'everyday',
+    short: 'Offline PNG and SVG codes.',
+    blurb:
+      'Turn a link or text into a QR code with ISO error correction and download it as PNG or SVG, generated in this tab.',
+    status: 'live',
+  },
 ];
 
+// Text and data tools, one entry per tool.
 export const textTools: ToolEntry[] = [
   {
     id: 'json-format',

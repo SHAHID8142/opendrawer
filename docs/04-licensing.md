@@ -34,6 +34,7 @@ needs-verification / rejected.
 | --- | --- | --- |
 | `@astrojs/check` + TypeScript | MIT / Apache-2.0 | `astro check` typecheck |
 | `@playwright/test` + `@axe-core/playwright` | Apache-2.0 | UI gates, including the no-off-origin assertion |
+| `jsqr` | Apache-2.0 | Decodes the QR encoder's output in `tests/unit/qr-code.test.ts`; never shipped to the browser |
 | `@types/node` | MIT | Node types for scripts and the unit runner |
 | Lucide (`lucide-static` v1.81.0+) | ISC | Path markup vendored by hand into `src/lib/glyph-paths.ts`; zero runtime dependency or CDN request |
 | Material Symbols (`@material-symbols/svg-300`) | Apache-2.0 | Backup icon set on git tag `backup/google-material-icons`; path strings only, zero runtime dependency |

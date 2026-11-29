@@ -102,6 +102,19 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `text-statistics` | Word counts and English readability estimates | Local pure functions | ●● | Flesch formulas are English-only. Syllables are heuristic. Abbreviations can split sentences. Describes difficulty, not quality. |
 | `text-diff` | Compare two text drafts line by line | Local LCS diff | ●●● | Line-level only, no word highlights. Each side capped at 1,000 lines. No three-way or folder comparison. |
 | `image-to-text` | Read text from a screenshot or photo | Tesseract.js + Canvas | ●● | English only. Handwriting and stylised fonts often fail. 25 MB / 40 MP limits. Plain text output; no layout, tables or columns. Grayscale/contrast only, no deskew. Check names and numbers by hand. |
+| `password-generator` | Random passwords | `crypto.getRandomValues` + rejection sampling | ●●● | 8–128 characters, up to 20 at once. No leak check, no storage, no clipboard guarantee. |
+| `qr-code` | Text or link → QR code (PNG/SVG) | Own byte-mode encoder, versions 1–10 | ●●● | About 271 bytes at level L, fewer at Q/H. No logo, colour or rounded styles. |
+
+## E2. Everyday
+
+| ID | Tool | Engine | Reliability | Limits |
+| --- | --- | --- | --- | --- |
+| `unit-converter` | Length, weight, volume, area, speed, time, data, temperature | Local factor table | ●●● | A fixed unit set per family. No currencies (rates need a network call). US customary for cups and gallons. |
+| `date-calculator` | Days between dates, date shifts | Local calendar arithmetic in UTC | ●●● | Calendar dates only, no times. Weekdays exclude weekends but not public holidays. Month shifts clamp to month end. |
+| `time-zone` | Convert a time between zones | Browser `Intl` zone database | ●●● | One moment at a time. A time inside a spring-forward gap resolves to the next valid moment. |
+| `loan-calculator` | Monthly payment, interest, yearly balance | Standard amortisation formula | ●●● | Fixed-rate, fully amortising loans. No fees, variable rates, interest-only periods or overpayments. |
+| `bmi-calculator` | Body mass index and WHO band | Local arithmetic | ●● | Adults only. Screening tool, not a diagnosis. No body composition. |
+| `tip-calculator` | Tip, total and per-person split | Local arithmetic | ●●● | Tip on the amount you enter (tax included or not is your choice). Equal shares only. |
 | `json-format` | Format, minify and validate JSON | Local scanner + JSON.parse | ●●● | Strict JSON only (no comments, trailing commas or single quotes). One document per run, repeated keys keep the last value, 5 M characters. |
 | `csv-json` | CSV ↔ JSON conversion | Local RFC 4180 reader and writer | ●●● | CSV and JSON only, no .xlsx. Every CSV cell stays a string. Nested objects become compact JSON in one cell. 5 M characters. |
 

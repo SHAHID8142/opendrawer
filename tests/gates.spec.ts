@@ -1112,6 +1112,38 @@ test.describe('UI-G8 and the file flow', () => {
     await expect(page.locator('#date-days')).toContainText('30');
   });
 
+  test('makes passwords and a QR code without leaving the origin', async ({ page, context }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+
+    await page.goto('/tools/password-generator');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Make passwords' }).click();
+    await expect(page.locator('.password-value')).toHaveCount(3);
+    const first = await page.locator('.password-value').first().innerText();
+    expect(first).toHaveLength(20);
+
+    await page.goto('/tools/qr-code');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Make the QR code' }).click();
+    await expect(page.getByRole('status')).toContainText('Generated with version');
+    await expect(page.locator('.qr-preview canvas')).toBeVisible();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download PNG' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('qr-code.png');
+
+    const origin = new URL(page.url()).origin;
+    const foreign = requests.filter((url) => {
+      if (url.startsWith('data:') || url.startsWith('blob:')) return false;
+      return new URL(url).origin !== origin;
+    });
+    expect(foreign, 'requests that left the origin').toEqual([]);
+    void context;
+  });
+
   test('shows counts and clarity estimates for pasted text', async ({ page }) => {
     await page.goto('/tools/text-statistics');
     await expect(page.locator('[data-ready="true"]')).toBeVisible();
