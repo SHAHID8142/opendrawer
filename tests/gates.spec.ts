@@ -8,6 +8,9 @@ import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import jsQR from 'jsqr';
 import { BinaryBitmap, BarcodeFormat as ZxFormat, DecodeHintType, HybridBinarizer, MultiFormatReader, RGBLuminanceSource } from '@zxing/library';
 import { tools } from '../src/lib/tools';
+import { readDocx } from '../src/lib/docx-text.ts';
+import { readPptx } from '../src/lib/pptx-text.ts';
+import * as XLSX from 'xlsx';
 
 const ROUTES = ['/', '/privacy', ...tools.map((tool) => `/tools/${tool.id}`)];
 
@@ -1150,15 +1153,15 @@ test.describe('UI-G8 and the file flow', () => {
 
     await page.goto('/tools/qr-code');
     await expect(page.locator('[data-ready="true"]')).toBeVisible();
-    await page.getByRole('button', { name: 'Make the QR code' }).click();
-    await expect(page.getByRole('status')).toContainText('Generated with version');
+    // The code is drawn as you type: the default payload is already a link.
+    await expect(page.getByRole('status')).toContainText('Version ');
     await expect(page.locator('.qr-preview canvas')).toBeVisible();
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', { name: 'Download PNG' }).click(),
     ]);
-    expect(download.suggestedFilename()).toBe('qr-code.png');
+    expect(download.suggestedFilename()).toBe('qr-url.png');
 
     const origin = new URL(page.url()).origin;
     const foreign = requests.filter((url) => {
@@ -1259,6 +1262,69 @@ test.describe('UI-G8 and the file flow', () => {
     hints.set(DecodeHintType.TRY_HARDER, true);
     const result = new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(source)), hints);
     expect(result.getText()).toBe('5901234123457');
+  });
+
+  test('writes a workbook Excel can read from pasted CSV', async ({ page }) => {
+    await page.goto('/tools/csv-to-xlsx');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#csv-source', 'name;qty\nBolt;4\nNut;9');
+    await page.selectOption('#csv-delimiter2', 'semicolon');
+    await page.fill('#csv-sheet', 'Stock');
+    await page.getByRole('button', { name: 'Convert to .xlsx' }).click();
+    await expect(page.getByRole('status')).toContainText('3 rows and 2 columns');
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /Download .*\.xlsx/ }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('table.xlsx');
+    const workbook = XLSX.read(await readFile(await download.path()), { type: 'buffer' });
+    expect(workbook.SheetNames).toEqual(['Stock']);
+    expect(XLSX.utils.sheet_to_json(workbook.Sheets.Stock!, { header: 1 })).toEqual([
+      ['name', 'qty'],
+      ['Bolt', 4],
+      ['Nut', 9],
+    ]);
+  });
+
+  test('writes a Word file whose headings our reader finds', async ({ page }) => {
+    await page.goto('/tools/text-to-docx');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#text-docx-title', 'Field notes');
+    await page.fill('#text-docx-source', '# Kickoff\n\nWe met on Monday.\n\n## Decisions\n- ship it');
+    await page.getByRole('button', { name: 'Make the .docx' }).click();
+    await expect(page.getByRole('status')).toContainText('paragraphs written');
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download .docx' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('Field notes.docx');
+    const document = await readDocx(new Uint8Array(await readFile(await download.path())));
+    expect(document.ok).toBe(true);
+    if (!document.ok) return;
+    expect(document.paragraphs.map((paragraph) => paragraph.text)).toContain('We met on Monday.');
+    expect(document.paragraphs.some((paragraph) => paragraph.level === 2 && paragraph.text === 'Decisions')).toBe(true);
+  });
+
+  test('writes a slide deck whose slides our reader finds', async ({ page }) => {
+    await page.goto('/tools/text-to-pptx');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#pptx-title', 'Launch');
+    await page.fill('#pptx-source', '# One\n- first point\n\n# Two\n- second point');
+    await page.getByRole('button', { name: 'Make the .pptx' }).click();
+    await expect(page.getByRole('status')).toContainText('2 slides written', { timeout: 30_000 });
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download .pptx' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('Launch.pptx');
+    const deck = await readPptx(new Uint8Array(await readFile(await download.path())));
+    expect(deck.ok).toBe(true);
+    if (!deck.ok) return;
+    expect(deck.slides.length).toBe(2);
+    expect(deck.slides[0]?.lines.some((line) => line.text.includes('first point'))).toBe(true);
   });
 
   test('shows counts and clarity estimates for pasted text', async ({ page }) => {

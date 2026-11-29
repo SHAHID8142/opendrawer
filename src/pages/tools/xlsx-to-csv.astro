@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/xlsx-to-csv/Tool';
+
+const title = 'Excel to CSV: every sheet out of a workbook';
+const description =
+  'Read an .xlsx workbook in your browser and get each worksheet back as CSV, zipped together when there is more than one. Nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Excel to CSV',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Does it read every worksheet?',
+    answer:
+      'Yes, up to 20 sheets, in the workbook order Excel stores. Each one becomes its own CSV, and several are delivered as a single ZIP.',
+  },
+  {
+    question: 'What happens to formulas?',
+    answer:
+      'A formula leaves as the value Excel last saved next to it. OpenDrawer never calculates anything, so a sheet saved without cached values shows empty cells.',
+  },
+  {
+    question: 'Why do my dates come out as numbers?',
+    answer:
+      'Excel stores a date as a number plus a display format. CSV has no formats, so the number is what you get. Convert the column in your spreadsheet if you need ISO dates.',
+  },
+  {
+    question: 'Are merged cells kept?',
+    answer:
+      'The top-left cell holds the value and the rest come out empty, which is how the cell grid actually stores a merge.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="xlsx-to-csv"
+      breadcrumbLabel="Excel to CSV"
+      heading="Excel to CSV"
+      lead="Open a workbook and download its sheets as CSV. Several sheets arrive as one ZIP so nothing is merged or lost."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Modern .xlsx only. Old .xls (BIFF), .ods and password-protected workbooks are refused.',
+            'Formulas are not evaluated: you get the cached value, or an empty cell if there is none.',
+            'Charts, images, pivot tables, styles and comments are ignored; only cell values leave.',
+            'Sheet order follows the workbook, not alphabetical order, and names are cleaned for file names.',
+            'Stops at 20 sheets, 20,000 rows and 200 columns per sheet.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="xlsx-to-csv" />
+      </aside>
+    </div>
+  </div>
+</Base>

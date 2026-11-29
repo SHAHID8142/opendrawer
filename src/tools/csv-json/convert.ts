@@ -1,103 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// csv-json: a small RFC 4180 reader and writer plus the two conversions, kept pure so the
-// quoting rules are unit-tested without a browser.
+// csv-json: the two conversions between a CSV table and JSON records. The reader and the
+// quoting rules live in src/lib/csv.ts so the spreadsheet tools share them.
 
-/** Refuse absurd inputs before they can freeze the tab. */
-export const MAX_TABLE_CHARS = 5_000_000;
+import { DELIMITERS, MAX_TABLE_CHARS, parseCsv, quoteCsvCell, type Delimiter, type TableWarning } from '../../lib/csv.ts';
 
-export type Delimiter = 'comma' | 'semicolon' | 'tab';
-
-export const DELIMITERS: Record<Delimiter, string> = {
-  comma: ',',
-  semicolon: ';',
-  tab: '\t',
-};
-
-export interface TableWarning {
-  /** 1-based line in the source that did not match the header width. */
-  line: number;
-  cells: number;
-  expected: number;
-}
+export { DELIMITERS, parseCsv, MAX_TABLE_CHARS };
+export type { Delimiter, TableWarning };
 
 export type CsvResult =
   | { ok: true; text: string; rows: number; columns: number; warnings: TableWarning[] }
   | { ok: false; message: string };
 
-/** Reads CSV into rows of cells, honouring quotes, escaped quotes and CRLF line ends. */
-export function parseCsv(text: string, delimiter: string): string[][] {
-  const source = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let cell = '';
-  let quoted = false;
-  let index = 0;
-
-  while (index < source.length) {
-    const char = source[index];
-    if (quoted) {
-      if (char === '"') {
-        if (source[index + 1] === '"') {
-          cell += '"';
-          index += 2;
-          continue;
-        }
-        quoted = false;
-        index += 1;
-        continue;
-      }
-      cell += char;
-      index += 1;
-      continue;
-    }
-    if (char === '"' && cell === '') {
-      quoted = true;
-      index += 1;
-      continue;
-    }
-    if (char === delimiter) {
-      row.push(cell);
-      cell = '';
-      index += 1;
-      continue;
-    }
-    if (char === '\r' && source[index + 1] === '\n') {
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = '';
-      index += 2;
-      continue;
-    }
-    if (char === '\n' || char === '\r') {
-      row.push(cell);
-      rows.push(row);
-      row = [];
-      cell = '';
-      index += 1;
-      continue;
-    }
-    cell += char;
-    index += 1;
-  }
-  if (cell !== '' || row.length > 0) {
-    row.push(cell);
-    rows.push(row);
-  }
-  // A trailing newline produces one empty row; it is not data.
-  return rows.filter((entry) => !(entry.length === 1 && entry[0] === ''));
-}
-
-function quoteCell(value: string, delimiter: string): string {
-  const needsQuotes = value.includes('"') || value.includes(delimiter) || /[\r\n]/.test(value) || value.trim() !== value;
-  return needsQuotes ? `"${value.replace(/"/g, '""')}"` : value;
-}
-
 /** CSV → JSON. With a header row the output is an array of objects, otherwise arrays. */
 export function csvToJson(text: string, options: { delimiter: Delimiter; header: boolean }): CsvResult {
   if (text.trim() === '') return { ok: false, message: 'Paste CSV or open a .csv file first.' };
   if (text.length > MAX_TABLE_CHARS) {
-    return { ok: false, message: `That file is ${text.length.toLocaleString('en-US')} characters. The reader stops at ${MAX_TABLE_CHARS.toLocaleString('en-US')}.` };
+    return {
+      ok: false,
+      message: `That file is ${text.length.toLocaleString('en-US')} characters. The reader stops at ${MAX_TABLE_CHARS.toLocaleString('en-US')}.`,
+    };
   }
   const rows = parseCsv(text, DELIMITERS[options.delimiter]);
   if (rows.length === 0) return { ok: false, message: 'No rows were found in that CSV.' };
@@ -127,7 +48,10 @@ export function csvToJson(text: string, options: { delimiter: Delimiter; header:
 export function jsonToCsv(text: string, options: { delimiter: Delimiter }): CsvResult {
   if (text.trim() === '') return { ok: false, message: 'Paste JSON or open a .json file first.' };
   if (text.length > MAX_TABLE_CHARS) {
-    return { ok: false, message: `That file is ${text.length.toLocaleString('en-US')} characters. The writer stops at ${MAX_TABLE_CHARS.toLocaleString('en-US')}.` };
+    return {
+      ok: false,
+      message: `That file is ${text.length.toLocaleString('en-US')} characters. The writer stops at ${MAX_TABLE_CHARS.toLocaleString('en-US')}.`,
+    };
   }
 
   let parsed: unknown;
@@ -162,10 +86,13 @@ export function jsonToCsv(text: string, options: { delimiter: Delimiter }): CsvR
       rows.push(keys.map((key) => scalar(item[key])));
     }
   } else {
-    return { ok: false, message: 'CSV needs an array of objects, an array of arrays, or one object. A list of plain values is not a table.' };
+    return {
+      ok: false,
+      message: 'CSV needs an array of objects, an array of arrays, or one object. A list of plain values is not a table.',
+    };
   }
 
-  const text_ = rows.map((row) => row.map((cell) => quoteCell(cell, separator)).join(separator)).join('\n');
+  const text_ = rows.map((row) => row.map((cell) => quoteCsvCell(cell, separator)).join(separator)).join('\n');
   return { ok: true, text: text_, rows: rows.length, columns, warnings: [] };
 }
 

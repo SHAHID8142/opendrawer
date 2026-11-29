@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/csv-to-xlsx/Tool';
+
+const title = 'CSV to Excel: make a real .xlsx workbook';
+const description =
+  'Turn a CSV or tab-separated table into a real .xlsx workbook your spreadsheet app opens without a warning. Runs in this tab; nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — CSV to Excel',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Is the result a real Excel file?',
+    answer:
+      'Yes. It is an OOXML workbook (.xlsx) with one worksheet, the same container Excel and Sheets write, not a renamed CSV.',
+  },
+  {
+    question: 'Will my numbers stay numbers?',
+    answer:
+      'Cells that look like plain numbers are written as numbers so you can sum them. Anything else, including values with leading zeros such as 0042, stays text.',
+  },
+  {
+    question: 'What happens to the first row?',
+    answer:
+      'Nothing. It is written as ordinary cells so no text of yours is renamed into a column heading. Add your own formatting in the spreadsheet.',
+  },
+  {
+    question: 'Can I get several sheets?',
+    answer:
+      'Not here. This tool writes one sheet per file. Convert each table separately and move the sheets together in your spreadsheet app.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="csv-to-xlsx"
+      breadcrumbLabel="CSV to Excel"
+      heading="CSV to Excel"
+      lead="Paste a table or open a CSV, choose the separator, and download an .xlsx workbook that opens in Excel, Sheets or Numbers."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'One worksheet per file, 20,000 rows and 200 columns at most; the rest is cut and the count tells you.',
+            'No styling, formulas, merged cells, dates or currency formats — it is plain cells.',
+            'CSV, TSV and plain-text tables only. Existing .xlsx files are not edited.',
+            'The separator is not guessed from the quotes; pick comma, semicolon or tab yourself.',
+            'A file with no rows produces nothing rather than an empty workbook.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="csv-to-xlsx" />
+      </aside>
+    </div>
+  </div>
+</Base>

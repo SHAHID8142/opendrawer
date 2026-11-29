@@ -1,0 +1,73 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/pptx-to-text/Tool';
+
+const title = 'Slides to text: read every slide of a .pptx';
+const description =
+  'Get the text of each slide in presentation order as Markdown or plain text. The deck is read in your browser and never uploaded to a server.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Slides to text',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'How is the slide order decided?',
+    answer:
+      'From the order PowerPoint records in the presentation itself, not from file names. A deck whose slides were rearranged comes out in the order you see on screen.',
+  },
+  {
+    question: 'What is left out?',
+    answer:
+      'Images, charts, shapes without text, speaker notes, animations and theme styling. A slide with no text produces no section.',
+  },
+  {
+    question: 'Why does a slide label read Slide 3 when it is the second section?',
+    answer:
+      'Labels use the real slide number, so a skipped slide with no text leaves a gap instead of renumbering the rest.',
+  },
+  {
+    question: 'Does it open .ppt files?',
+    answer:
+      'No. Old binary .ppt files are refused; save them as .pptx in PowerPoint or LibreOffice first.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="pptx-to-text"
+      breadcrumbLabel="Slides to text"
+      heading="Slides to text"
+      lead="Open a .pptx and read every slide as text, in the order it is presented, ready to copy or download."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Text only: images, charts, speaker notes, transitions and theme colours are not read.',
+            'Old .ppt files and password-protected decks are refused with a message saying why.',
+            'Text inside grouped shapes is included only when PowerPoint stores it as ordinary text runs.',
+            'Very large decks are read whole; there is no page-by-page progress and no partial output on failure.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="pptx-to-text" />
+      </aside>
+    </div>
+  </div>
+</Base>

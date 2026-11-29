@@ -4,7 +4,7 @@
 export type ToolStatus = 'live' | 'planned';
 
 /** Top-level product category. New categories are a product decision; see docs/10. */
-export type ToolCategory = 'Documents' | 'Images' | 'Audio & video' | 'Text & data' | 'Everyday' | 'Codes';
+export type ToolCategory = 'Documents' | 'Images' | 'Audio & video' | 'Text & data' | 'Everyday' | 'Codes' | 'Office';
 
 /** Visual service accent for tool cards and glyphs — maps directly to tokens.css. */
 export type ToolAccent =
@@ -20,12 +20,13 @@ export type ToolAccent =
   | 'audio'
   | 'textdata'
   | 'everyday'
-  | 'codes';
+  | 'codes'
+  | 'office';
 
 export interface CategoryMeta {
   id: ToolCategory;
   slug: string;
-  tone: 'documents' | 'images' | 'audio' | 'textdata' | 'everyday' | 'codes';
+  tone: 'documents' | 'images' | 'audio' | 'textdata' | 'everyday' | 'codes' | 'office';
   summary: string;
 }
 
@@ -60,6 +61,12 @@ export const categories: CategoryMeta[] = [
     slug: 'everyday',
     tone: 'everyday',
     summary: 'Convert units, check dates and time zones, split bills and make passwords offline.',
+  },
+  {
+    id: 'Office',
+    slug: 'office',
+    tone: 'office',
+    summary: 'Word documents, spreadsheets and slide decks: read them, make them, convert them locally.',
   },
   {
     id: 'Codes',

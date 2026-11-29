@@ -22,7 +22,8 @@ needs-verification / rejected.
 | `@neslinesli93/qpdf-wasm` | qpdf 12.2.0 in WebAssembly | ISC wrapper / Apache-2.0 qpdf | approved | 0.3.1; 1.3 MB WASM loaded on demand by `src/lib/qpdf-worker.ts` |
 | Tesseract.js | OCR worker API | Apache-2.0 | approved | 7.0.0; worker, cores and English data are self-hosted from `/ocr/` |
 | `heic-decode` | HEIC image decoding (lazy fallback in decode-image.ts) | ISC wrapper / LGPL-3.0 libheif WASM | approved | 2.1.0; loaded on demand only when a HEIC file needs decoding; libheif WASM provenance in the table below |
-| `docx` | building the .docx for pdf-to-word | MIT | approved | 9.16.2; imported on demand inside `src/tools/pdf-to-word/engine.ts`, never at module top level |
+| `docx` | building the .docx for pdf-to-word and text-to-docx | MIT | approved | 9.16.2; imported on demand inside each tool's engine, never at module top level |
+| `pptxgenjs` | building the .pptx for text-to-pptx | MIT | approved | 4.0.1; imported on demand only when someone makes slides |
 | `@ffmpeg/ffmpeg` | media conversion worker API | MIT | approved | 0.12.15; the worker and core load only when a media tool runs |
 | `@ffmpeg/core` | ffmpeg in WebAssembly (single-threaded) | GPL-2.0-or-later | approved | 0.12.10; ~31 MB WASM copied to `/ffmpeg/` by `scripts/copy-media-assets.mjs`. GPLv2-or-later is compatible with AGPL-3.0 distribution, and ffmpeg is served unmodified |
 | tesseract.js-core | OCR WebAssembly | Apache-2.0 | approved | three LSTM cores copied by `scripts/copy-ocr-assets.mjs` |
@@ -37,6 +38,7 @@ needs-verification / rejected.
 | `@astrojs/check` + TypeScript | MIT / Apache-2.0 | `astro check` typecheck |
 | `@playwright/test` + `@axe-core/playwright` | Apache-2.0 | UI gates, including the no-off-origin assertion |
 | `jsqr` | Apache-2.0 | Decodes the QR encoder's output in `tests/unit/qr-code.test.ts` and the browser gate; never shipped |
+| `xlsx` (SheetJS) | Apache-2.0 | Independent workbook reader/writer used by `tests/unit/xlsx.test.ts`, `office-engines.test.ts` and the browser gate to prove our OOXML is real. Never shipped |
 | `@zxing/library` | Apache-2.0 | Reference reader that decodes every 1D format in `tests/unit/barcode.test.ts`; its standard tables were extracted once into `src/tools/barcode/spec.ts` and `src/tools/qr-code/spec.ts`. Never shipped |
 | `@types/node` | MIT | Node types for scripts and the unit runner |
 | Lucide (`lucide-static` v1.81.0+) | ISC | Path markup vendored by hand into `src/lib/glyph-paths.ts`; zero runtime dependency or CDN request |

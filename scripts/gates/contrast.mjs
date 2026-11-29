@@ -106,6 +106,7 @@ const servicePairs = [
   ['textdata', 'textdata-subtle', 4.5],
   ['everyday', 'everyday-subtle', 4.5],
   ['codes', 'codes-subtle', 4.5],
+  ['office', 'office-subtle', 4.5],
 ];
 
 for (const pair of servicePairs) {

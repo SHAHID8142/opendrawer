@@ -21,6 +21,7 @@ constraints and the same proof.
 | Text and data | case, counts, cleanup, diff, image → text, JSON, CSV | Live (7 tools) |
 | Everyday | units, dates, time zones, loan/EMI, BMI, tip split, passwords | Live (7 tools); currency is deliberately excluded |
 | Codes | QR codes, Code 128, EAN/UPC, ITF-14, Codabar | Live (2 tools); 2D formats other than QR are not offered |
+| Office | .xlsx, .docx and .pptx in both directions | Live (6 tools); no .xls, .doc, .ppt, ODF or PDF↔Office conversion |
 
 Deliberately excluded, in every category: anything that needs an account, a server, a database,
 telemetry, a payment path, or a third-party request. Features whose main purpose is defeating

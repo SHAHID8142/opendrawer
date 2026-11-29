@@ -1,0 +1,73 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/docx-to-text/Tool';
+
+const title = 'Word to text: extract the words from a .docx';
+const description =
+  'Pull the text and headings out of a Word document as Markdown or plain text, in reading order. Converted in this tab; the file is never uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Word to text',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'How are headings detected?',
+    answer:
+      'From Word\u2019s own heading styles. A paragraph styled Heading 1 becomes # in Markdown, Heading 2 becomes ##, and so on. Manually enlarged text is not guessed at.',
+  },
+  {
+    question: 'What is lost?',
+    answer:
+      'Bold, italic, colour, tables, images, footnotes, comments and page layout. This tool returns the words in order, not a copy of the page.',
+  },
+  {
+    question: 'Does it work with .doc files?',
+    answer:
+      'No. Old binary .doc files are refused. Open one in Word or LibreOffice and save it as .docx first.',
+  },
+  {
+    question: 'Can it read a scanned document?',
+    answer:
+      'Only if the text is real text. A document made of page images has no words to extract; run OCR over it instead.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="docx-to-text"
+      breadcrumbLabel="Word to text"
+      heading="Word to text"
+      lead="Choose a .docx file and get its words back as Markdown or plain text, ready to paste anywhere."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Returns text and heading levels only — no images, tables, columns, comments or tracked changes.',
+            'Formatting such as bold, italic and colour is not reproduced in the output.',
+            'Old .doc files and documents with a password are refused with a message saying so.',
+            'Text inside text boxes, headers and footers is not part of the body reading order.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="docx-to-text" />
+      </aside>
+    </div>
+  </div>
+</Base>

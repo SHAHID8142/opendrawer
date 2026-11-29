@@ -61,6 +61,8 @@
   --color-everyday-subtle: #f3eaff;
   --color-codes: #0b5f7a;
   --color-codes-subtle: #e2f5fb;
+  --color-office: #14603a;
+  --color-office-subtle: #e3f7ec;
 
   /* Typography — one single unified sans-serif family across the entire UI. */
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,

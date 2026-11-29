@@ -62,10 +62,14 @@
 .glyph--everyday { color: var(--color-everyday); }
 
 .glyph--codes { color: var(--color-codes); }
+
+.glyph--office { color: var(--color-office); }
 .glyph--contained.glyph--create,
 .glyph--contained.glyph--everyday { background: var(--color-everyday-subtle); }
 
 .glyph--contained.glyph--codes { background: var(--color-codes-subtle); }
+
+.glyph--contained.glyph--office { background: var(--color-office-subtle); }
 
 .glyph--merge,
 .glyph--documents { color: var(--color-documents); }

@@ -21,7 +21,8 @@ This file must be updated in the same commit that adds or upgrades a dependency.
 | tesseract.js-core | 6.1.2 | Apache-2.0 | https://github.com/naptha/tesseract.js-core | OCR WebAssembly cores, self-hosted under `/ocr/core/` |
 | Tesseract `tessdata` language packs | 4.0.0_best_int (eng) | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_best | English OCR model, self-hosted under `/ocr/lang/` |
 | `heic-decode` | 2.1.0 | ISC wrapper | https://github.com/catdad-experiments/heic-decode | HEIC image decoding, loaded on demand by decode-image.ts |
-| `docx` | 9.16.2 | MIT | https://github.com/dolanmiu/docx | Builds the .docx for pdf-to-word; imported on demand |
+| `docx` | 9.16.2 | MIT | https://github.com/dolanmiu/docx | Builds the .docx for pdf-to-word and text-to-docx; imported on demand |
+| `pptxgenjs` | 4.0.1 | MIT | https://github.com/gitbrent/PptxGenJS | Builds the .pptx for text-to-pptx; imported on demand |
 | `@ffmpeg/ffmpeg` | 0.12.15 | MIT | https://github.com/ffmpegwasm/ffmpeg.wasm | Worker API for media conversion; loaded on demand |
 | ffmpeg (WebAssembly build, `@ffmpeg/core`) | 0.12.10 | GPL-2.0-or-later | https://github.com/ffmpegwasm/ffmpeg.wasm | The transcoder itself, served from `/ffmpeg/`; single-threaded, unmodified |
 | libheif WASM (inside `heic-decode`) | 1.19.x | LGPL-3.0 | https://github.com/strukturag/libheif | HEIF/HEIC WASM decoder shipped prebuilt inside `heic-decode`; used unmodified |
@@ -41,8 +42,8 @@ for each pack ships beside it in `public/dictionaries/<locale>/LICENSE.txt`.
 ## Build and test tooling (not shipped to users)
 
 Astro CLI, Vite (via Astro), `@astrojs/check`, TypeScript (Apache-2.0),
-`@playwright/test` and `@axe-core/playwright` (Apache-2.0), `jsqr` and `@zxing/library` (Apache-2.0,
-used only by the QR and barcode test decoders), `@types/node` (MIT).
+`@playwright/test` and `@axe-core/playwright` (Apache-2.0), `jsqr`, `@zxing/library` (Apache-2.0) and `xlsx`/SheetJS (Apache-2.0,
+used only by the code and workbook test decoders), `@types/node` (MIT).
 The unit runner is Node's built-in `node --test`; there is no Vitest, ESLint or Prettier.
 
 | Component | Licence | Upstream | Used for |

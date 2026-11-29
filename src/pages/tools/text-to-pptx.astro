@@ -1,0 +1,73 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/text-to-pptx/Tool';
+
+const title = 'Text to slides: outline into a .pptx deck';
+const description =
+  'Write an outline with one heading per slide and download a PowerPoint .pptx deck with titles and bullets. Generated in this tab; nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Text to slides',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'How do I write the outline?',
+    answer:
+      'A line starting with # starts a new slide. Lines starting with - or * become bullets on the current slide. Blank lines are ignored, and text before the first # lands on a slide with no title.',
+  },
+  {
+    question: 'Which apps open the result?',
+    answer:
+      'PowerPoint, Keynote, Google Slides and LibreOffice Impress all read it — it is a standard .pptx package, not a renamed file.',
+  },
+  {
+    question: 'Can I change the design afterwards?',
+    answer:
+      'Yes. The deck uses a plain default template, so you can apply your own theme, fonts and masters in PowerPoint without fighting the layout.',
+  },
+  {
+    question: 'Why did it take a moment the first time?',
+    answer:
+      'The slide writer is a script downloaded once from this site and then cached. It never contacts another server, and no part of your outline is sent anywhere.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="text-to-pptx"
+      breadcrumbLabel="Text to slides"
+      heading="Text to slides"
+      lead="Turn an outline into a deck: one heading per slide, bullets underneath, downloaded as .pptx."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Plain title-and-bullets slides only — no images, charts, tables, speaker notes or transitions.',
+            'No theme choice beyond widescreen or standard; apply your own template in PowerPoint.',
+            'Long bullets are not wrapped by hand, they flow to the next line and may overflow a crowded slide.',
+            'It writes a new deck each time and never edits an existing .pptx.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="text-to-pptx" />
+      </aside>
+    </div>
+  </div>
+</Base>

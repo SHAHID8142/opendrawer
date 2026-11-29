@@ -1,0 +1,73 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/text-to-docx/Tool';
+
+const title = 'Text to Word: write a .docx document';
+const description =
+  'Turn plain text or a simple Markdown outline into a real Word .docx file with headings and bullets. Built in your browser; nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Text to Word',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which Markdown is understood?',
+    answer:
+      'Headings with one to six # marks, paragraph breaks on blank lines, and lines starting with - or * become bullet lines. Everything else is written as ordinary text.',
+  },
+  {
+    question: 'Is it a real .docx?',
+    answer:
+      'Yes — an OOXML document Word, Google Docs and LibreOffice open directly, with the title and headings using their built-in styles.',
+  },
+  {
+    question: 'Can I add images or tables?',
+    answer:
+      'Not here. This tool writes text, headings and bullets. Open the file in Word or Docs to add anything richer.',
+  },
+  {
+    question: 'What does the title field do?',
+    answer:
+      'It adds the document title as the first paragraph and becomes the suggested file name. Leave it empty to start straight with your text.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="text-to-docx"
+      breadcrumbLabel="Text to Word"
+      heading="Text to Word"
+      lead="Write or paste text, mark headings with #, and download a Word document you can keep editing."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Text, headings and bullet lines only — no tables, images, columns, headers, footnotes or page breaks.',
+            'No fonts, colours or alignment choices: the document uses Word\u2019s default styles.',
+            'Stops at 5,000 paragraphs; a longer paste is cut, not split into several documents.',
+            'It writes a new file every time. It does not open or edit an existing .docx.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="text-to-docx" />
+      </aside>
+    </div>
+  </div>
+</Base>

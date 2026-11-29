@@ -38,7 +38,20 @@ function dosTimestamp(date: Date): { time: number; date: number } {
   return { time, date: day };
 }
 
-export function zipStore(entries: ZipEntry[]): Blob {
+/** Builds the archive as bytes, for callers that need a file rather than a download. */
+export function zipStoreBytes(entries: ZipEntry[]): Uint8Array {
+  const parts = archiveParts(entries);
+  const total = parts.reduce((sum, part) => sum + part.length, 0);
+  const out = new Uint8Array(total);
+  let cursor = 0;
+  for (const part of parts) {
+    out.set(part, cursor);
+    cursor += part.length;
+  }
+  return out;
+}
+
+function archiveParts(entries: ZipEntry[]): Uint8Array[] {
   const encoder = new TextEncoder();
   const stamp = dosTimestamp(new Date());
   const locals: Uint8Array[] = [];
@@ -103,7 +116,10 @@ export function zipStore(entries: ZipEntry[]): Blob {
   endView.setUint32(16, offset, true);
   endView.setUint16(20, 0, true);
 
-  return new Blob([...locals, ...centrals, end] as unknown as BlobPart[], {
-    type: 'application/zip',
-  });
+  return [...locals, ...centrals, end];
+}
+
+/** The download form of the same archive. */
+export function zipStore(entries: ZipEntry[]): Blob {
+  return new Blob(archiveParts(entries) as unknown as BlobPart[], { type: 'application/zip' });
 }

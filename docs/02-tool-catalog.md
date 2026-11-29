@@ -3,7 +3,7 @@
 Every planned phase-1 tool, with its engine, its real limits, and its licence position.
 IDs are permanent: they become URLs and must never be renamed.
 
-**Live today:** `qr-code`, `barcode-generator`, `compare-pdf`, `whiteout`, `annotate`, `edit-text`, `pdf-to-longimage`, `html-to-pdf`, `create-pdf`, `pdf-to-markdown`, `pdf-to-word`, `scan-to-pdf`, `pdf-to-html`, `form-builder`, `inspect-pdf`, `images-to-pdf`, `text-to-pdf`, `merge-pdf`, `split-pdf`, `rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `crop-pdf`, `resize-pdf`, `n-up-pdf`, `split-by-bookmarks`, `pdf-to-image`, `page-numbers`, `watermark-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `add-text`, `date-stamp`, `stamp-pdf`, `insert-blank`, `ocr-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `edit-metadata`, `redact-pdf`, `booklet-pdf`, `attachments`, `bates-numbering`, `sign-pdf`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`, `favicon-generator`, `convert-media`, `trim-media`, `extract-audio`, `video-to-gif`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `unit-converter`, `date-calculator`, `time-zone`, `loan-calculator`, `bmi-calculator`, `tip-calculator`, `password-generator`, `json-format`, `csv-json`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`. 77 tools are live; the rows below that are not
+**Live today:** `qr-code`, `barcode-generator`, `compare-pdf`, `whiteout`, `annotate`, `edit-text`, `pdf-to-longimage`, `html-to-pdf`, `create-pdf`, `pdf-to-markdown`, `pdf-to-word`, `scan-to-pdf`, `pdf-to-html`, `form-builder`, `inspect-pdf`, `images-to-pdf`, `text-to-pdf`, `merge-pdf`, `split-pdf`, `rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `crop-pdf`, `resize-pdf`, `n-up-pdf`, `split-by-bookmarks`, `pdf-to-image`, `page-numbers`, `watermark-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `add-text`, `date-stamp`, `stamp-pdf`, `insert-blank`, `ocr-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `edit-metadata`, `redact-pdf`, `booklet-pdf`, `attachments`, `bates-numbering`, `sign-pdf`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`, `favicon-generator`, `convert-media`, `trim-media`, `extract-audio`, `video-to-gif`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `unit-converter`, `date-calculator`, `time-zone`, `loan-calculator`, `bmi-calculator`, `tip-calculator`, `password-generator`, `json-format`, `csv-json`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`, `csv-to-xlsx`, `xlsx-to-csv`, `text-to-docx`, `docx-to-text`, `text-to-pptx`, `pptx-to-text`. 83 tools are live; the rows below that are not
 in this list are planned.
 
 Legend for **Reliability**: ●●● exact and predictable · ●● good, with disclosed caveats ·
@@ -141,6 +141,24 @@ it for the tab. One file per run, 100 MB ceiling; the engine runs in its own wor
 Both are verified the hard way: the unit tests decode the encoder's output with jsQR and ZXing, and
 the browser gate decodes the *downloaded* SVG of a Wi-Fi code and an EAN-13 label.
 
+## E5. Office files
+
+Real OOXML files, read and written here. The ZIP container, the worksheets, the paragraphs and the
+slides are all parsed in the tab; nothing is converted by a server and no office suite is required.
+
+| ID | Tool | Engine | Reliability | Limits |
+| --- | --- | --- | --- | --- |
+| `csv-to-xlsx` | CSV or TSV → one-sheet workbook | Own OOXML writer (`src/lib/xlsx.ts`) | ●●● | One sheet, 20,000 rows, 200 columns. No styling, formulas or dates; numeric-looking cells become numbers. |
+| `xlsx-to-csv` | Every worksheet → CSV | Own ZIP reader + worksheet parser | ●• | .xlsx only (not .xls or .ods). Formulas give their cached value; charts, styles and comments are ignored. |
+| `text-to-docx` | Text or a Markdown outline → .docx | `docx` (MIT), imported on demand | ●●● | Headings, paragraphs and bullets only. 5,000 paragraphs; no images, tables or fonts. |
+| `docx-to-text` | .docx → Markdown or plain text | Own ZIP reader + WordprocessingML parser | ●• | Text and heading levels only; no tables, images, comments or tracked changes. .doc is refused. |
+| `text-to-pptx` | Outline → .pptx deck | `pptxgenjs` (MIT), imported on demand | ●● | Title-and-bullets slides in the default template. No images, charts, notes or transitions. |
+| `pptx-to-text` | .pptx → every slide's text | Own ZIP reader + PresentationML parser | ●• | Text only, in presentation order. Notes, charts and theme styling are not read. .ppt is refused. |
+
+The readers are proven against files made by real producers — the writers are fed to `docx`,
+`pptxgenjs` and SheetJS in the unit tests — and the browser gate downloads a .xlsx, a .docx and a
+.pptx and opens each one with an independent reader.
+
 ## G. Cross-cutting UI, not tools
 
 - Home page with search, groups, and "most used" ordering driven by real popularity (compress,
@@ -152,7 +170,7 @@ the browser gate decodes the *downloaded* SVG of a Wi-Fi code and an EAN-13 labe
 
 ## Count
 
-**Live today:** 77 tools — 51 document tools, 6 image tools, 4 audio & video tools, 7 text &
-data tools, 7 everyday calculators and 2 code generators. The rows above that are not in the live
+**Live today:** 83 tools — 51 document tools, 6 image tools, 4 audio & video tools, 7 text &
+data tools, 7 everyday calculators, 2 code generators and 6 office file tools. The rows above that are not in the live
 list are planned, except `office-to-pdf`, which is deliberately not offered, and
 `split-each-page`, which is folded into `split-pdf`.
