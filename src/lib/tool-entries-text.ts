@@ -5,6 +5,28 @@ import type { ToolEntry } from './tools';
 
 export const textTools: ToolEntry[] = [
   {
+    id: 'json-format',
+    name: 'JSON formatter',
+    category: 'Text & data',
+    group: 'Convert',
+    accent: 'textdata',
+    short: 'Pretty-print, minify, validate.',
+    blurb:
+      'Format or minify JSON, sort keys and get the exact line and column where a broken document stops parsing.',
+    status: 'live',
+  },
+  {
+    id: 'csv-json',
+    name: 'CSV to JSON',
+    category: 'Text & data',
+    group: 'Convert',
+    accent: 'textdata',
+    short: 'Tables to records and back.',
+    blurb:
+      'Convert CSV into JSON records or JSON records into a CSV file, with comma, semicolon and tab separators.',
+    status: 'live',
+  },
+  {
     id: 'writing-check',
     name: 'Writing check',
     category: 'Text & data',

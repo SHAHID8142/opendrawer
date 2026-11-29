@@ -83,7 +83,7 @@ export default function Tool() {
 
   return (
     <div className="stack" data-ready={ready ? 'true' : 'false'}>
-      <div className="cluster" role="tablist" aria-label="Choose direction">
+      <div className="cluster" role="group" aria-label="Choose direction">
         <button type="button" className="btn btn--secondary" aria-pressed={mode === 'add'} disabled={busy} onClick={() => reset('add')}>
           Embed files in a PDF
         </button>

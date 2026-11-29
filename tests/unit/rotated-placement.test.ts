@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Wave-2 exit criterion: a mark at the same normalised position must produce the same
 // content-space rectangle no matter what /Rotate value the page stores. pdf-lib draws in
-// unrotated content space, so identical input coordinates must yield identical operators.
+// unrotated content space, so identical input coordinates must yield identical geometry.
+// Rectangles are read back through PDF.js's operator list, not by grepping raw bytes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
+import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 import { applyMarks } from '../../src/tools/annotate/engine.ts';
 import { applyWhiteout } from '../../src/tools/whiteout/engine.ts';
@@ -20,11 +22,30 @@ async function rotatedPagePdf(rotation: 0 | 90 | 180 | 270): Promise<Uint8Array>
   return pdf.save();
 }
 
-/** Extracts the rectangle operators from the page content stream, rotation-independent. */
-function rectangleOperators(bytes: Uint8Array): string[] {
-  const text = new TextDecoder('latin1').decode(bytes);
-  const matches = text.match(/re/g);
-  return matches ?? [];
+/** Every path the first page draws, as its coordinate array in content space. */
+async function paths(bytes: Uint8Array): Promise<number[][]> {
+  // Standard fonts live in node_modules here; without them PDF.js warns for every save.
+  const loading = getDocument({
+    data: bytes,
+    useSystemFonts: false,
+    standardFontDataUrl: 'node_modules/pdfjs-dist/standard_fonts/',
+  });
+  const doc = await loading.promise;
+  try {
+    const page = await doc.getPage(1);
+    const ops = await page.getOperatorList();
+    const found: number[][] = [];
+    for (let index = 0; index < ops.fnArray.length; index += 1) {
+      if (ops.fnArray[index] !== OPS.constructPath) continue;
+      const args = ops.argsArray[index] as unknown[];
+      const coords = args[1];
+      if (coords && typeof coords === 'object') found.push(Array.from(coords as ArrayLike<number>));
+    }
+    page.cleanup();
+    return found;
+  } finally {
+    await loading.destroy();
+  }
 }
 
 test('annotate marks land at identical content-space coordinates across rotations', async () => {
@@ -38,16 +59,16 @@ test('annotate marks land at identical content-space coordinates across rotation
     if (!result.ok) return;
     outputs.push(result);
   }
-  // Every rotation produced the same number of drawn rectangles.
   for (const output of outputs) assert.equal(output.markedPages, 1);
 
-  // The raw coordinate sequence must be identical: same normalised box, same content space.
-  const signatures = outputs.map((output) => rectangleOperators(output.bytes).length);
-  for (const signature of signatures) assert.equal(signature, signatures[0]);
+  const boxes = await Promise.all(outputs.map((output) => paths(output.bytes)));
+  for (const box of boxes) assert.equal(box.length, boxes[0]?.length);
+  assert.ok((boxes[0]?.length ?? 0) > 0, 'the strike mark must draw a path');
+  for (const box of boxes) assert.deepEqual(box, boxes[0]);
 });
 
 test('whiteout boxes land at identical content-space coordinates across rotations', async () => {
-  const outputs: string[] = [];
+  const outputs: Uint8Array[] = [];
   for (const rotation of [0, 90, 180, 270] as const) {
     const result = await applyWhiteout(
       { name: 'a.pdf', bytes: await rotatedPagePdf(rotation) },
@@ -55,13 +76,9 @@ test('whiteout boxes land at identical content-space coordinates across rotation
     );
     assert.equal(result.ok, true);
     if (!result.ok) return;
-    outputs.push(Buffer.from(result.bytes).toString('latin1'));
+    outputs.push(result.bytes);
   }
-  // The drawn rectangle's numeric coordinates are rotation-independent.
-  const coordinatePattern = /(\d+\.\d+) (\d+\.\d+) (\d+\.\d+) (\d+\.\d+) re/g;
-  const first = outputs[0]?.match(coordinatePattern) ?? [];
-  for (const output of outputs) {
-    const coordinates = output.match(coordinatePattern) ?? [];
-    assert.deepEqual(coordinates, first);
-  }
+  const boxes = await Promise.all(outputs.map((bytes) => paths(bytes)));
+  assert.ok((boxes[0]?.length ?? 0) > 0, 'the whiteout must draw a path');
+  for (const box of boxes) assert.deepEqual(box, boxes[0]);
 });

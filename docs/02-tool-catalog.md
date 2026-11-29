@@ -4,7 +4,7 @@ Every planned phase-1 tool, with its engine, its real limits, and its licence po
 IDs are permanent: they become URLs and must never be renamed.
 
 **Live today:** `inspect-pdf`, `pdf-to-image`, `images-to-pdf`, `merge-pdf`, `split-pdf`,
-`rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `page-numbers`, `watermark-pdf`, `crop-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `ocr-pdf`, `resize-pdf`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `n-up-pdf`, `edit-metadata`, `split-by-bookmarks`, `redact-pdf`, `booklet-pdf`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`, `favicon-generator`, `pdf-to-word`. Forty-three tools are live; the remaining rows are planned.
+`rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `page-numbers`, `watermark-pdf`, `crop-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `ocr-pdf`, `resize-pdf`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `n-up-pdf`, `edit-metadata`, `split-by-bookmarks`, `redact-pdf`, `booklet-pdf`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`, `favicon-generator`, `pdf-to-word`, `json-format`, `csv-json`. Forty-five tools are live; the remaining rows are planned.
 
 Legend for **Reliability**: ●●● exact and predictable · ●● good, with disclosed caveats ·
 ● best-effort, always warn the user.
@@ -102,6 +102,8 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `text-statistics` | Word counts and English readability estimates | Local pure functions | ●● | Flesch formulas are English-only. Syllables are heuristic. Abbreviations can split sentences. Describes difficulty, not quality. |
 | `text-diff` | Compare two text drafts line by line | Local LCS diff | ●●● | Line-level only, no word highlights. Each side capped at 1,000 lines. No three-way or folder comparison. |
 | `image-to-text` | Read text from a screenshot or photo | Tesseract.js + Canvas | ●● | English only. Handwriting and stylised fonts often fail. 25 MB / 40 MP limits. Plain text output; no layout, tables or columns. Grayscale/contrast only, no deskew. Check names and numbers by hand. |
+| `json-format` | Format, minify and validate JSON | Local scanner + JSON.parse | ●●● | Strict JSON only (no comments, trailing commas or single quotes). One document per run, repeated keys keep the last value, 5 M characters. |
+| `csv-json` | CSV ↔ JSON conversion | Local RFC 4180 reader and writer | ●●● | CSV and JSON only, no .xlsx. Every CSV cell stays a string. Nested objects become compact JSON in one cell. 5 M characters. |
 
 ## G. Cross-cutting UI, not tools
 

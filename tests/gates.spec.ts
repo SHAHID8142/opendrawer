@@ -1066,6 +1066,27 @@ test.describe('UI-G8 and the file flow', () => {
     await expect(page.locator('.diff-row--removed .diff-text')).toHaveText('b');
   });
 
+  test('formats JSON, reports a broken line and converts a table', async ({ page }) => {
+    await page.goto('/tools/json-format');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#json-input', '{"b":1,"a":2}');
+    await page.getByRole('button', { name: 'Format JSON' }).click();
+    await expect(page.locator('#json-output')).toHaveValue('{\n  "b": 1,\n  "a": 2\n}');
+    await expect(page.getByRole('status')).toContainText('2 keys, depth 1');
+
+    await page.fill('#json-input', '{\n  "a": }');
+    await page.getByRole('button', { name: 'Format JSON' }).click();
+    await expect(page.getByRole('status')).toContainText('not formatted');
+    await expect(page.locator('.note--danger')).toContainText('line 2');
+
+    await page.goto('/tools/csv-json');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#csv-input', 'name,qty\nBolt,4');
+    await page.getByRole('button', { name: 'Convert to JSON' }).click();
+    await expect(page.locator('#csv-output')).toHaveValue(/"name": "Bolt"/);
+    await expect(page.getByRole('status')).toContainText('1 rows and 2 columns');
+  });
+
   test('shows counts and clarity estimates for pasted text', async ({ page }) => {
     await page.goto('/tools/text-statistics');
     await expect(page.locator('[data-ready="true"]')).toBeVisible();

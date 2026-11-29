@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/json-format/Tool';
+
+const title = 'JSON formatter: pretty-print, minify and validate locally';
+const description =
+  'Format or minify JSON in your browser, sort keys, and see exactly which line breaks a broken document. Nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — JSON formatter',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Does my JSON get uploaded to a server?',
+    answer:
+      'No. The text is parsed by the browser you are using, in this tab. Turn off Wi-Fi after the page loads and the formatter still works.',
+  },
+  {
+    question: 'What does the line and column in the error mean?',
+    answer:
+      'The browser reports the character where parsing stopped. This tool turns that character offset into a line and column so you can jump straight to the mistake. It is the first error only; fix it and format again for the next one.',
+  },
+  {
+    question: 'Why does my duplicate key disappear?',
+    answer:
+      'JSON allows repeated keys syntactically, but a parsed object keeps only the last one. That is the language rule, not a bug here. Use an array of objects if you need repeated entries.',
+  },
+  {
+    question: 'Can I sort keys without changing the data?',
+    answer:
+      'Yes. Sorting rewrites object keys alphabetically at every depth. Values and array order are untouched, so the document means the same thing.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="json-format"
+      breadcrumbLabel="JSON formatter"
+      heading="JSON formatter"
+      lead="Pretty-print or minify JSON, sort keys and find the exact line that breaks a document. Parsed in this tab."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Strict JSON only: comments, trailing commas, single quotes and unquoted keys are refused.',
+            'One document at a time — JSON Lines and NDJSON files are not split into records.',
+            'A repeated key keeps the last value, as the JSON standard requires.',
+            'Numbers are re-printed by the browser, so very large integers can lose exact digits.',
+            'It stops at 5 million characters to protect the tab.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="json-format" />
+      </aside>
+    </div>
+  </div>
+</Base>

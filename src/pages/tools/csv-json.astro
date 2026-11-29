@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/csv-json/Tool';
+
+const title = 'CSV to JSON converter, and JSON back to CSV';
+const description =
+  'Convert CSV to JSON or JSON to CSV in your browser. Quotes, commas inside cells and ragged rows are handled; nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — CSV to JSON',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which delimiter should I choose?',
+    answer:
+      'Comma for most files. Semicolon is common in European exports where the comma is the decimal separator, and Tab matches what a spreadsheet puts on the clipboard.',
+  },
+  {
+    question: 'Why are my numbers quoted in the JSON?',
+    answer:
+      'CSV has no types: every cell is text. The converter keeps values as strings so nothing is silently rounded or changed. Cast them in your own code if you need numbers.',
+  },
+  {
+    question: 'What happens to rows with the wrong number of cells?',
+    answer:
+      'They are kept, with a warning listing the line. Missing cells become empty strings, and extra cells are dropped when converting to JSON objects.',
+  },
+  {
+    question: 'Does this handle Excel files?',
+    answer:
+      'No. Save the sheet as CSV first. A .xlsx file is a ZIP of XML and is not read here.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="csv-json"
+      breadcrumbLabel="CSV to JSON"
+      heading="CSV to JSON"
+      lead="Turn a table into JSON records, or JSON records back into a CSV file. Quotes and separators handled locally."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'CSV and JSON only — .xlsx, .ods and TSV-by-extension files are not read; pick Tab for tab-separated text.',
+            'Every CSV cell arrives as a string. Type inference is deliberately not attempted.',
+            'Nested objects become compact JSON text inside one cell, not extra columns.',
+            'Ragged rows are kept with a warning; extra cells are dropped.',
+            'It stops at 5 million characters per file.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="csv-json" />
+      </aside>
+    </div>
+  </div>
+</Base>
