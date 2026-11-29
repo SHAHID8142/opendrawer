@@ -17,6 +17,9 @@
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0, height = 0, rafId = 0, time = 0, inView = true;
     const pointer = { x: -9999, y: -9999, active: false };
+    // The canvas position is read on resize and scroll only: reading it inside the frame loop
+    // forces the browser to recalculate layout 60 times a second.
+    const canvasRect = { left: 0, top: 0 };
     const halo = { cx: 0, cy: 0, rx: 280, ry: 110 };
 
     interface Dot {
@@ -64,8 +67,15 @@
       }
     }
 
-    function resize() {
+    function measure() {
       const rect = canvas!.getBoundingClientRect();
+      canvasRect.left = rect.left;
+      canvasRect.top = rect.top;
+      return rect;
+    }
+
+    function resize() {
+      const rect = measure();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = rect.width; height = rect.height;
       canvas!.width = Math.max(1, Math.floor(width * dpr));
@@ -77,10 +87,8 @@
 
     function drawFrame() {
       ctx!.clearRect(0, 0, width, height);
-      const rect = canvas!.getBoundingClientRect();
-      measureHalo(rect);
-      const px = pointer.x - rect.left;
-      const py = pointer.y - rect.top;
+      const px = pointer.x - canvasRect.left;
+      const py = pointer.y - canvasRect.top;
       const pRad = width < 640 ? 110 : 175;
       const reduced = motionQuery.matches;
       if (!reduced) time += 0.022;
@@ -145,6 +153,8 @@
       if (inView) start(); else { cancelAnimationFrame(rafId); rafId = 0; }
     }).observe(canvas);
     window.addEventListener('resize', () => { resize(); if (motionQuery.matches) drawFrame(); });
+    // Scrolling moves the canvas but not its size; refresh the cached position and the halo.
+    window.addEventListener('scroll', () => { measureHalo(measure()); }, { passive: true });
     window.addEventListener('pointermove', (e) => {
       pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
     }, { passive: true });

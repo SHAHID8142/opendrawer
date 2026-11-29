@@ -13,7 +13,6 @@ export const officeTools: ToolEntry[] = [
     accent: 'office',
     short: 'CSV or TSV into a real .xlsx.',
     blurb: 'Turn a CSV or tab-separated table into a workbook Excel, Sheets and Numbers open without a warning.',
-    status: 'live',
   },
   {
     id: 'xlsx-to-csv',
@@ -23,7 +22,6 @@ export const officeTools: ToolEntry[] = [
     accent: 'office',
     short: 'Every sheet out as CSV.',
     blurb: 'Read an .xlsx workbook and get each worksheet back as CSV, zipped together when there is more than one.',
-    status: 'live',
   },
   {
     id: 'text-to-docx',
@@ -33,7 +31,6 @@ export const officeTools: ToolEntry[] = [
     accent: 'office',
     short: 'Plain text or Markdown into .docx.',
     blurb: 'Write a real Word document from text, with headings and bullet lines, ready to edit in Word or Docs.',
-    status: 'live',
   },
   {
     id: 'docx-to-text',
@@ -43,7 +40,6 @@ export const officeTools: ToolEntry[] = [
     accent: 'office',
     short: 'Pull the words out of a .docx.',
     blurb: 'Extract the text and headings from a Word document as Markdown or plain text, in reading order.',
-    status: 'live',
   },
   {
     id: 'text-to-pptx',
@@ -53,7 +49,6 @@ export const officeTools: ToolEntry[] = [
     accent: 'office',
     short: 'An outline into a .pptx deck.',
     blurb: 'Turn a heading-per-slide outline into a PowerPoint presentation with titled slides and bullet points.',
-    status: 'live',
   },
   {
     id: 'pptx-to-text',
@@ -63,6 +58,5 @@ export const officeTools: ToolEntry[] = [
     accent: 'office',
     short: 'Read every slide as text.',
     blurb: 'Get the text of each slide in presentation order, as Markdown or plain text, without opening PowerPoint.',
-    status: 'live',
   },
 ];

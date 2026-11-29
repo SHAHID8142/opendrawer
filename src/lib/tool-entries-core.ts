@@ -13,7 +13,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Pages, metadata and scripts.',
     blurb:
       'See what a PDF really contains before you send it: page sizes, metadata, embedded files, scripts and signatures.',
-    status: 'live',
   },
   {
     id: 'images-to-pdf',
@@ -24,7 +23,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Turn photos into one PDF.',
     blurb:
       'Put PNG and JPEG photos or scans into one PDF, one page per image, with the page size you choose.',
-    status: 'live',
   },
   {
     id: 'text-to-pdf',
@@ -35,7 +33,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Notes into a clean document.',
     blurb:
       'Paste plain text or simple Markdown — headings, bullets, paragraphs — and download a paginated PDF.',
-    status: 'live',
   },
   {
     id: 'merge-pdf',
@@ -46,7 +43,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Combine PDFs in your order.',
     blurb:
       'Combine several PDFs into one file, in the order you set, without re-rendering a single page.',
-    status: 'live',
   },
   {
     id: 'split-pdf',
@@ -57,7 +53,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Extract ranges or single pages.',
     blurb:
       'Split a PDF by page ranges or into one file per page, with pages copied rather than re-rendered.',
-    status: 'live',
   },
   {
     id: 'rotate-pdf',
@@ -68,7 +63,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Turn pages 90°, 180° or 270°.',
     blurb:
       'Turn selected pages or the whole document by 90, 180 or 270 degrees without re-rendering anything.',
-    status: 'live',
   },
   {
     id: 'delete-pages',
@@ -79,7 +73,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Remove chosen pages locally.',
     blurb:
       'Remove the pages you do not need and keep the rest exactly as they were, without re-rendering.',
-    status: 'live',
   },
   {
     id: 'reorder-pages',
@@ -90,7 +83,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Move or reverse page order.',
     blurb:
       'Move pages into a new order or reverse the document, then download it without re-rendering a page.',
-    status: 'live',
   },
   {
     id: 'duplicate-pages',
@@ -101,7 +93,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Repeat chosen pages in place.',
     blurb:
       'Copy the pages you choose and insert each duplicate right after its original, without re-rendering a page.',
-    status: 'live',
   },
   {
     id: 'extract-pages',
@@ -112,7 +103,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Keep chosen pages in custom order.',
     blurb:
       'Keep only the pages you need, in the order you type them, and download them as a new PDF.',
-    status: 'live',
   },
   {
     id: 'crop-pdf',
@@ -123,7 +113,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Trim margins from chosen pages.',
     blurb:
       'Trim a uniform margin from chosen pages, with a plain warning that cropping hides rather than deletes.',
-    status: 'live',
   },
   {
     id: 'resize-pdf',
@@ -134,7 +123,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Fit pages to A4 or Letter.',
     blurb:
       'Scale every page onto A4, US Letter or A5, keeping its shape and centring it with margins.',
-    status: 'live',
   },
   {
     id: 'n-up-pdf',
@@ -145,7 +133,6 @@ export const coreTools: ToolEntry[] = [
     short: 'Several pages per sheet.',
     blurb:
       'Put 2, 4, 6 or 9 pages on each A4 sheet, scaled and centred for printing handouts.',
-    status: 'live',
   },
   {
     id: 'split-by-bookmarks',
@@ -156,6 +143,5 @@ export const coreTools: ToolEntry[] = [
     short: 'One file per chapter.',
     blurb:
       'Turn each top-level bookmark into its own PDF and download the sections as a ZIP.',
-    status: 'live',
   },
 ];

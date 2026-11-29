@@ -15,7 +15,6 @@ export const everydayTools: ToolEntry[] = [
     short: 'Length, weight, volume, data.',
     blurb:
       'Convert between metric and imperial units of length, weight, volume, area, speed, time, data size and temperature.',
-    status: 'live',
   },
   {
     id: 'date-calculator',
@@ -26,7 +25,6 @@ export const everydayTools: ToolEntry[] = [
     short: 'Days between dates, shifts.',
     blurb:
       'Count the days, weekdays and calendar months between two dates, or shift a date by years, months and weeks.',
-    status: 'live',
   },
   {
     id: 'time-zone',
@@ -37,7 +35,6 @@ export const everydayTools: ToolEntry[] = [
     short: 'One time, two cities.',
     blurb:
       'Convert a date and time between two time zones, with daylight saving applied for that exact date.',
-    status: 'live',
   },
   {
     id: 'loan-calculator',
@@ -48,7 +45,6 @@ export const everydayTools: ToolEntry[] = [
     short: 'Monthly payment and interest.',
     blurb:
       'Work out the monthly payment, total interest and yearly balance of a fixed-rate loan or mortgage.',
-    status: 'live',
   },
   {
     id: 'bmi-calculator',
@@ -59,7 +55,6 @@ export const everydayTools: ToolEntry[] = [
     short: 'Index, band, healthy range.',
     blurb:
       'Calculate body mass index in metric or imperial units with the WHO band and the healthy weight range for that height.',
-    status: 'live',
   },
   {
     id: 'tip-calculator',
@@ -70,7 +65,6 @@ export const everydayTools: ToolEntry[] = [
     short: 'Tip, total, split, rounding.',
     blurb:
       'Add a tip percentage, split the bill between any number of people and round each share up if you want.',
-    status: 'live',
   },
   {
     id: 'password-generator',
@@ -81,7 +75,6 @@ export const everydayTools: ToolEntry[] = [
     short: 'Random passwords, nothing stored.',
     blurb:
       'Generate random passwords from the browser’s cryptographic generator, choose the character sets and copy them without storing a thing.',
-    status: 'live',
   },
 ];
 
@@ -96,7 +89,6 @@ export const textTools: ToolEntry[] = [
     short: 'Pretty-print, minify, validate.',
     blurb:
       'Format or minify JSON, sort keys and get the exact line and column where a broken document stops parsing.',
-    status: 'live',
   },
   {
     id: 'csv-json',
@@ -107,7 +99,6 @@ export const textTools: ToolEntry[] = [
     short: 'Tables to records and back.',
     blurb:
       'Convert CSV into JSON records or JSON records into a CSV file, with comma, semicolon and tab separators.',
-    status: 'live',
   },
   {
     id: 'writing-check',
@@ -118,7 +109,6 @@ export const textTools: ToolEntry[] = [
     short: 'Spelling and copy rules, offline.',
     blurb:
       'Check spelling against a local Hunspell dictionary and catch repetition, spacing and common confusions.',
-    status: 'live',
   },
   {
     id: 'text-transform',
@@ -128,7 +118,6 @@ export const textTools: ToolEntry[] = [
     accent: 'textdata',
     short: 'Case, lines and find-and-replace.',
     blurb: 'Change case, tidy, sort, dedupe and replace text locally, with one-step undo.',
-    status: 'live',
   },
   {
     id: 'text-statistics',
@@ -138,7 +127,6 @@ export const textTools: ToolEntry[] = [
     accent: 'textdata',
     short: 'Word counts and readability scores.',
     blurb: 'Count words, sentences and syllables, estimate reading time and compute Flesch readability locally.',
-    status: 'live',
   },
   {
     id: 'text-diff',
@@ -148,7 +136,6 @@ export const textTools: ToolEntry[] = [
     accent: 'textdata',
     short: 'Compare two drafts line by line.',
     blurb: 'See added and removed lines between two text versions and download a .diff file, locally.',
-    status: 'live',
   },
   {
     id: 'image-to-text',
@@ -158,6 +145,5 @@ export const textTools: ToolEntry[] = [
     accent: 'textdata',
     short: 'Read text from an image.',
     blurb: 'Turn a screenshot, receipt or photo into editable text with a self-hosted English OCR model.',
-    status: 'live',
   },
 ];

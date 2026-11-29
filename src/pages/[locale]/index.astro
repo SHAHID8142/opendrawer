@@ -6,7 +6,7 @@
 import Base from '../../layouts/Base.astro';
 import ToolGlyph from '../../components/ToolGlyph.astro';
 import AmbientBackdrop from '../../components/AmbientBackdrop.astro';
-import { categories, liveTools } from '../../lib/tools';
+import { categories, tools } from '../../lib/tools';
 import { LANDING, LOCALES, TRANSLATED_LOCALES, type Locale } from '../../lib/i18n';
 
 export function getStaticPaths() {
@@ -18,7 +18,7 @@ const copy = LANDING[locale];
 const meta = LOCALES[locale as Locale];
 
 const groups = categories
-  .map((cat) => ({ ...cat, count: liveTools.filter((tool) => tool.category === cat.id).length }))
+  .map((cat) => ({ ...cat, count: tools.filter((tool) => tool.category === cat.id).length }))
   .filter((cat) => cat.count > 0);
 
 const jsonLd = {

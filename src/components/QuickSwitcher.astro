@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Keyboard-accessible native <dialog> tool quick-switcher triggered from the navbar on any page.
 import ToolGlyph from './ToolGlyph.astro';
-import { categories, liveTools } from '../lib/tools';
+import { categories, tools } from '../lib/tools';
 
 const catToneMap = new Map(categories.map((c) => [c.id, c.tone]));
 ---
@@ -29,7 +29,7 @@ const catToneMap = new Map(categories.map((c) => [c.id, c.tone]));
 
   <ul class="quick-list" role="list" id="quick-switcher-list">
     {
-      liveTools.map((tool) => (
+      tools.map((tool) => (
         <li data-quick-item data-search={`${tool.name} ${tool.category} ${tool.group} ${tool.blurb}`.toLowerCase()}>
           <a class="quick-item" href={`/tools/${tool.id}`} data-accent={tool.accent}>
             <ToolGlyph kind={tool.id} fallback={catToneMap.get(tool.category) ?? 'documents'} tone={tool.accent} size="md" />

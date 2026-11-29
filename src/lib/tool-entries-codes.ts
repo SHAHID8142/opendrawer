@@ -14,7 +14,6 @@ export const codeTools: ToolEntry[] = [
     short: 'Links, Wi-Fi, contacts, styled.',
     blurb:
       'Turn a link, Wi-Fi network, contact card, event or plain text into a styled QR code and download it as PNG or SVG.',
-    status: 'live',
   },
   {
     id: 'barcode-generator',
@@ -25,6 +24,5 @@ export const codeTools: ToolEntry[] = [
     short: 'Code 128, EAN, UPC, ITF, Codabar.',
     blurb:
       'Make retail and logistics barcodes — Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF-14 and Codabar — as PNG or SVG.',
-    status: 'live',
   },
 ];

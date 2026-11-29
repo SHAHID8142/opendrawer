@@ -5,11 +5,11 @@ import AmbientBackdrop from '../components/AmbientBackdrop.astro';
 import ToolCard from '../components/ToolCard.astro';
 import ToolGlyph from '../components/ToolGlyph.astro';
 import InfoTip from '../components/InfoTip.astro';
-import { categories, liveTools } from '../lib/tools';
+import { categories, tools } from '../lib/tools';
 
 const grouped = categories.map((cat) => ({
   ...cat,
-  items: liveTools.filter((tool) => tool.category === cat.id),
+  items: tools.filter((tool) => tool.category === cat.id),
 }));
 const liveGroups = grouped.filter((cat) => cat.items.length > 0);
 const singleGroup = liveGroups.length === 1 ? liveGroups[0] : null;
@@ -37,8 +37,8 @@ const jsonLd = {
     {
       '@type': 'ItemList',
       name: 'Tools',
-      numberOfItems: liveTools.length,
-      itemListElement: liveTools.slice(0, 12).map((tool, index) => ({
+      numberOfItems: tools.length,
+      itemListElement: tools.slice(0, 12).map((tool, index) => ({
         '@type': 'ListItem',
         position: index + 1,
         name: tool.name,
@@ -81,7 +81,7 @@ const jsonLd = {
           <li>
             <button type="button" class="cat-tab cat-tab--all" data-cat-filter="All" data-cat-summary="" aria-pressed="true">
               <span>All tools</span>
-              <span class="cat-tab__count">{liveTools.length}</span>
+              <span class="cat-tab__count">{tools.length}</span>
             </button>
           </li>
           {
@@ -109,7 +109,7 @@ const jsonLd = {
               {singleGroup ? singleGroup.id : 'All tools'}
             </h2>
             <span id="catalog-count" class="cat-section__count">
-              {liveTools.length} {liveTools.length === 1 ? 'tool' : 'tools'}
+              {tools.length} {tools.length === 1 ? 'tool' : 'tools'}
             </span>
           </div>
 
@@ -130,7 +130,7 @@ const jsonLd = {
               <kbd class="tool-search__kbd" aria-hidden="true">/</kbd>
             </div>
             <p id="tool-filter-count" class="sr-only" role="status" aria-live="polite">
-              Showing {liveTools.length} of {liveTools.length} tools
+              Showing {tools.length} of {tools.length} tools
             </p>
           </div>
         </div>

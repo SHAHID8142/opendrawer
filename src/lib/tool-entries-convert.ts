@@ -13,7 +13,6 @@ export const convertTools: ToolEntry[] = [
     short: 'Two versions, line diff.',
     blurb:
       'Read the text of two PDF versions and see exactly which lines were added or removed. Text only.',
-    status: 'live',
   },
   {
     id: 'whiteout',
@@ -24,7 +23,6 @@ export const convertTools: ToolEntry[] = [
     short: 'Paint over, not remove.',
     blurb:
       'Paint white boxes over parts of a page for clean prints. Cosmetic only — the content underneath stays in the file; Redact removes it.',
-    status: 'live',
   },
   {
     id: 'annotate',
@@ -35,7 +33,6 @@ export const convertTools: ToolEntry[] = [
     short: 'Highlight, underline, strike.',
     blurb:
       'Draw highlight, underline and strikethrough marks onto chosen pages by dragging boxes.',
-    status: 'live',
   },
   {
     id: 'edit-text',
@@ -46,7 +43,6 @@ export const convertTools: ToolEntry[] = [
     short: 'Click a line and retype it.',
     blurb:
       'Replace a line of text in place — same position, matching size, approximate font. No reflow; scans need OCR first.',
-    status: 'live',
   },
   {
     id: 'pdf-to-longimage',
@@ -57,7 +53,6 @@ export const convertTools: ToolEntry[] = [
     short: 'All pages, one tall image.',
     blurb:
       'Stack every page of a PDF into one tall PNG or JPEG at the width you choose, ready for scrolling.',
-    status: 'live',
   },
   {
     id: 'html-to-pdf',
@@ -68,7 +63,6 @@ export const convertTools: ToolEntry[] = [
     short: 'Print a local HTML file.',
     blurb:
       'Preview a local HTML file with scripts stripped, then save it as a PDF through your browser’s print dialog.',
-    status: 'live',
   },
   {
     id: 'create-pdf',
@@ -79,7 +73,6 @@ export const convertTools: ToolEntry[] = [
     short: 'New blank or titled pages.',
     blurb:
       'Generate a fresh PDF with the page count, A4 or Letter size and optional title you choose.',
-    status: 'live',
   },
   {
     id: 'pdf-to-markdown',
@@ -90,7 +83,6 @@ export const convertTools: ToolEntry[] = [
     short: 'Guessed headings and bullets.',
     blurb:
       'Convert the text layer of a PDF into Markdown — headings guessed from font sizes, bullets from leading marks.',
-    status: 'live',
   },
   {
     id: 'pdf-to-word',
@@ -101,7 +93,6 @@ export const convertTools: ToolEntry[] = [
     short: 'Text layer into a .docx.',
     blurb:
       'Rebuild a text PDF as an editable Word document: body text survives, headings are guessed, layout and tables do not.',
-    status: 'live',
   },
   {
     id: 'scan-to-pdf',
@@ -112,7 +103,6 @@ export const convertTools: ToolEntry[] = [
     short: 'Photos of pages, cleaned.',
     blurb:
       'Turn photos of pages into one PDF with grayscale, contrast and rotation cleanup — no deskew, honestly stated.',
-    status: 'live',
   },
   {
     id: 'pdf-to-html',
@@ -123,7 +113,6 @@ export const convertTools: ToolEntry[] = [
     short: 'Flowing text, escaped.',
     blurb:
       'Convert the text layer of a PDF into a standalone HTML page with guessed headings and bullets.',
-    status: 'live',
   },
   {
     id: 'form-builder',
@@ -134,6 +123,5 @@ export const convertTools: ToolEntry[] = [
     short: 'Text, checkbox, dropdown fields.',
     blurb:
       'Build a standard fillable AcroForm with named text lines, checkboxes and dropdowns on A4 or Letter.',
-    status: 'live',
   },
 ];

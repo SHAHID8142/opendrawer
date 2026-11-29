@@ -37,7 +37,9 @@ export default defineConfig({
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'none'",
-        "frame-ancestors 'none'",
+        // frame-ancestors is deliberately absent: a <meta> policy cannot carry it (browsers
+        // ignore it and log a console error), so it lives in public/_headers, which is the
+        // only place a host actually honours it.
       ],
     },
   },

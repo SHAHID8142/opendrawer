@@ -12,7 +12,6 @@ export const imageTools: ToolEntry[] = [
     accent: 'images',
     short: 'Smaller JPEG, WebP or PNG.',
     blurb: 'Resize and re-encode a photo or screenshot locally and see the before and after size.',
-    status: 'live',
   },
   {
     id: 'resize-image',
@@ -23,7 +22,6 @@ export const imageTools: ToolEntry[] = [
     short: 'New pixel size, quality kept.',
     blurb:
       'Scale one image or a batch by percentage or fit it inside a width and height, keeping the aspect ratio.',
-    status: 'live',
   },
   {
     id: 'crop-image',
@@ -33,7 +31,6 @@ export const imageTools: ToolEntry[] = [
     accent: 'images',
     short: 'Crop with exact pixel values.',
     blurb: 'Drag a crop box or type exact pixels, preview the result and download locally.',
-    status: 'live',
   },
   {
     id: 'rotate-image',
@@ -43,7 +40,6 @@ export const imageTools: ToolEntry[] = [
     accent: 'images',
     short: 'Quarter turns and flips.',
     blurb: 'Rotate a photo in 90° steps or mirror it, with an exact preview before download.',
-    status: 'live',
   },
   {
     id: 'convert-image',
@@ -53,7 +49,6 @@ export const imageTools: ToolEntry[] = [
     accent: 'images',
     short: 'PNG, JPEG and WebP.',
     blurb: 'Change an image format locally, with transparency kept where the format allows.',
-    status: 'live',
   },
   {
     id: 'favicon-generator',
@@ -63,6 +58,5 @@ export const imageTools: ToolEntry[] = [
     accent: 'images',
     short: 'ICO, PNG, manifest and snippet.',
     blurb: 'Turn a logo into a multi-size favicon.ico, platform PNGs, a web manifest and HTML tags.',
-    status: 'live',
   },
 ];

@@ -140,8 +140,41 @@ file. Keep `AGENTS.md` at the repository root regardless — most agents read it
 6. Open every produced file in Chrome and Firefox: no repair prompt, correct page count.
 7. Redaction: extract text from the output and confirm the redacted string is absent.
 8. Keyboard-only pass through the file flow; check focus order and the `aria-live` messages.
-9. Lighthouse: accessibility ≥ 95, no third-party requests.
+9. Lighthouse, measured (see §6a): accessibility, best practices and SEO at 100, performance ≥ 95,
+   no third-party requests.
 10. Confirm the CSP has no `unsafe-inline` for scripts and `connect-src 'self'`.
+
+### 6a. Lighthouse, as measured on this build
+
+Run it against a real build, not the dev server:
+
+```bash
+npm run build && npm run preview        # http://127.0.0.1:4323
+CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  npx lighthouse http://127.0.0.1:4323/ --output=json --output-path=/tmp/lh.json \
+  --only-categories=performance,accessibility,best-practices,seo \
+  --chrome-flags="--headless=new --no-sandbox"
+```
+
+Results on the 88-page build (mobile emulation, Lighthouse 13.6; `--preset=desktop` for the last
+column):
+
+| Page | Performance | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- |
+| `/` (mobile) | 100 | 100 | 100 | 100 |
+| `/` (desktop) | 100 | 100 | 100 | 100 |
+| `/tools/qr-code` | 100 | 100 | 100 | 100 |
+| `/tools/compress-pdf` | 100 | 100 | 100 | 100 |
+
+Metrics on the home page: FCP 0.9 s, LCP 0.9 s, TBT 60 ms, CLS 0. Two costs are known and
+accepted: one 10 KB render-blocking stylesheet (≈140 ms on simulated 4G, and the whole CSS budget
+is in `docs/03-architecture.md`), and ≈35 ms of layout work attributed to the QR page's canvas
+sizing. Both fixes would cost more in complexity than they save.
+
+Getting to these numbers needed two changes worth remembering: the hero backdrop now caches the
+canvas position instead of reading it 60 times a second (38 ms of forced layout per load), and
+`frame-ancestors` was removed from the `<meta>` CSP — browsers ignore it there and it was the only
+console error Lighthouse found. It stays in `public/_headers`, where hosts enforce it.
 
 ## 7. Deployment
 

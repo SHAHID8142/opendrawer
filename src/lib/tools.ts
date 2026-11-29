@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Central category registry, tool catalogue metadata, and service accent mapping.
 
-export type ToolStatus = 'live' | 'planned';
-
 /** Top-level product category. New categories are a product decision; see docs/10. */
 export type ToolCategory = 'Documents' | 'Images' | 'Audio & video' | 'Text & data' | 'Everyday' | 'Codes' | 'Office';
 
@@ -86,16 +84,10 @@ export interface ToolEntry {
   short: string;
   /** Full one-sentence explanation shown on "i" hover/tap and used in metadata. */
   blurb: string;
-  status: ToolStatus;
 }
 
 /**
- * The single list of tools. One line per tool, added in the same commit as the page.
- * IDs become URLs and are permanent: never rename one.
+ * The single list of tools, re-exported from the group files that hold the entries.
+ * One entry per tool, added in the same commit as the page. IDs become URLs: never rename one.
  */
-import { tools } from './tool-entries';
-
-export { tools };
-
-
-export const liveTools = tools.filter((tool) => tool.status === 'live');
+export { tools } from './tool-entries';

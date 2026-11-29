@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Quiet sibling-tools strip rendered below each tool workbench for natural next steps.
 import ToolCard from './ToolCard.astro';
-import { categories, liveTools } from '../lib/tools';
+import { categories, tools } from '../lib/tools';
 
 interface Props {
   currentId: string;
 }
 
 const { currentId } = Astro.props;
-const current = liveTools.find((t) => t.id === currentId);
-const sameGroup = liveTools.filter((t) => t.id !== currentId && current && t.group === current.group);
-const others = liveTools.filter((t) => t.id !== currentId && (!current || t.group !== current.group));
+const current = tools.find((t) => t.id === currentId);
+const sameGroup = tools.filter((t) => t.id !== currentId && current && t.group === current.group);
+const others = tools.filter((t) => t.id !== currentId && (!current || t.group !== current.group));
 const picks = [...sameGroup, ...others].slice(0, 4);
 const toneByCategory = new Map(categories.map((c) => [c.id, c.tone]));
 ---

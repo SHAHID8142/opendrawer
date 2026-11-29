@@ -13,7 +13,6 @@ export const secureTools: ToolEntry[] = [
     short: 'Squeeze a PDF without losing quality.',
     blurb:
       'Shrink a PDF losslessly by rebuilding its streams; images are not resampled.',
-    status: 'live',
   },
   {
     id: 'compress-to-size',
@@ -24,7 +23,6 @@ export const secureTools: ToolEntry[] = [
     short: 'Hit a target like 200 KB.',
     blurb:
       'Shrink a PDF until it fits the size you need, starting lossless and rasterising pages only when it must.',
-    status: 'live',
   },
   {
     id: 'protect-pdf',
@@ -35,7 +33,6 @@ export const secureTools: ToolEntry[] = [
     short: 'Encrypt with a password.',
     blurb:
       'Encrypt a PDF with an AES-256 password that never leaves the tab.',
-    status: 'live',
   },
   {
     id: 'unlock-pdf',
@@ -46,7 +43,6 @@ export const secureTools: ToolEntry[] = [
     short: 'Remove a known password.',
     blurb:
       'Remove a password you already know, with no cracking or guessing.',
-    status: 'live',
   },
   {
     id: 'sanitise-pdf',
@@ -57,6 +53,5 @@ export const secureTools: ToolEntry[] = [
     short: 'Strip scripts, attachments, XFA.',
     blurb:
       'Rebuild a PDF without JavaScript, open actions, embedded files, XFA, launch annotations and metadata, and see exactly what was removed.',
-    status: 'live',
   },
 ];

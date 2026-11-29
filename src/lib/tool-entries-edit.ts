@@ -13,7 +13,6 @@ export const editTools: ToolEntry[] = [
     short: 'Export pages to PNG or JPEG.',
     blurb:
       'Turn pages into PNG or JPEG images at 72, 150 or 300 DPI, one page or a whole ZIP of them.',
-    status: 'live',
   },
   {
     id: 'page-numbers',
@@ -24,7 +23,6 @@ export const editTools: ToolEntry[] = [
     short: 'Add numbered headers or footers.',
     blurb:
       'Stamp page numbers at the top or bottom, as a plain number or "Page 1 of 10", with an optional cover page.',
-    status: 'live',
   },
   {
     id: 'watermark-pdf',
@@ -35,7 +33,6 @@ export const editTools: ToolEntry[] = [
     short: 'Stamp text across every page.',
     blurb:
       'Stamp draft or confidential text across every page, with a chosen angle, opacity and size.',
-    status: 'live',
   },
   {
     id: 'flatten-pdf',
@@ -46,7 +43,6 @@ export const editTools: ToolEntry[] = [
     short: 'Lock filled forms.',
     blurb:
       'Turn form fields into fixed page content so a filled form can no longer be edited or refilled.',
-    status: 'live',
   },
   {
     id: 'extract-text',
@@ -57,7 +53,6 @@ export const editTools: ToolEntry[] = [
     short: 'Copy words out as .txt.',
     blurb:
       'Read selectable PDF text and download it as plain UTF-8 text, with optional page labels.',
-    status: 'live',
   },
   {
     id: 'add-image',
@@ -68,7 +63,6 @@ export const editTools: ToolEntry[] = [
     short: 'Stamp a logo or picture.',
     blurb:
       'Place a PNG or JPEG in a corner or the centre of chosen pages, with a set width, margin and opacity.',
-    status: 'live',
   },
   {
     id: 'add-text',
@@ -79,7 +73,6 @@ export const editTools: ToolEntry[] = [
     short: 'Stamp a line of text.',
     blurb:
       'Write a line of text in a corner or the centre of chosen pages, with a set size and margin.',
-    status: 'live',
   },
   {
     id: 'date-stamp',
@@ -90,7 +83,6 @@ export const editTools: ToolEntry[] = [
     short: 'Print a date on pages.',
     blurb:
       'Stamp a calendar date onto chosen pages in three styles, in the corner and size you choose.',
-    status: 'live',
   },
   {
     id: 'stamp-pdf',
@@ -101,7 +93,6 @@ export const editTools: ToolEntry[] = [
     short: 'DRAFT, PAID, RECEIVED.',
     blurb:
       'Stamp a preset word or your own short word onto chosen pages, at a size and position you control.',
-    status: 'live',
   },
   {
     id: 'insert-blank',
@@ -112,7 +103,6 @@ export const editTools: ToolEntry[] = [
     short: 'Add empty pages anywhere.',
     blurb:
       'Insert one or more blank pages after any page — each blank matches the size of the page it sits next to.',
-    status: 'live',
   },
   {
     id: 'ocr-pdf',
@@ -123,7 +113,6 @@ export const editTools: ToolEntry[] = [
     short: 'Read scans as text.',
     blurb:
       'Read scanned pages with a self-hosted OCR engine and download the recognised text as a .txt file.',
-    status: 'live',
   },
   {
     id: 'repair-pdf',
@@ -134,7 +123,6 @@ export const editTools: ToolEntry[] = [
     short: 'Rebuild a damaged PDF.',
     blurb:
       'Rebuild the structure of a damaged PDF and recover what qpdf can read.',
-    status: 'live',
   },
   {
     id: 'fill-forms',
@@ -145,7 +133,6 @@ export const editTools: ToolEntry[] = [
     short: 'Complete form fields.',
     blurb:
       'Fill AcroForm text fields, checkboxes and option lists, then flatten them so they cannot be changed.',
-    status: 'live',
   },
   {
     id: 'extract-images',
@@ -156,7 +143,6 @@ export const editTools: ToolEntry[] = [
     short: 'Pull pictures out of a PDF.',
     blurb:
       'Pull the raster pictures out of every page as PNG files, with a size filter and a ZIP download.',
-    status: 'live',
   },
   {
     id: 'edit-metadata',
@@ -167,7 +153,6 @@ export const editTools: ToolEntry[] = [
     short: 'Change title and author.',
     blurb:
       'Read and rewrite the title, author, subject and keywords viewers show in Document properties.',
-    status: 'live',
   },
   {
     id: 'redact-pdf',
@@ -178,7 +163,6 @@ export const editTools: ToolEntry[] = [
     short: 'Remove content, not cover it.',
     blurb:
       'Draw boxes over sensitive areas and rasterise those pages so the text underneath is destroyed.',
-    status: 'live',
   },
   {
     id: 'booklet-pdf',
@@ -189,7 +173,6 @@ export const editTools: ToolEntry[] = [
     short: 'Fold-ready page spreads.',
     blurb:
       'Reorder pages into A4 landscape spreads for double-sided printing and folding.',
-    status: 'live',
   },
   {
     id: 'attachments',
@@ -200,7 +183,6 @@ export const editTools: ToolEntry[] = [
     short: 'Embed files or pull them out.',
     blurb:
       'Embed files so they travel inside a PDF, or extract the files an existing PDF carries.',
-    status: 'live',
   },
   {
     id: 'bates-numbering',
@@ -211,7 +193,6 @@ export const editTools: ToolEntry[] = [
     short: 'Sequential page labels.',
     blurb:
       'Number every page sequentially — your prefix, padded number and suffix — in the corner and size you choose.',
-    status: 'live',
   },
   {
     id: 'sign-pdf',
@@ -222,6 +203,5 @@ export const editTools: ToolEntry[] = [
     short: 'Place a visible signature.',
     blurb:
       'Place your signature image or a typed name on chosen pages — a visible mark, clearly not a certified signature.',
-    status: 'live',
   },
 ];
