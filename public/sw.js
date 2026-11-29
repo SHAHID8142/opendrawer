@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // The offline service worker: same-origin GET requests only, runtime-cached.
-// - Navigations go network-first so updates land; when the network is gone the cached
-//   offline page answers.
+// - Navigations are served from the cached copy first and refreshed in the background, so a
+//   page you have opened keeps working with the network off. The offline page answers only when
+//   there is no cached copy and no network.
 // - Hashed build assets (/_astro/*), OCR engines and dictionaries are cache-first: their
 //   URLs never change in practice, so a cached copy is always correct.
 // Nothing user-generated is ever stored: caches hold this site's own static files only.
-const VERSION = 'opendrawer-v1';
+const VERSION = 'opendrawer-v2';
 const OFFLINE_URL = '/offline/';
 
 self.addEventListener('install', (event) => {
@@ -42,13 +43,19 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(VERSION).then((cache) => cache.put(request, copy));
+      caches.open(VERSION).then(async (cache) => {
+        const cached = await cache.match(request);
+        const network = fetch(request).then((response) => {
+          if (response.ok) void cache.put(request, response.clone());
           return response;
-        })
-        .catch(() => caches.match(OFFLINE_URL).then((cached) => cached ?? Response.error())),
+        });
+        if (cached) {
+          // Refresh in the background; a failed refresh must not fail the visit.
+          network.catch(() => undefined);
+          return cached;
+        }
+        return network.catch(() => cache.match(OFFLINE_URL).then((page) => page ?? Response.error()));
+      }),
     );
     return;
   }

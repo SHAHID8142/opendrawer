@@ -1814,6 +1814,31 @@ test.describe('UI-G8 and the file flow', () => {
     expect(foreign, 'requests that left the origin').toEqual([]);
   });
 
+  test('still makes a QR code with the network switched off', async ({ page, context }) => {
+    await page.goto('/tools/qr-code');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    // A reload puts this page in the runtime cache, which is what answers when the network dies.
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      if (!navigator.serviceWorker.controller) {
+        await new Promise((resolve) => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+      }
+    });
+    await page.reload();
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+
+    await context.setOffline(true);
+    try {
+      await page.reload();
+      await expect(page.locator('[data-ready="true"]')).toBeVisible();
+      await expect(page.getByRole('status')).toContainText('Version ');
+      await page.fill('#qr-url', 'https://example.org/offline-check');
+      await expect(page.locator('.qr-preview canvas')).toBeVisible();
+    } finally {
+      await context.setOffline(false);
+    }
+  });
+
   test('runs the raster ladder in a worker for a tiny target', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', (request) => requests.push(request.url()));
