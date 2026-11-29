@@ -44,3 +44,6 @@ blob-report/
 
 # Generated Tesseract worker, cores and language data (see scripts/copy-ocr-assets.mjs)
 /public/ocr/
+
+# Generated ffmpeg.wasm core (see scripts/copy-media-assets.mjs)
+/public/ffmpeg/

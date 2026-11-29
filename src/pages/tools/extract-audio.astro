@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/extract-audio/Tool';
+
+const title = 'Extract audio from video in your browser';
+const description =
+  'Pull the sound out of an MP4, WebM or MOV file and save it as MP3, WAV, M4A or OGG. The video never leaves your device.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Extract audio',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which format should I choose?',
+    answer:
+      'MP3 plays everywhere and stays small. WAV is uncompressed and large, for editing. M4A is efficient on Apple devices, and OGG suits the open-source world.',
+  },
+  {
+    question: 'Does the video quality change?',
+    answer:
+      'There is no video in the result at all: the picture is dropped and only the sound track is written.',
+  },
+  {
+    question: 'Is my video uploaded?',
+    answer:
+      'No. The engine is downloaded once from this site, then the file is decoded on your device inside a worker.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="extract-audio"
+      breadcrumbLabel="Extract audio"
+      heading="Extract audio"
+      lead="Take the sound track out of a video and save it as MP3, WAV, M4A or OGG."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'One file at a time, up to 100 MB.',
+            'A video with no audio track is refused with a message rather than producing an empty file.',
+            'Proprietary or rare codecs this ffmpeg build lacks cannot be decoded.',
+            'Conversion is lossy unless you choose WAV; the first run downloads a 31 MB engine.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="extract-audio" />
+      </aside>
+    </div>
+  </div>
+</Base>

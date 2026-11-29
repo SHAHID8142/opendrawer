@@ -1,12 +1,33 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  Headers for hosts that read a `_headers` file (Cloudflare Pages, Netlify).
+  script-src and style-src are deliberately absent: Astro hashes its inline hydration
+  scripts per build and writes those directives into each page's <meta> policy instead
+  (see security.csp in astro.config.mjs). Two policies combine, so repeating them here
+  would override the hashes and break every tool.
+  Referrers are not sent, and the app cannot be framed or used to submit a form anywhere.
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: worker-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+/ffmpeg/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/ocr/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/standard-fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/dictionaries/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /sitemap.xml
   Content-Type: application/xml; charset=utf-8
+
+/sw.js
+  Cache-Control: no-cache

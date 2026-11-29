@@ -8,9 +8,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "predev": "node scripts/copy-ocr-assets.mjs",
+    "predev": "node scripts/copy-ocr-assets.mjs && node scripts/copy-media-assets.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/copy-ocr-assets.mjs",
+    "prebuild": "node scripts/copy-ocr-assets.mjs && node scripts/copy-media-assets.mjs",
     "build": "astro build",
     "fixtures": "node scripts/build-fixtures.mjs",
     "preview": "astro preview",
@@ -25,6 +25,8 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
     "@neslinesli93/qpdf-wasm": "^0.3.1",
     "@tesseract.js-data/eng": "^1.0.0",
     "astro": "^7.4.13",

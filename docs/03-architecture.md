@@ -88,9 +88,12 @@ Nothing heavy loads on the home page.
 | PDF.js + worker | ~1 MB | first render/extract tool, via route-level `import()` |
 | qpdf WASM | ~1.3 MB (12.2.0) | protect/unlock/repair/optimise, in a module worker |
 | Tesseract core + English model | ~3 MB + ~15 MB | OCR tools only, self-hosted from `/ocr/` |
+| ffmpeg.wasm core (`@ffmpeg/core`) | ~31 MB | media tools only, on the first conversion, self-hosted from `/ffmpeg/` inside a worker |
 
 Ghostscript is not shipped; lossless qpdf optimisation and the rasterising ladder in
-`compress-to-size` cover what compression exists today.
+`compress-to-size` cover what compression exists today. ffmpeg.wasm is the one deliberate
+budget exception: it is fetched only when a media tool runs, cached immutably, and the UI states
+its size before the first run.
 
 Techniques: route-level `import()`, `<link rel="preload">` only for the shell, `Cache-Control:
 immutable` on hashed assets, WASM served from the same origin (never a CDN), and a visible

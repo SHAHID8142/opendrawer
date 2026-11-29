@@ -14,14 +14,42 @@ export default defineConfig({
       : 'https://opendrawer.app'),
   output: 'static',
   integrations: [react()],
+  security: {
+    // Astro hashes its own inline hydration scripts at build time and writes the policy into
+    // each page. A hand-written static header cannot know those hashes, so script-src and
+    // style-src live here and the static header (public/_headers) carries the rest.
+    csp: {
+      scriptDirective: {
+        // 'wasm-unsafe-eval' is what qpdf, ffmpeg.wasm, Tesseract and heic-decode need.
+        resources: ["'self'", "'wasm-unsafe-eval'"],
+      },
+      styleDirective: {
+        // Astro inlines small stylesheets; the hashes cover their content.
+        resources: ["'self'", "'unsafe-inline'"],
+      },
+      directives: [
+        "default-src 'self'",
+        "worker-src 'self' blob:",
+        "img-src 'self' blob: data:",
+        "media-src 'self' blob:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "frame-ancestors 'none'",
+      ],
+    },
+  },
   build: {
     inlineStylesheets: 'auto',
   },
   vite: {
+    // ffmpeg.wasm's worker is an ES module; the default IIFE worker format cannot load it.
+    worker: { format: 'es' },
     build: {
       // Keep worker and WASM handling straightforward for the engine chunks.
       target: 'es2022',
-      // Never inline module scripts into HTML so strict script-src 'self' CSP holds on static hosts.
       assetsInlineLimit: 0,
     },
   },

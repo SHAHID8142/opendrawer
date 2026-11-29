@@ -23,6 +23,8 @@ needs-verification / rejected.
 | Tesseract.js | OCR worker API | Apache-2.0 | approved | 7.0.0; worker, cores and English data are self-hosted from `/ocr/` |
 | `heic-decode` | HEIC image decoding (lazy fallback in decode-image.ts) | ISC wrapper / LGPL-3.0 libheif WASM | approved | 2.1.0; loaded on demand only when a HEIC file needs decoding; libheif WASM provenance in the table below |
 | `docx` | building the .docx for pdf-to-word | MIT | approved | 9.16.2; imported on demand inside `src/tools/pdf-to-word/engine.ts`, never at module top level |
+| `@ffmpeg/ffmpeg` | media conversion worker API | MIT | approved | 0.12.15; the worker and core load only when a media tool runs |
+| `@ffmpeg/core` | ffmpeg in WebAssembly (single-threaded) | GPL-2.0-or-later | approved | 0.12.10; ~31 MB WASM copied to `/ffmpeg/` by `scripts/copy-media-assets.mjs`. GPLv2-or-later is compatible with AGPL-3.0 distribution, and ffmpeg is served unmodified |
 | tesseract.js-core | OCR WebAssembly | Apache-2.0 | approved | three LSTM cores copied by `scripts/copy-ocr-assets.mjs` |
 | `@tesseract.js-data/eng` | English traineddata | MIT package / Apache-2.0 data | approved | 4.0.0_best_int, served from this site; no CDN |
 | SCOWL / Ispell Hunspell dictionaries (en-US, en-GB, en-CA, en-AU) | English spellchecking | SCOWL/Ispell permissive terms | approved | 2020.12.07 build; licence text ships in `public/dictionaries/<locale>/LICENSE.txt` |
@@ -68,10 +70,11 @@ None of these appear in `package.json`; the rows record licence research only.
 
 ## If you want an MIT subset
 
-Every runtime dependency shipped today already carries a permissive licence (MIT, ISC,
-Apache-2.0) apart from the GPL-2.0 `bn_BD` spellcheck dictionary, which is served data and not
-linked code. A fully MIT-licensed fork would need to drop that one dictionary and relicence
-OpenDrawer's own code — the choice AGPL for this project is recorded in `LICENSE-NOTICE.md`.
+Every runtime dependency shipped today carries a permissive licence (MIT, ISC, Apache-2.0) apart
+from two copyleft components, both compatible with this project's AGPL: the `bn_BD` spellcheck
+dictionary (GPL-2.0-or-later, served data) and `@ffmpeg/core` (GPL-2.0-or-later, served WASM). A
+fully MIT-licensed fork would need to drop both and relicence OpenDrawer's own code — the choice
+of AGPL for this project is recorded in `LICENSE-NOTICE.md`.
 
 ## Attribution requirements to honour in the UI
 

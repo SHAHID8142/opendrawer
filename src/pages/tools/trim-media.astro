@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/trim-media/Tool';
+
+const title = 'Trim audio and video in your browser';
+const description =
+  'Cut the start and end off an MP4, WebM, MP3 or WAV file without uploading it. Stream copy for speed or re-encode for frame-accurate cuts.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Trim audio and video',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Why does my cut start a moment early?',
+    answer:
+      'With stream copy, ffmpeg can only cut at a keyframe, which may be up to a few seconds before the time you asked for. Re-encoding produces the exact frame.',
+  },
+  {
+    question: 'Does trimming keep the quality?',
+    answer:
+      'Stream copy does, because nothing is re-encoded. Re-encoding is lossy but makes the cut exact, which is what you want when the first frame must be right.',
+  },
+  {
+    question: 'Can I trim several clips at once?',
+    answer:
+      'No. Each file holds a large buffer inside the engine, and one at a time keeps a phone from running out of memory.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="trim-media"
+      breadcrumbLabel="Trim audio and video"
+      heading="Trim media"
+      lead="Cut a section out of an audio or video file, with or without re-encoding."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'One file at a time, up to 100 MB, because the engine copies the whole file into memory.',
+            'Stream copy is instant but starts on the nearest keyframe; choose re-encode when a frame-accurate cut matters.',
+            'The output keeps the input container and codecs (or H.264/AAC when re-encoding).',
+            'The first run downloads a 31 MB engine; later runs in the same tab start immediately.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="trim-media" />
+      </aside>
+    </div>
+  </div>
+</Base>

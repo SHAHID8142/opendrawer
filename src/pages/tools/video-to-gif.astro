@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/video-to-gif/Tool';
+
+const title = 'Video to GIF converter, offline in your browser';
+const description =
+  'Make an animated GIF from an MP4 or WebM clip with a two-pass palette for clean colours. Choose the frame rate and width; no upload.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Video to GIF',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Why two passes?',
+    answer:
+      'ffmpeg first builds a 256-colour palette from the whole clip, then applies it. A single pass quantises frame by frame, which makes colours flicker.',
+  },
+  {
+    question: 'How do I keep the file small?',
+    answer:
+      'Lower the width, lower the frame rate, and make the clip shorter. A 480 px GIF at 12 fps is a good default for sharing.',
+  },
+  {
+    question: 'Can I add sound?',
+    answer:
+      'No. The GIF format has no audio track; use an MP4 or WebM if sound matters.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="video-to-gif"
+      breadcrumbLabel="Video to GIF"
+      heading="Video to GIF"
+      lead="Turn a clip into an animated GIF with a two-pass palette, so the colours stay clean."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'GIF has 256 colours and no sound, so gradients band and audio is dropped.',
+            'One clip at a time, up to 100 MB. GIFs grow fast: a few seconds at 480 px is often several megabytes.',
+            'The first run downloads a 31 MB engine and renders twice (palette, then animation).',
+            'Long clips are slow on a phone; trim first with the trim tool for a better result.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="video-to-gif" />
+      </aside>
+    </div>
+  </div>
+</Base>

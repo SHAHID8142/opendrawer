@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/convert-media/Tool';
+
+const title = 'Audio and video converter that never uploads your file';
+const description =
+  'Convert MP3, WAV, M4A, OGG, MP4 and WebM in your browser with a self-hosted ffmpeg build. The file stays on the device; no upload, no account.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Media converter',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Why does the first conversion pause?',
+    answer:
+      'The page downloads a 31 MB WebAssembly build of ffmpeg from this site the first time you convert something. It is cached by your browser and stored in the tab, so later conversions start immediately.',
+  },
+  {
+    question: 'Where is my video processed?',
+    answer:
+      'In a worker inside your browser, entirely on your device. The only network request is for the engine itself, from this origin. Turn off Wi-Fi after the first conversion and it keeps working.',
+  },
+  {
+    question: 'Which codecs are included?',
+    answer:
+      'The build carries the usual free codecs: H.264, VP9, AAC, MP3, Vorbis, Opus and PCM. Proprietary ones such as H.265/HEVC, AC-3, and most DRM-protected files are not available.',
+  },
+  {
+    question: 'Can it convert several files at once?',
+    answer:
+      'Not yet. Each file occupies a large block of memory inside the engine, so one at a time keeps a mid-range phone from running out.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="convert-media"
+      breadcrumbLabel="Media converter"
+      heading="Media converter"
+      lead="Convert audio and video between common formats with a real ffmpeg build that runs in this tab."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'It downloads a 31 MB engine the first time you convert; that is the price of real transcoding without a server.',
+            'One file at a time, up to 100 MB. Larger files are refused rather than crashing the tab.',
+            'Proprietary codecs (H.265, AC-3) and DRM-protected files are not supported.',
+            'It is slower than a native ffmpeg because it runs in WebAssembly on one thread.',
+            'Converting an already-compressed file to the same format usually makes it larger, not smaller.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="convert-media" />
+      </aside>
+    </div>
+  </div>
+</Base>

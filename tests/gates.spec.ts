@@ -24,8 +24,30 @@ async function createPdf(
   return Buffer.from(await pdf.save());
 }
 
-function crc32(buffer: Buffer): number {
-  let crc = 0xffffffff;
+/** A 0.5 s 440 Hz WAV built in the test, so no media fixture binary is committed. */
+function makeWav(): Buffer {
+  const rate = 8000;
+  const samples = Math.floor(rate / 2);
+  const buffer = Buffer.alloc(44 + samples * 2);
+  buffer.write('RIFF', 0);
+  buffer.writeUInt32LE(36 + samples * 2, 4);
+  buffer.write('WAVEfmt ', 8);
+  buffer.writeUInt32LE(16, 16);
+  buffer.writeUInt16LE(1, 20);
+  buffer.writeUInt16LE(1, 22);
+  buffer.writeUInt32LE(rate, 24);
+  buffer.writeUInt32LE(rate * 2, 28);
+  buffer.writeUInt16LE(2, 32);
+  buffer.writeUInt16LE(16, 34);
+  buffer.write('data', 36);
+  buffer.writeUInt32LE(samples * 2, 40);
+  for (let index = 0; index < samples; index += 1) {
+    buffer.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 440 * index) / rate) * 12000), 44 + index * 2);
+  }
+  return buffer;
+}
+
+function crc32(buffer: Buffer): number {  let crc = 0xffffffff;
   for (const byte of buffer) {
     crc ^= byte;
     for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
@@ -1142,6 +1164,25 @@ test.describe('UI-G8 and the file flow', () => {
     });
     expect(foreign, 'requests that left the origin').toEqual([]);
     void context;
+  });
+
+  test('converts audio with the self-hosted ffmpeg engine', async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.goto('/tools/convert-media');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#media-file').setInputFiles({
+      name: 'tone.wav',
+      mimeType: 'audio/wav',
+      buffer: makeWav(),
+    });
+    await page.getByRole('button', { name: 'Convert to MP3' }).click();
+    await expect(page.locator('#media-result-heading')).toBeVisible({ timeout: 200_000 });
+
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Download/ }).click();
+    const saved = await download;
+    expect(saved.suggestedFilename()).toBe('tone.mp3');
+    await expect(page.getByRole('status')).toContainText('Finished: tone.mp3');
   });
 
   test('shows counts and clarity estimates for pasted text', async ({ page }) => {

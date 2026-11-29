@@ -22,6 +22,8 @@ This file must be updated in the same commit that adds or upgrades a dependency.
 | Tesseract `tessdata` language packs | 4.0.0_best_int (eng) | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_best | English OCR model, self-hosted under `/ocr/lang/` |
 | `heic-decode` | 2.1.0 | ISC wrapper | https://github.com/catdad-experiments/heic-decode | HEIC image decoding, loaded on demand by decode-image.ts |
 | `docx` | 9.16.2 | MIT | https://github.com/dolanmiu/docx | Builds the .docx for pdf-to-word; imported on demand |
+| `@ffmpeg/ffmpeg` | 0.12.15 | MIT | https://github.com/ffmpegwasm/ffmpeg.wasm | Worker API for media conversion; loaded on demand |
+| ffmpeg (WebAssembly build, `@ffmpeg/core`) | 0.12.10 | GPL-2.0-or-later | https://github.com/ffmpegwasm/ffmpeg.wasm | The transcoder itself, served from `/ffmpeg/`; single-threaded, unmodified |
 | libheif WASM (inside `heic-decode`) | 1.19.x | LGPL-3.0 | https://github.com/strukturag/libheif | HEIF/HEIC WASM decoder shipped prebuilt inside `heic-decode`; used unmodified |
 
 No component is loaded from a CDN; the CSP allows same-origin only.
@@ -65,10 +67,12 @@ No binary is built inside this repository.
 | --- | --- | --- |
 | `qpdf.wasm` | `@neslinesli93/qpdf-wasm` 0.3.1 (npm) | Prebuilt upstream artifact, used unmodified; qpdf 12.2.0, Apache-2.0. Rebuild instructions live in that package's repository. |
 | tesseract cores | `tesseract.js-core` (npm) | Prebuilt upstream artifacts, copied to `public/ocr/core` by `scripts/copy-ocr-assets.mjs`. |
+| `ffmpeg-core.js` + `ffmpeg-core.wasm` | `@ffmpeg/core` 0.12.10 (npm) | Prebuilt upstream ffmpeg.wasm build, single-threaded, used unmodified; copied to `public/ffmpeg` by `scripts/copy-media-assets.mjs` and never committed. |
 
 ## Notes on copyleft
 
-No AGPL/GPL component ships in the runtime bundle. The one copyleft data file, the `bn_BD`
-Hunspell dictionary (GPL-2.0-or-later), is compatible with the project's AGPL licence. AGPL is
-the project's deliberate licence choice for its own code (see `LICENSE-NOTICE.md`), and it keeps
-the door open for AGPL engines such as Ghostscript in the future; none is shipped today.
+Two copyleft components are served to the browser, and both are compatible with this project's
+AGPL licence: the `bn_BD` Hunspell dictionary (GPL-2.0-or-later data) and the ffmpeg WebAssembly
+core (GPL-2.0-or-later, used unmodified through its published `@ffmpeg/core` build). AGPL is the
+project's deliberate licence choice for its own code (see `LICENSE-NOTICE.md`), and it keeps the
+door open for AGPL engines such as Ghostscript in the future; none is shipped today.
