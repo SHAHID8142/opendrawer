@@ -139,7 +139,7 @@ export default function Tool() {
       <div className="card stack">
         <FileDrop
           id="resize-input"
-          accept="image/*,.svg,.ico"
+          accept="image/*,.svg,.ico,.tif,.tiff"
           multiple
           label="Images to resize"
           hint="Select one or several images up to 25 MB each. The same size rule is applied to every file."

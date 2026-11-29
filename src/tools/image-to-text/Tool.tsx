@@ -67,7 +67,7 @@ export default function Tool() {
       <div className="card stack">
         <FileDrop
           id="image-input"
-          accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.svg,.ico"
+          accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.svg,.ico,.tif,.tiff"
           label="Image to read"
           hint="PNG, JPEG, WebP or AVIF up to 25 MB. A screenshot, receipt or photographed page works best when the text is sharp."
           buttonLabel="Choose an image"

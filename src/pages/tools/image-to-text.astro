@@ -60,6 +60,7 @@ const faq = [
           title="What this tool cannot do"
           items={[
             'An SVG is rasterised and sanitised before reading, and an .ico uses its largest stored size, so a vector-only logo usually has no legible text.',
+            'Baseline TIFF is read here as well — 8-bit strips, uncompressed, LZW, Deflate or PackBits. Tiled, 16-bit and fax-compressed (CCITT) TIFFs are refused with a reason rather than half-decoded.',
             'It reads English only, because that is the language model bundled today.',
             'Handwriting, stylised fonts and low-resolution photos often fail or produce wrong words.',
             'OCR never guarantees accuracy: check names, amounts, dates and punctuation by hand.',

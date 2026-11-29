@@ -91,7 +91,7 @@ export default function Tool() {
     <div className="stack" data-ready={ready ? 'true' : 'false'}>
       <FileDrop
         id="scan-input"
-        accept="image/*,.svg,.ico"
+        accept="image/*,.svg,.ico,.tif,.tiff"
         multiple
         label="Photos of pages, in reading order"
         hint="It stays on this device. Cleanup is grayscale, contrast and rotation only — no deskew or perspective fix."

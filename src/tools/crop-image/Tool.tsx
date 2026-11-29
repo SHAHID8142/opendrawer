@@ -114,7 +114,7 @@ export default function Tool() {
       <div className="card stack">
         <FileDrop
           id="crop-input"
-          accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.svg,.ico"
+          accept="image/png,image/jpeg,image/webp,image/avif,image/svg+xml,.svg,.ico,.tif,.tiff"
           label="Image to crop"
           hint="PNG, JPEG, WebP or AVIF up to 25 MB. Drag the box to move it and the corner to resize."
           buttonLabel="Choose an image"

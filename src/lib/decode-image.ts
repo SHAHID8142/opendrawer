@@ -5,6 +5,7 @@
 
 import { bestIcoEntry, decodeIcoDib, icoEntryBytes, readIcoDirectory, type IcoEntry } from './ico-read.ts';
 import { prepareSvgMarkup } from './svg-raster.ts';
+import { decodeTiff, isTiff } from './tiff-read.ts';
 
 export interface DecodedImage {
   source: CanvasImageSource;
@@ -49,6 +50,13 @@ async function decodeIco(bytes: Uint8Array, entries: IcoEntry[]): Promise<Decode
   const dib = decodeIcoDib(payload);
   if (!dib.ok) return null;
   return fromPixels(dib.width, dib.height, dib.rgba);
+}
+
+/** TIFF: no browser decodes it, so the whole file goes through the local reader. */
+async function decodeTiffFile(file: File): Promise<DecodedImage | null> {
+  const decoded = await decodeTiff(new Uint8Array(await file.arrayBuffer()));
+  if (!decoded.ok) return null;
+  return fromPixels(decoded.width, decoded.height, decoded.rgba);
 }
 
 /** SVG: sanitise, size, then draw through an <img> so no script inside it can run. */
@@ -117,6 +125,14 @@ export async function decodeImageFile(file: File): Promise<DecodedImage | null> 
       if (decoded) return decoded;
     } catch {
       // Fall through: a broken drawing is reported as an unreadable file.
+    }
+  }
+  if (isTiff(head)) {
+    try {
+      const decoded = await decodeTiffFile(file);
+      if (decoded) return decoded;
+    } catch {
+      // Fall through so the caller sees a single "could not decode" message.
     }
   }
 

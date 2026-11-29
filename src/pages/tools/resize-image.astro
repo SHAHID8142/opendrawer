@@ -59,6 +59,7 @@ const faq = [
           title="What this tool cannot do"
           items={[
             'SVG and ICO input are rasterised first: an icon uses its largest stored size, and an SVG is drawn at its declared size, capped at 4096 px.',
+            'Baseline TIFF is read here as well — 8-bit strips, uncompressed, LZW, Deflate or PackBits. Tiled, 16-bit and fax-compressed (CCITT) TIFFs are refused with a reason rather than half-decoded.',
             'Images up to 25 MB and 40 megapixels each; larger files are skipped with a reason.',
             'Fit-within never enlarges — upscaling adds blur, not detail.',
             'PNG stays lossless and can stay large; JPEG drops transparency and re-encoding removes EXIF metadata.',

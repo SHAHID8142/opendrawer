@@ -54,6 +54,7 @@ const faq = [
           title="What this tool cannot do"
           items={[
             'SVG and ICO input are rasterised first: an icon uses its largest stored size, and an SVG is drawn at its declared size, capped at 4096 px.',
+            'Baseline TIFF is read here as well — 8-bit strips, uncompressed, LZW, Deflate or PackBits. Tiled, 16-bit and fax-compressed (CCITT) TIFFs are refused with a reason rather than half-decoded.',
             'Batches use one rotation/flip setting for every file.',
             'It does not rotate by arbitrary angles or straighten a crooked scan.',
             'It does not crop or trim after rotation.',

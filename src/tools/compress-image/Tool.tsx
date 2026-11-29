@@ -138,7 +138,7 @@ export default function Tool() {
       <div className="card stack">
         <FileDrop
           id="compress-input"
-          accept="image/*,.svg,.ico"
+          accept="image/*,.svg,.ico,.tif,.tiff"
           multiple
           label="Images to compress"
           hint="Select one or several images up to 25 MB each. PNG, JPEG, WebP, AVIF, GIF, BMP or ICO; animated images keep one frame."

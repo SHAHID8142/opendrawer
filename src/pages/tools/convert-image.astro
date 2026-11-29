@@ -54,7 +54,8 @@ const faq = [
           title="What this tool cannot do"
           items={[
             'SVG and ICO files are rasterised on the way in: an icon uses its largest stored size, and SVG scripts and remote references are stripped before drawing.',
-            'It only opens formats your browser can decode; HEIC and TIFF often need another converter.',
+            'Baseline TIFF is read here as well — 8-bit strips, uncompressed, LZW, Deflate or PackBits. Tiled, 16-bit and fax-compressed (CCITT) TIFFs are refused with a reason rather than half-decoded.',
+            'It opens what this site can decode: the browser’s own formats, HEIC through the local decoder, and baseline TIFF. Formats this site cannot read — 16-bit or tiled TIFF, RAW, PSD — still need another converter.',
             'It cannot output GIF or AVIF, because browsers do not encode them reliably.',
             'Batches use one output format and quality for every file.',
             'It does not resize, crop, rotate or retouch the image.',

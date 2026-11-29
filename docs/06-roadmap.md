@@ -67,8 +67,9 @@ request, which this project never makes.
       the remaining four languages (Hindi, Bengali, Indonesian, French).
 - [ ] A screen-reader pass with a practitioner, not only automated checks (needs a person, not
       code — every automated check we can run is already in the gates).
-- [x] SVG rasterisation and ICO input for the image tools: one shared decoder, an SVG sanitiser,
-      and an ICO directory reader that takes the largest entry.
+- [x] SVG, ICO and TIFF input for the image tools: one shared decoder, an SVG sanitiser, an ICO
+      directory reader that takes the largest entry, and a baseline TIFF reader (LZW, Deflate,
+      PackBits, predictor 2) that refuses tiled and fax-compressed files with a reason.
 
 ## Deliberately deferred, possibly forever
 

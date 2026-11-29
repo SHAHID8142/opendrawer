@@ -1309,6 +1309,29 @@ test.describe('UI-G8 and the file flow', () => {
     expect(result.getText()).toBe('5901234123457');
   });
 
+  test('reads a real LZW TIFF that no browser can open', async ({ page }) => {
+    await page.goto('/tools/convert-image');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    const tiff = await readFile('tests/fixtures/plain-lzw.tiff');
+    await page.locator('#convert-input').setInputFiles({ name: 'scan.tiff', mimeType: 'image/tiff', buffer: tiff });
+    // BMP output keeps the pixels uncompressed, so the decoded colour can be checked by eye
+    // without a PNG decoder in the test.
+    await page.selectOption('#convert-format', 'bmp');
+    await page.getByRole('button', { name: 'Convert the images' }).click();
+    await expect(page.locator('#convert-heading')).toBeVisible();
+    await expect(page.getByText('16 × 16')).toBeVisible();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download' }).first().click(),
+    ]);
+    const bmp = await readFile(await download.path());
+    expect(bmp.readInt32LE(18)).toBe(16);
+    expect(bmp.readInt32LE(22)).toBe(16);
+    // The fixture is a flat (200, 30, 60) rectangle, stored BGR.
+    expect(bmp.includes(Buffer.from([60, 30, 200]))).toBe(true);
+  });
+
   test('rasterises an SVG without running what is inside it', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', (request) => requests.push(request.url()));

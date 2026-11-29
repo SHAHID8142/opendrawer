@@ -141,7 +141,7 @@ export default function Tool() {
       <div className="card stack">
         <FileDrop
           id="rotate-input"
-          accept="image/*,.svg,.ico"
+          accept="image/*,.svg,.ico,.tif,.tiff"
           multiple
           label="Images to rotate or flip"
           hint="Select one or several images up to 25 MB each. The same orientation is applied to every file."
