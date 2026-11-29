@@ -1,0 +1,44 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Offers the translated landing page to a visitor whose browser asks for Spanish or Arabic.
+// It reads navigator.language, which is a local setting; nothing is sent anywhere and the
+// dismissal is remembered for the session only.
+import { LOCALES } from '../lib/i18n';
+
+const offers = [
+  { tag: 'es', text: 'Esta página también está en español.', label: 'Ver en español' },
+  { tag: 'ar', text: 'هذه الصفحة متوفرة بالعربية أيضًا.', label: 'اعرض بالعربية' },
+];
+---
+
+<div class="note lang-hint" id="lang-hint" hidden>
+  <p class="lang-hint__text">
+    {offers.map((offer) => (
+      <span data-lang-hint={offer.tag} hidden>
+        {offer.text}{' '}
+        <a href={LOCALES[offer.tag as 'es' | 'ar'].path} hreflang={offer.tag} lang={offer.tag}>{offer.label}</a>
+      </span>
+    ))}
+  </p>
+  <button type="button" class="btn btn--secondary lang-hint__close" id="lang-hint-close">Stay in English</button>
+</div>
+
+<script>
+  const hint = document.getElementById('lang-hint');
+  const close = document.getElementById('lang-hint-close');
+  const wanted = (navigator.language || '').slice(0, 2).toLowerCase();
+
+  if (hint && !sessionStorage.getItem('lang-hint-dismissed') && (wanted === 'es' || wanted === 'ar')) {
+    const offer = hint.querySelector<HTMLElement>(`[data-lang-hint="${wanted}"]`);
+    if (offer) {
+      offer.hidden = false;
+      hint.hidden = false;
+    }
+  }
+
+  close?.addEventListener('click', () => {
+    if (hint) hint.hidden = true;
+    // A UI preference, not document data: nothing about the visitor leaves this device.
+    sessionStorage.setItem('lang-hint-dismissed', '1');
+  });
+</script>

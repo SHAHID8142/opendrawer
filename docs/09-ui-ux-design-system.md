@@ -267,3 +267,6 @@ landing pages). English lives at `/`; Spanish at `/es/` and Arabic at `/ar/`.
   logical properties and flex order, and the Playwright reflow gate runs on `/es/` and `/ar/` at
   320, 360, 768 and 1280 px.
 - A string that is not in the table is a bug, not a fallback: do not invent per-page translations.
+- `LanguageHint.astro` offers `/es/` or `/ar/` on the English home page when `navigator.language`
+  asks for one of them. It reads a local browser setting, sends nothing, and remembers a dismissal
+  in `sessionStorage` — a UI preference, never document data.

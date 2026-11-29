@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import Base from '../layouts/Base.astro';
 import AmbientBackdrop from '../components/AmbientBackdrop.astro';
+import LanguageHint from '../components/LanguageHint.astro';
 import ToolCard from '../components/ToolCard.astro';
 import ToolGlyph from '../components/ToolGlyph.astro';
 import InfoTip from '../components/InfoTip.astro';
@@ -74,6 +75,8 @@ const jsonLd = {
         </ul>
       </header>
     </div>
+
+    <LanguageHint />
 
     <div class="catalog">
       <section class="catalog__main" id="tools" aria-label="Tool directory">

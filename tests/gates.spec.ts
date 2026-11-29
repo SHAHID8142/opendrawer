@@ -1927,6 +1927,24 @@ test.describe('UI-G8 and the file flow', () => {
     expect(foreign, 'requests that left the origin').toEqual([]);
   });
 
+  test('offers the translated page only to browsers that ask for it', async ({ browser }) => {
+    const spanish = await browser.newContext({ locale: 'es-ES' });
+    const spanishPage = await spanish.newPage();
+    await spanishPage.goto('/');
+    const hint = spanishPage.locator('#lang-hint');
+    await expect(hint).toBeVisible();
+    await expect(hint.getByRole('link', { name: 'Ver en español' })).toHaveAttribute('href', '/es/');
+    await spanishPage.getByRole('button', { name: 'Stay in English' }).click();
+    await expect(hint).toBeHidden();
+    await spanish.close();
+
+    const english = await browser.newContext({ locale: 'en-GB' });
+    const englishPage = await english.newPage();
+    await englishPage.goto('/');
+    await expect(englishPage.locator('#lang-hint')).toBeHidden();
+    await english.close();
+  });
+
   test('serves the translated landing pages with a working language switcher', async ({ page }) => {
     await page.goto('/');
     expect(await page.locator('html').getAttribute('lang')).toBe('en');
