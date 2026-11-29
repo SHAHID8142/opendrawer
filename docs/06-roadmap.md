@@ -5,8 +5,9 @@ documented tools — not partial ones. A tool is either live and honest about it
 not in the release.
 
 **Shipped (November 2026):** all three waves, the image and text toolkits, the audio and video
-tools, the everyday calculators, the PWA shell and the offline page. 76 tools in five categories.
-The open work is listed at the end.
+tools, the everyday calculators, the PWA shell and the offline page. The catalogue now holds 83
+tools in seven categories (documents, images, audio & video, text & data, everyday, codes and
+office files). The open work is listed at the end.
 
 ## Wave 1 — the daily core (shipped)
 

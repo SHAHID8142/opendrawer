@@ -1,8 +1,8 @@
 # OpenDrawer
 
 > Everyday file tools that run entirely in the visitor's browser. No upload, no account, no
-> tracking, no payment path. 76 tools across documents, images, audio & video, text & data and
-> everyday calculators. Static HTML, AGPL-3.0-or-later, self-hostable.
+> tracking, no payment path. 83 tools across documents, images, audio & video, text & data,
+> everyday calculators, codes and office files. Static HTML, AGPL-3.0-or-later, self-hostable.
 
 ## What this site is
 
@@ -25,7 +25,10 @@ this origin on first use and run inside the browser. Nothing about the file is t
   /tools/text-diff, /tools/image-to-text, /tools/json-format, /tools/csv-json
 - Everyday: /tools/unit-converter, /tools/date-calculator, /tools/time-zone,
   /tools/loan-calculator, /tools/bmi-calculator, /tools/tip-calculator,
-  /tools/password-generator, /tools/qr-code
+  /tools/password-generator
+- Codes: /tools/qr-code, /tools/barcode-generator
+- Office: /tools/csv-to-xlsx, /tools/xlsx-to-csv, /tools/text-to-docx, /tools/docx-to-text,
+  /tools/text-to-pptx, /tools/pptx-to-text
 
 The full list, with each tool's engine and stated limits, is in /sitemap.xml and in the
 repository at docs/02-tool-catalog.md.
@@ -37,6 +40,10 @@ repository at docs/02-tool-catalog.md.
 - Privacy is structural: the CSP allows same-origin requests only, and the automated browser
   tests assert that no request in any tool flow leaves the origin.
 - Limitations are stated on each tool page before the run, not buried in a policy.
+- Image inputs: PNG, JPEG, WebP, AVIF, GIF, BMP, HEIC, SVG (sanitised and rasterised), ICO (largest
+  stored size) and baseline TIFF (LZW, Deflate, PackBits).
+- Languages: English at /, Spanish at /es/ and Arabic at /ar/ (right-to-left). Tool pages are
+  English until a native speaker has reviewed the limit notes.
 
 ## What this site deliberately does not do
 
