@@ -60,8 +60,12 @@
 
 .glyph--create,
 .glyph--everyday { color: var(--color-everyday); }
+
+.glyph--codes { color: var(--color-codes); }
 .glyph--contained.glyph--create,
 .glyph--contained.glyph--everyday { background: var(--color-everyday-subtle); }
+
+.glyph--contained.glyph--codes { background: var(--color-codes-subtle); }
 
 .glyph--merge,
 .glyph--documents { color: var(--color-documents); }

@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/barcode/Tool';
+
+const title = 'Barcode generator: Code 128, EAN, UPC and ITF';
+const description =
+  'Make retail and logistics barcodes in your browser: Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF-14 and Codabar, with checksums, as PNG or SVG.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Barcode generator',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Is the check digit calculated for me?',
+    answer:
+      'Yes for EAN-13, EAN-8, UPC-A and ITF-14: give the digits without it and the tool adds it. If you paste a number whose check digit is wrong, it tells you the correct digit instead of printing a code that will not scan.',
+  },
+  {
+    question: 'Which format should I use for a product?',
+    answer:
+      'EAN-13 for retail outside North America, UPC-A in North America, ITF-14 for shipping cartons and Code 128 for internal labels, asset tags and anything with letters. Use Code 39 only when an old system requires it.',
+  },
+  {
+    question: 'Can I put a logo or colours on a barcode?',
+    answer:
+      'You can pick the bar and background colours, but keep high contrast and plain surroundings. Barcodes have no error correction, so a coloured, shiny or partly covered label is simply not read. Logos belong on QR codes, not here.',
+  },
+  {
+    question: 'Does a generated barcode prove anything?',
+    answer:
+      'No. It encodes the digits you typed, nothing else. A barcode is a label, not a certificate: it cannot show that a product is genuine or that a number belongs to you.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="barcode-generator"
+      breadcrumbLabel="Barcode generator"
+      heading="Barcode generator"
+      lead="Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF-14 and Codabar, with check digits handled and no upload."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'One barcode at a time, and only the seven formats listed. 2D formats such as Data Matrix, PDF417 and Aztec are not generated here.',
+            'It cannot register a GTIN, print a GS1 logo, or make a code official — the number must come from the issuer.',
+            'Barcodes carry no error correction: a scratched, glossy or low-contrast label fails completely.',
+            'Check digit hints are per format; a number whose check digit is wrong is refused rather than corrected silently.',
+            'Output is PNG or SVG for your own printing, not a label template with pricing or product data.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="barcode-generator" />
+      </aside>
+    </div>
+  </div>
+</Base>

@@ -36,3 +36,10 @@
   height: auto;
   image-rendering: pixelated;
 }
+
+/* Colour inputs sit beside text fields; keep their native swatch usable on a phone. */
+.input--colour {
+  min-height: var(--tap-target);
+  padding: var(--space-1);
+  cursor: pointer;
+}

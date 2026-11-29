@@ -19,7 +19,8 @@ constraints and the same proof.
 | Images | convert, compress, resize, crop, rotate, favicons | Live (6 tools); SVG conversion and HEIC → brand variants still planned |
 | Audio and video | convert, trim, extract audio, video → GIF | Live (4 tools); audio-only tools share the self-hosted ffmpeg core |
 | Text and data | case, counts, cleanup, diff, image → text, JSON, CSV | Live (7 tools) |
-| Everyday | units, dates, time zones, loan/EMI, BMI, tip split, QR codes, passwords | Live (8 tools); currency is deliberately excluded |
+| Everyday | units, dates, time zones, loan/EMI, BMI, tip split, passwords | Live (7 tools); currency is deliberately excluded |
+| Codes | QR codes, Code 128, EAN/UPC, ITF-14, Codabar | Live (2 tools); 2D formats other than QR are not offered |
 
 Deliberately excluded, in every category: anything that needs an account, a server, a database,
 telemetry, a payment path, or a third-party request. Features whose main purpose is defeating

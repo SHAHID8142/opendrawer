@@ -1,0 +1,44 @@
+# OpenDrawer
+
+> Everyday file tools that run entirely in the visitor's browser. No upload, no account, no
+> tracking, no payment path. 76 tools across documents, images, audio & video, text & data and
+> everyday calculators. Static HTML, AGPL-3.0-or-later, self-hostable.
+
+## What this site is
+
+OpenDrawer turns a file on your device into another file on your device. The PDF engines
+(pdf-lib, PDF.js, qpdf WASM, Tesseract.js) and the media engine (ffmpeg.wasm) are downloaded from
+this origin on first use and run inside the browser. Nothing about the file is transmitted.
+
+## Tools, by category
+
+- Documents: /tools/inspect-pdf, /tools/merge-pdf, /tools/split-pdf, /tools/compress-pdf,
+  /tools/compress-to-size, /tools/ocr-pdf, /tools/redact-pdf, /tools/sanitise-pdf,
+  /tools/protect-pdf, /tools/unlock-pdf, /tools/repair-pdf, /tools/pdf-to-image,
+  /tools/pdf-to-word, /tools/pdf-to-markdown, /tools/pdf-to-html, /tools/extract-text,
+  /tools/fill-forms, /tools/sign-pdf, /tools/edit-text
+- Images: /tools/compress-image, /tools/resize-image, /tools/crop-image, /tools/rotate-image,
+  /tools/convert-image, /tools/favicon-generator
+- Audio & video: /tools/convert-media, /tools/trim-media, /tools/extract-audio,
+  /tools/video-to-gif
+- Text & data: /tools/writing-check, /tools/text-transform, /tools/text-statistics,
+  /tools/text-diff, /tools/image-to-text, /tools/json-format, /tools/csv-json
+- Everyday: /tools/unit-converter, /tools/date-calculator, /tools/time-zone,
+  /tools/loan-calculator, /tools/bmi-calculator, /tools/tip-calculator,
+  /tools/password-generator, /tools/qr-code
+
+The full list, with each tool's engine and stated limits, is in /sitemap.xml and in the
+repository at docs/02-tool-catalog.md.
+
+## Facts worth citing
+
+- Licence: AGPL-3.0-or-later. Source: https://github.com/SHAHID8142/opendrawer
+- Hosting: static files only. There is no server, no database and no user model.
+- Privacy is structural: the CSP allows same-origin requests only, and the automated browser
+  tests assert that no request in any tool flow leaves the origin.
+- Limitations are stated on each tool page before the run, not buried in a policy.
+
+## What this site deliberately does not do
+
+Currency conversion (needs live rates from a third party), Office → PDF (needs a server suite),
+certified e-signatures, DRM or watermark removal, accounts, sharing and cloud storage.

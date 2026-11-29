@@ -2,7 +2,7 @@
 // Lays out a QR matrix: function patterns, data placement, the eight masks and the penalty
 // score that picks the best one. Follows ISO/IEC 18004 as implemented by Nayuki's qrcodegen.
 
-import { ALIGNMENT, EC_FORMAT_BITS, type EcLevel } from './tables.ts';
+import { EC_FORMAT_BITS, specFor, type EcLevel } from './tables.ts';
 
 export interface QrMatrix {
   size: number;
@@ -74,7 +74,7 @@ export function buildMatrix(codewords: number[], version: number, level: EcLevel
   }
 
   // Alignment patterns, skipping the three that would sit on a finder.
-  const centres = ALIGNMENT[version] ?? [];
+  const centres = specFor(version).align;
   for (const row of centres) {
     for (const col of centres) {
       if ((row === 6 && col === 6) || (row === 6 && col === size - 7) || (row === size - 7 && col === 6)) continue;

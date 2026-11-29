@@ -2,8 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { PDFDocument, PDFName, PDFString, StandardFonts } from 'pdf-lib';
 import { readFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import jsQR from 'jsqr';
+import { BinaryBitmap, BarcodeFormat as ZxFormat, DecodeHintType, HybridBinarizer, MultiFormatReader, RGBLuminanceSource } from '@zxing/library';
 import { tools } from '../src/lib/tools';
 
 const ROUTES = ['/', '/privacy', ...tools.map((tool) => `/tools/${tool.id}`)];
@@ -1183,6 +1186,79 @@ test.describe('UI-G8 and the file flow', () => {
     const saved = await download;
     expect(saved.suggestedFilename()).toBe('tone.mp3');
     await expect(page.getByRole('status')).toContainText('Finished: tone.mp3');
+  });
+
+  test('makes a Wi-Fi QR code whose downloaded SVG still decodes', async ({ page }) => {
+    await page.goto('/tools/qr-code');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.getByRole('button', { name: 'Wi-Fi' }).click();
+    await page.fill('#qr-ssid', 'Cafe Guest');
+    await page.fill('#qr-password', 'espresso123');
+    await expect(page.getByRole('status')).toContainText('byte mode');
+
+    const [svgDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download SVG' }).click(),
+    ]);
+    const svgText = await readFile(await svgDownload.path(), 'utf8');
+
+    // Rebuild the matrix from the downloaded SVG, then let a real decoder read it.
+    const margin = 4;
+    const rects = [...svgText.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="1" height="1"\/>/g)].map((m) => [
+      Number(m[1]),
+      Number(m[2]),
+    ]);
+    const side = Number(/viewBox="0 0 (\d+)/.exec(svgText)?.[1] ?? 0) - margin * 2;
+    const scale = 6;
+    const width = (side + margin * 2) * scale;
+    const data = new Uint8ClampedArray(width * width * 4).fill(255);
+    for (const [x, y] of rects) {
+      for (let dy = 0; dy < scale; dy += 1) {
+        for (let dx = 0; dx < scale; dx += 1) {
+          const px = (x + margin) * scale + dx;
+          const py = (y + margin) * scale + dy;
+          const index = (py * width + px) * 4;
+          data[index] = 0;
+          data[index + 1] = 0;
+          data[index + 2] = 0;
+        }
+      }
+    }
+    const decoded = jsQR(data, width, width);
+    expect(decoded?.data).toBe('WIFI:T:WPA;S:Cafe Guest;P:espresso123;;');
+  });
+
+  test('makes an EAN-13 barcode whose downloaded SVG still decodes', async ({ page }) => {
+    await page.goto('/tools/barcode-generator');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.selectOption('#barcode-format', 'ean13');
+    await page.fill('#barcode-value', '590123412345');
+    await expect(page.getByRole('status')).toContainText('check digit was calculated');
+
+    const [svgDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download SVG' }).click(),
+    ]);
+    const svgText = await readFile(await svgDownload.path(), 'utf8');
+    const rects = [...svgText.matchAll(/<rect x="([\d.]+)" y="12" width="([\d.]+)" height="90"\/>/g)].map((m) => ({
+      x: Number(m[1]),
+      width: Number(m[2]),
+    }));
+    const scale = 3;
+    const width = Math.round(Number(/width="(\d+)" height/.exec(svgText)?.[1] ?? 0) * scale);
+    const height = 90 * scale;
+    const data = new Uint8ClampedArray(width * height).fill(255);
+    for (const bar of rects) {
+      for (let x = 0; x < bar.width * scale; x += 1) {
+        for (let y = 0; y < height; y += 1) data[y * width + Math.round(bar.x * scale) + x] = 0;
+      }
+    }
+    const source = new RGBLuminanceSource(data, width, height);
+    const hints = new Map<number, unknown>();
+    hints.set(DecodeHintType.POSSIBLE_FORMATS, [ZxFormat.EAN_13]);
+    hints.set(DecodeHintType.TRY_HARDER, true);
+    const result = new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(source)), hints);
+    expect(result.getText()).toBe('5901234123457');
   });
 
   test('shows counts and clarity estimates for pasted text', async ({ page }) => {

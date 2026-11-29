@@ -13,11 +13,46 @@ const grouped = categories.map((cat) => ({
 }));
 const liveGroups = grouped.filter((cat) => cat.items.length > 0);
 const singleGroup = liveGroups.length === 1 ? liveGroups[0] : null;
+
+// One graph per page: the site itself, the project behind it, and the tool catalogue.
+const orgUrl = 'https://github.com/SHAHID8142/opendrawer';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': new URL('/', Astro.site).href,
+      name: 'OpenDrawer',
+      description: 'Everyday file tools that run in the browser and never upload a file.',
+      inLanguage: 'en',
+      url: new URL('/', Astro.site).href,
+    },
+    {
+      '@type': 'Organization',
+      name: 'OpenDrawer',
+      url: orgUrl,
+      sameAs: [orgUrl],
+      founder: { '@type': 'Person', name: 'Shahidul Islam' },
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Tools',
+      numberOfItems: liveTools.length,
+      itemListElement: liveTools.slice(0, 12).map((tool, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: tool.name,
+        url: new URL(`/tools/${tool.id}`, Astro.site).href,
+      })),
+    },
+  ],
+};
 ---
 
 <Base
   title="OpenDrawer — everyday file tools, kept on your device"
-  description="Free, open-source file tools built for public goodwill across documents, images, media, text and everyday utilities. Offline after first load, zero accounts, zero tracking, zero uploads."
+  description="Free file tools that run inside your browser: PDF, images, audio, video, text and everyday calculators. No upload, no account, works offline."
+  jsonLd={jsonLd}
 >
   <div class="stack-lg page-fill">
     <div class="hero-stage">

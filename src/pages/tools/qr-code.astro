@@ -7,9 +7,9 @@ import RelatedTools from '../../components/RelatedTools.astro';
 import LimitsNote from '../../components/LimitsNote.astro';
 import Tool from '../../tools/qr-code/Tool';
 
-const title = 'QR code generator: offline PNG and SVG codes';
+const title = 'QR code generator: links, Wi-Fi, contacts, styled';
 const description =
-  'Turn a link or text into a QR code in your browser and download it as PNG or SVG. Four error-correction levels, no upload, works offline.';
+  'Make a QR code for a link, Wi-Fi network, contact card, email, phone, SMS, location or event. Choose the shape, colours and logo; download PNG or SVG.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -25,22 +25,27 @@ const faq = [
   {
     question: 'Do the codes expire or track who scans them?',
     answer:
-      'No. The code encodes the text you type directly, with no redirect service. It keeps working for as long as the thing it points to exists, and nobody can count the scans.',
+      'No. The code encodes the text you type directly, with no redirect service and no short link. It keeps working for as long as the thing it points to exists, and nobody can count the scans.',
   },
   {
     question: 'Which error-correction level should I choose?',
     answer:
-      'M is a good default. Raise it to Q or H for codes that will be printed small, laminated, or placed where they may get scratched or partly covered.',
+      'M is a good default. Raise it to Q or H for codes that will be printed small, laminated, or placed where they may get scratched — and always for a code with a logo in the middle, because the logo covers modules.',
   },
   {
-    question: 'Why is my text refused?',
+    question: 'How much can one code hold?',
     answer:
-      'Byte-mode QR tops out at about 271 bytes here (versions 1 to 10). A very long URL or paragraph does not fit; use a short link or a lighter correction level.',
+      'Versions 1 to 40 are supported: up to about 7,000 digits, 4,300 letters in the alphanumeric mode, or roughly 2,900 bytes of UTF-8 text at the lightest level. A Wi-Fi payload or vCard is a few hundred bytes at most.',
+  },
+  {
+    question: 'Is a logo safe?',
+    answer:
+      'Only while the error correction can repair the covered area. The tool warns you when the logo is larger than the chosen level can survive, and it always pays to scan the preview with a phone before printing.',
   },
   {
     question: 'Can these codes be read by any phone?',
     answer:
-      'Yes, they follow ISO/IEC 18004 byte mode and are verified against a real decoder. Test a printout with a phone before ordering a thousand stickers.',
+      'Yes: they follow ISO/IEC 18004 and are verified against a real decoder for every mode and style. Test one printout with a phone before ordering a thousand stickers.',
   },
 ];
 ---
@@ -51,7 +56,7 @@ const faq = [
       id="qr-code"
       breadcrumbLabel="QR code generator"
       heading="QR code generator"
-      lead="A link, a Wi-Fi string or plain text becomes a QR code you can download as PNG or SVG. Generated in this tab."
+      lead="Links, Wi-Fi, contact cards, events and plain text as a QR code you can style, put a logo in and download as PNG or SVG."
     />
     <div class="tool-layout">
       <div class="tool-main stack-lg"><Tool client:load /></div>
@@ -59,10 +64,11 @@ const faq = [
         <LimitsNote
           title="What this tool cannot do"
           items={[
-            'Text and URLs only (byte mode). No logo in the middle and no coloured or rounded styles.',
-            'Versions 1 to 10: about 271 bytes of UTF-8 text at level L, fewer at Q or H.',
-            'No history and no short links — the text you type is the text the code carries.',
-            'Downloaded images are for your own use; QR codes are not visually encrypted, so anyone who scans one reads it.',
+            'QR only. 1D barcodes, Data Matrix, PDF417 and Aztec live elsewhere or are not offered.',
+            'No short links, no redirects and no scan counts: the text you type is encoded as-is.',
+            'No colour gradients behind the modules and no rounded finder patterns — both make scanners fail.',
+            'A code cannot be made tamper-proof: anyone can generate one with the same content.',
+            'Huge payloads make the squares tiny; very small print sizes stop being scannable however good the file is.',
           ]}
         />
         <ToolFaq items={faq} />

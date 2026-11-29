@@ -83,17 +83,6 @@ export const everydayTools: ToolEntry[] = [
       'Generate random passwords from the browser’s cryptographic generator, choose the character sets and copy them without storing a thing.',
     status: 'live',
   },
-  {
-    id: 'qr-code',
-    name: 'QR code generator',
-    category: 'Everyday',
-    group: 'Create',
-    accent: 'everyday',
-    short: 'Offline PNG and SVG codes.',
-    blurb:
-      'Turn a link or text into a QR code with ISO error correction and download it as PNG or SVG, generated in this tab.',
-    status: 'live',
-  },
 ];
 
 // Text and data tools, one entry per tool.

@@ -6,14 +6,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import jsQR from 'jsqr';
 
-import { encodeQr } from '../../src/tools/qr-code/encode.ts';
+import { chooseMode, chooseVersion, encodeQr } from '../../src/tools/qr-code/encode.ts';
 import { buildMatrix } from '../../src/tools/qr-code/matrix.ts';
-import { chooseVersion } from '../../src/tools/qr-code/encode.ts';
+import { dataCodewords, MAX_VERSION } from '../../src/tools/qr-code/tables.ts';
 import type { EcLevel } from '../../src/tools/qr-code/tables.ts';
 
 const LEVELS: EcLevel[] = ['L', 'M', 'Q', 'H'];
 
-/** Renders a matrix to RGBA at 4× with the standard four-module quiet zone. */
+/** Renders a matrix to RGBA at `scale` with the standard four-module quiet zone. */
 function toRgba(modules: boolean[][], size: number, scale = 4): { data: Uint8ClampedArray; width: number; height: number } {
   const quiet = 4;
   const width = (size + quiet * 2) * scale;
@@ -38,7 +38,7 @@ function toRgba(modules: boolean[][], size: number, scale = 4): { data: Uint8Cla
 
 function decode(text: string, level: EcLevel): string | null {
   const encoded = encodeQr(text, level);
-  assert.equal(encoded.ok, true, `encoding failed for ${text}`);
+  assert.equal(encoded.ok, true, `encoding failed for ${text.slice(0, 40)}`);
   if (!encoded.ok) return null;
   const { size, modules } = buildMatrix(encoded.codewords, encoded.version, level);
   const image = toRgba(modules, size);
@@ -53,11 +53,8 @@ test('a short URL decodes at every correction level', () => {
 });
 
 test('longer text pushes the encoder to a larger version and still decodes', () => {
-  // 90 characters: long enough for version 7 and up, short enough for level H in 10.
   const text = 'The quick brown fox jumps over the lazy dog. '.repeat(2).trim();
-  for (const level of LEVELS) {
-    assert.equal(decode(text, level), text, `level ${level}`);
-  }
+  for (const level of LEVELS) assert.equal(decode(text, level), text, `level ${level}`);
 });
 
 test('non-Latin text survives as UTF-8', () => {
@@ -65,17 +62,52 @@ test('non-Latin text survives as UTF-8', () => {
   assert.equal(decode(text, 'M'), text);
 });
 
-test('version choice grows with the payload', () => {
-  const small = chooseVersion(10, 'M');
-  const larger = chooseVersion(120, 'M');
-  assert.ok(small !== null && larger !== null && larger > small);
+test('numeric and alphanumeric payloads pick their denser modes', () => {
+  assert.equal(chooseMode('0123456789'), 'numeric');
+  assert.equal(chooseMode('HELLO WORLD $123'), 'alphanumeric');
+  assert.equal(chooseMode('hello'), 'byte');
+  assert.equal(decode('0123456789012345678901234567890123456789', 'Q'), '0123456789012345678901234567890123456789');
+  assert.equal(decode('HTTPS://OPENDRAWER.APP/TOOLS 42', 'M'), 'HTTPS://OPENDRAWER.APP/TOOLS 42');
 });
 
-test('text that cannot fit is refused with a readable message', () => {
-  const outcome = encodeQr('x'.repeat(400), 'H');
+test('a large payload uses a high version and still decodes', () => {
+  const text = 'OpenDrawer builds browser tools. '.repeat(30).trim();
+  const encoded = encodeQr(text, 'M');
+  assert.equal(encoded.ok, true);
+  if (!encoded.ok) return;
+  assert.ok(encoded.version >= 20, `expected a high version, got ${encoded.version}`);
+  assert.equal(decode(text, 'M'), text);
+});
+
+test('the densest mode fits more characters than byte mode would', () => {
+  const digits = '7'.repeat(42);
+  const encoded = encodeQr(digits, 'L');
+  assert.equal(encoded.ok, true);
+  if (!encoded.ok) return;
+  assert.equal(encoded.mode, 'numeric');
+  assert.ok(encoded.version <= 2, `numeric version ${encoded.version}`);
+});
+
+test('every version choice is the smallest that fits', () => {
+  for (let length = 1; length < 200; length += 17) {
+    const text = 'a'.repeat(length);
+    const version = chooseVersion(text, 'M', 'byte', false);
+    assert.ok(version !== null);
+    if (version === null) return;
+    if (version > 1) {
+      const smaller = dataCodewords(version - 1, 'M') * 8;
+      assert.ok(4 + 8 + length * 8 > smaller, `version ${version} was not needed for ${length} bytes`);
+    }
+  }
+});
+
+test('capacity at the largest version is reported honestly', () => {
+  const max = dataCodewords(MAX_VERSION, 'L');
+  const tooLong = 'x'.repeat(max + 20);
+  const outcome = encodeQr(tooLong, 'L');
   assert.equal(outcome.ok, false);
   if (outcome.ok) return;
-  assert.match(outcome.message, /Shorten the text|holds about/);
+  assert.match(outcome.message, /too long|holds up to/);
 });
 
 test('an empty string is refused', () => {

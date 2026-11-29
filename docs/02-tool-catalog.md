@@ -3,7 +3,7 @@
 Every planned phase-1 tool, with its engine, its real limits, and its licence position.
 IDs are permanent: they become URLs and must never be renamed.
 
-**Live today:** `compare-pdf`, `whiteout`, `annotate`, `edit-text`, `pdf-to-longimage`, `html-to-pdf`, `create-pdf`, `pdf-to-markdown`, `pdf-to-word`, `scan-to-pdf`, `pdf-to-html`, `form-builder`, `inspect-pdf`, `images-to-pdf`, `text-to-pdf`, `merge-pdf`, `split-pdf`, `rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `crop-pdf`, `resize-pdf`, `n-up-pdf`, `split-by-bookmarks`, `pdf-to-image`, `page-numbers`, `watermark-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `add-text`, `date-stamp`, `stamp-pdf`, `insert-blank`, `ocr-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `edit-metadata`, `redact-pdf`, `booklet-pdf`, `attachments`, `bates-numbering`, `sign-pdf`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`, `favicon-generator`, `convert-media`, `trim-media`, `extract-audio`, `video-to-gif`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `unit-converter`, `date-calculator`, `time-zone`, `loan-calculator`, `bmi-calculator`, `tip-calculator`, `password-generator`, `qr-code`, `json-format`, `csv-json`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`. 76 tools are live; the rows below that are not
+**Live today:** `qr-code`, `barcode-generator`, `compare-pdf`, `whiteout`, `annotate`, `edit-text`, `pdf-to-longimage`, `html-to-pdf`, `create-pdf`, `pdf-to-markdown`, `pdf-to-word`, `scan-to-pdf`, `pdf-to-html`, `form-builder`, `inspect-pdf`, `images-to-pdf`, `text-to-pdf`, `merge-pdf`, `split-pdf`, `rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `crop-pdf`, `resize-pdf`, `n-up-pdf`, `split-by-bookmarks`, `pdf-to-image`, `page-numbers`, `watermark-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `add-text`, `date-stamp`, `stamp-pdf`, `insert-blank`, `ocr-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `edit-metadata`, `redact-pdf`, `booklet-pdf`, `attachments`, `bates-numbering`, `sign-pdf`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`, `favicon-generator`, `convert-media`, `trim-media`, `extract-audio`, `video-to-gif`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `unit-converter`, `date-calculator`, `time-zone`, `loan-calculator`, `bmi-calculator`, `tip-calculator`, `password-generator`, `json-format`, `csv-json`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`. 77 tools are live; the rows below that are not
 in this list are planned.
 
 Legend for **Reliability**: ●●● exact and predictable · ●● good, with disclosed caveats ·
@@ -118,7 +118,6 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `json-format` | Format, minify and validate JSON | Local scanner + JSON.parse | ●●● | Strict JSON only (no comments, trailing commas or single quotes). One document per run, repeated keys keep the last value, 5 M characters. |
 | `csv-json` | CSV ↔ JSON conversion | Local RFC 4180 reader and writer | ●●● | CSV and JSON only, no .xlsx. Every CSV cell stays a string. Nested objects become compact JSON in one cell. 5 M characters. |
 | `password-generator` | Random passwords | `crypto.getRandomValues` + rejection sampling | ●●● | 8–128 characters, up to 20 at once. No leak check, no storage, no clipboard guarantee. |
-| `qr-code` | Text or link → QR code | Own byte-mode encoder, versions 1–10 | ●●● | About 271 bytes at level L, fewer at Q/H. No logo, colour or rounded styles. |
 
 ## E3. Audio and video
 
@@ -132,6 +131,16 @@ it for the tab. One file per run, 100 MB ceiling; the engine runs in its own wor
 | `extract-audio` | Video → audio track | ffmpeg.wasm | ●● | No audio track or an unsupported codec is refused with a reason. Lossy unless WAV is chosen. |
 | `video-to-gif` | Animated GIF with a two-pass palette | ffmpeg.wasm | ●● | 256 colours, no sound. GIFs get large: shorten the clip and lower the width. |
 
+## E4. Codes
+
+| ID | Tool | Engine | Reliability | Limits |
+| --- | --- | --- | --- | --- |
+| `qr-code` | Links, text, Wi-Fi, contacts, email, phone, SMS, location, events | Own encoder: numeric, alphanumeric and byte modes, versions 1–40, ECI UTF-8 | ●●● | QR only (no Data Matrix, PDF417 or Aztec). No short links or scan counts. A logo is only safe while the error-correction level can repair the area it covers. |
+| `barcode-generator` | Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF-14, Codabar | Own encoders with check-digit arithmetic | ●●● | One code at a time. Check digits are calculated or verified, never guessed. Barcodes carry no error correction. |
+
+Both are verified the hard way: the unit tests decode the encoder's output with jsQR and ZXing, and
+the browser gate decodes the *downloaded* SVG of a Wi-Fi code and an EAN-13 label.
+
 ## G. Cross-cutting UI, not tools
 
 - Home page with search, groups, and "most used" ordering driven by real popularity (compress,
@@ -143,7 +152,7 @@ it for the tab. One file per run, 100 MB ceiling; the engine runs in its own wor
 
 ## Count
 
-**Live today:** 76 tools — 51 document tools, 6 image tools, 4 audio & video tools, 7 text &
-data tools and 8 everyday calculators. The rows above that are not in the live list are planned,
-except `office-to-pdf`, which is deliberately not offered, and `split-each-page`, which is folded
-into `split-pdf`.
+**Live today:** 77 tools — 51 document tools, 6 image tools, 4 audio & video tools, 7 text &
+data tools, 7 everyday calculators and 2 code generators. The rows above that are not in the live
+list are planned, except `office-to-pdf`, which is deliberately not offered, and
+`split-each-page`, which is folded into `split-pdf`.

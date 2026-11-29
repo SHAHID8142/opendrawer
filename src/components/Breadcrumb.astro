@@ -1,24 +1,50 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Breadcrumb navigation for tool slug and policy pages.
+// Breadcrumb navigation for tool slug and policy pages. The same trail is published as
+// BreadcrumbList structured data so search results can show it.
 interface Props {
   current: string;
   group?: string;
 }
 
 const { current, group } = Astro.props;
+const here = new URL(Astro.url.pathname, Astro.site).href;
+const items = [
+  { name: 'Home', url: new URL('/', Astro.site).href },
+  ...(group ? [{ name: group, url: new URL('/#tools', Astro.site).href }] : []),
+  { name: current, url: here },
+];
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.name,
+    item: item.url,
+  })),
+};
 ---
 
 <nav aria-label="Breadcrumb">
   <ol class="breadcrumb">
     <li><a href="/">Home</a></li>
-    {group && (
-      <>
-        <li class="breadcrumb__sep" aria-hidden="true">/</li>
-        <li><span>{group}</span></li>
-      </>
-    )}
-    <li class="breadcrumb__sep" aria-hidden="true">/</li>
+    {
+      group && (
+        <>
+          <li class="breadcrumb__sep" aria-hidden="true">
+            /
+          </li>
+          <li>
+            <span>{group}</span>
+          </li>
+        </>
+      )
+    }
+    <li class="breadcrumb__sep" aria-hidden="true">
+      /
+    </li>
     <li aria-current="page">{current}</li>
   </ol>
 </nav>
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />

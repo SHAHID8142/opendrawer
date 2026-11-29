@@ -6,6 +6,7 @@ import { convertTools } from './tool-entries-convert';
 import { editTools } from './tool-entries-edit';
 import { secureTools } from './tool-entries-secure';
 import { imageTools } from './tool-entries-images';
+import { codeTools } from './tool-entries-codes';
 import { audioTools } from './tool-entries-media';
 import { everydayTools, textTools } from './tool-entries-text';
 import type { ToolEntry } from './tools';
@@ -19,4 +20,5 @@ export const tools: ToolEntry[] = [
   ...imageTools,
   ...audioTools,
   ...everydayTools,
+  ...codeTools,
 ];

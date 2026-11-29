@@ -4,7 +4,7 @@
 export type ToolStatus = 'live' | 'planned';
 
 /** Top-level product category. New categories are a product decision; see docs/10. */
-export type ToolCategory = 'Documents' | 'Images' | 'Audio & video' | 'Text & data' | 'Everyday';
+export type ToolCategory = 'Documents' | 'Images' | 'Audio & video' | 'Text & data' | 'Everyday' | 'Codes';
 
 /** Visual service accent for tool cards and glyphs — maps directly to tokens.css. */
 export type ToolAccent =
@@ -19,12 +19,13 @@ export type ToolAccent =
   | 'images'
   | 'audio'
   | 'textdata'
-  | 'everyday';
+  | 'everyday'
+  | 'codes';
 
 export interface CategoryMeta {
   id: ToolCategory;
   slug: string;
-  tone: 'documents' | 'images' | 'audio' | 'textdata' | 'everyday';
+  tone: 'documents' | 'images' | 'audio' | 'textdata' | 'everyday' | 'codes';
   summary: string;
 }
 
@@ -58,7 +59,13 @@ export const categories: CategoryMeta[] = [
     id: 'Everyday',
     slug: 'everyday',
     tone: 'everyday',
-    summary: 'Convert units, check dates and time zones, and generate QR codes offline.',
+    summary: 'Convert units, check dates and time zones, split bills and make passwords offline.',
+  },
+  {
+    id: 'Codes',
+    slug: 'codes',
+    tone: 'codes',
+    summary: 'Generate QR codes and 1D barcodes for links, Wi-Fi, contacts, products and labels.',
   },
 ];
 
