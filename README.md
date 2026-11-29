@@ -1,39 +1,31 @@
 # OpenDrawer
 
-**One open drawer. Every document tool you need. Free forever, nothing uploaded.**
+Everyday file tools that run inside the visitor's browser: PDF, images, audio and video, text and
+data, and a small set of everyday calculators.
 
-OpenDrawer is a free, open-source web app for the small file and data jobs of daily life: compress
-a PDF so a job portal accepts it, merge a bundle of receipts, turn pages into images, convert a
-photo, check a unit, split a date range. Documents came first; more categories are added one
-finished tool at a time.
+Every tool runs **on the device**. Files are never uploaded, there is no account, no advertising,
+no payment, no file-size limit and no daily cap. Turn off the internet after the page loads and it
+keeps working.
 
-Every tool runs **inside the visitor's browser**. Files are never uploaded, there is no account,
-no advertising, no payment, no file-size limit and no daily cap. Turn off the internet after the
-page loads and it keeps working.
-
-> Status: **forty-two tools live** — Inspect PDF, PDF to image, Images to PDF, Merge PDF, Split PDF,
-> Rotate PDF, Delete pages, Reorder pages, Duplicate pages, Extract pages, Page numbers, Watermark PDF, Crop PDF,
-> Flatten PDF, Extract text, Add an image, OCR PDF, Resize pages, Compress PDF, Compress to a size, Protect PDF,
-> Unlock PDF, Sanitise PDF, Repair PDF, Fill forms, Extract images, N-up PDF, Edit details and Split by
-> bookmarks, Redact PDF, Booklet PDF, Writing check, Text transform, Text statistics, Text diff, Image to text, Compress image, Resize image, Crop image, Rotate image, Image converter and Favicon generator — on a light-only,
-> token-driven design system. Remaining plans (audio, everyday utilities, more editors) live in
-> `docs/10-scope-and-taxonomy.md`; each tool ships finished, tested and documented.
+> Status: **seventy-six tools live** across five categories — documents (51), images (6), audio &
+> video (4), text & data (7) and everyday calculators (8). Everything below is shipped, tested and
+> documented; the remaining ideas live in `docs/06-roadmap.md`.
 
 ---
 
 ## Why this exists
 
-The popular "free PDF" sites upload your passport scan, ID card, bank statement or medical
-letter to a server you know nothing about, then meter you, watermark the output, or push a
-subscription. That is a strange default for what is fundamentally a local file transformation.
+The popular "free PDF" sites upload your passport scan, ID card, bank statement or medical letter
+to a server you know nothing about, then meter you, watermark the output, or push a subscription.
+That is a strange default for what is fundamentally a local file transformation.
 
-Modern browsers can do this work locally. The engines are open source, mature and small enough
-to load on demand. So the honest version is possible: **the file never moves.**
+Modern browsers can do this work locally. The engines are open source, mature and small enough to
+load on demand. So the honest version is possible: **the file never moves.**
 
 Two consequences follow, and both are promised on every page of the site:
 
-1. **Privacy is structural, not a policy.** There is no server to leak from. Anyone can verify
-   it by opening the browser's network tab, or by switching off Wi-Fi.
+1. **Privacy is structural, not a policy.** There is no server to leak from. Anyone can verify it
+   by opening the browser's network tab, or by switching off Wi-Fi.
 2. **There is nothing to pay for.** Static hosting is free; there is no compute bill, no storage
    bill, no user database, no analytics bill.
 
@@ -43,16 +35,30 @@ Two consequences follow, and both are promised on every page of the site:
 
 | Promise | How it is guaranteed |
 | --- | --- |
-| Files never leave the device | No upload endpoint exists; CSP blocks outbound requests |
+| Files never leave the device | No upload endpoint exists; the CSP allows same-origin requests only |
 | No account, no sign-in | There is no user model and no database |
-| No ads, no tracking, no cookies | No third-party scripts; CSP `default-src 'self'` |
-| No file-size limit | No server quota; only the browser's own memory |
+| No ads, no tracking, no cookies | No third-party scripts or fonts; no analytics of any kind |
+| No file-size limit | No server quota; only the browser's own memory, and each tool states its caps |
 | No watermark, no "premium" | There is no payment code path in the repository |
 | Open source, self-hostable | AGPL-3.0; anyone can clone and deploy it |
 
 ---
 
-## What is in this repository today
+## What is live
+
+| Category | Tools |
+| --- | --- |
+| **Documents** | inspect, create, merge, split, extract, delete, reorder, duplicate, rotate, crop, resize, n-up, booklet, split by bookmarks, page numbers, watermark, stamp, Bates numbers, insert blanks, attachments, fill forms, form builder, flatten, sign, dates, add text, add image, annotate, whiteout, edit text, edit metadata, compare, redact, sanitise, repair, protect, unlock, compress, compress to a size, OCR, extract text, PDF → images / Markdown / HTML / Word / long image, extract images, HTML → PDF, text → PDF, scan → PDF |
+| **Images** | compress, resize, crop, rotate, convert, favicon package |
+| **Audio & video** | convert, trim, extract audio, video → GIF |
+| **Text & data** | writing check, transform, statistics, diff, image → text, JSON formatter, CSV ↔ JSON |
+| **Everyday** | units, dates, time zones, loan, BMI, tip split, password generator, QR codes |
+
+Every tool page states what it cannot do, next to the result, before you run it.
+
+---
+
+## What is in this repository
 
 ```
 README.md                       you are here
@@ -65,78 +71,94 @@ mcp.example.json                MCP server template for AI-assisted development
 skills/pdf-tools/SKILL.md       project skill teaching the "one tool = one folder" pattern
 .agents/skills/                 Addy Osmani's Agent Skills (MIT), the workflow framework (§0 of AGENTS.md)
 
+src/pages/                      one static page per route; Astro renders them all at build time
+src/tools/<id>/                 one folder per tool: Tool.tsx (UI) + engine/pure modules
+src/components/                 shared UI: file drop, previews, workbenches, glyphs
+src/lib/                        shared pure helpers (PDF text, media engine, colour, ZIP, …)
+src/styles/                     design tokens and the layered CSS for every surface
+scripts/                        build-time asset copies and the executable quality gates
+tests/unit/                     node --test suites, one per tool, including malformed input
+tests/gates.spec.ts             Playwright: axe, viewports, target size, no off-origin requests
+public/                         headers, manifest, service worker, dictionaries, brand assets
 docs/01-product-plan.md         vision, users, principles, non-goals, success criteria
-docs/02-tool-catalog.md         every planned tool, its engine, licence and known limits
+docs/02-tool-catalog.md         every tool, its engine, licence and known limits
 docs/03-architecture.md         stack, module layout, workers, WASM budgets, hosting, security
 docs/04-licensing.md            why AGPL-3.0, dependency licence table, obligations
 docs/05-limitations.md          the user-facing honesty copy (and why each limit exists)
-docs/06-roadmap.md              three delivery waves with acceptance criteria
+docs/06-roadmap.md              what is shipped and what comes next
 docs/07-setup-and-tooling.md    developer setup, MCP + skills installation, verification
-docs/08-phase1-build-plan.md    ordered build tasks for phase 1, with proof of done
-docs/09-ui-ux-design-system.md  principles, laws (corrected), tokens, components, a11y gates
+docs/08-phase1-build-plan.md    how phase 1 was built, with proof of done
+docs/09-ui-ux-design-system.md  principles, tokens, components, a11y gates
 docs/10-scope-and-taxonomy.md   categories, deliberate exclusions, how to add a tool
 docs/11-brand-assets.md         logo files, colour rules, clear space, social and app icons
 ```
 
 Read in this order: `01-product-plan` → `02-tool-catalog` → `03-architecture` →
-`04-licensing` → `06-roadmap` → `08-phase1-build-plan` → `07-setup-and-tooling`.
-
-**Building?** Start with `08-phase1-build-plan.md`. It lists the scaffold files in order, the
-first tool to build (`inspect-pdf`), and the wave-1 sequence. `AGENTS.md` is binding, and
-`09-ui-ux-design-system.md` defines the interface rules (tokens only, WCAG 2.2 AA floor, motion
-contract, eight executable UI gates).
+`04-licensing` → `07-setup-and-tooling`. `AGENTS.md` is binding for any change.
 
 ---
 
-## The one-minute version of the product
+## Run it
 
-Forty-two shipped tools in five groups:
+```bash
+npm install
+npm run dev          # http://localhost:4321
+npm run gates        # tokens, contrast, copy, size, typecheck, unit tests, build, Playwright
+npm run test:unit    # node --test, no browser needed
+```
 
-- **Inspect** — the "before you send this" privacy report: pages, metadata, scripts, attachments
-- **Create** — photos → PDF, favicon package
-- **Organise** — merge, split, extract, delete, reorder, duplicate, rotate, crop, resize,
-  n-up, booklet, split by bookmarks
-- **Edit** — add an image, fill forms, page numbers, watermark, metadata editor, flatten
-- **Convert & optimise** — PDF → images, PDF → text, OCR to text, compress (lossless or to a
-  size target), protect, unlock (known password), true redaction, sanitise, repair
-- Plus an image toolkit (compress, resize, crop, rotate, convert, favicons) and a text
-  toolkit (writing check, transforms, statistics, diff, image to text)
-
-Still planned: the wave-2 editors (edit text, add text, annotate, whiteout, sign, compare,
-Bates numbering), the wave-3 converters (PDF → Markdown/HTML/Word), and later image/audio/
-video utilities and everyday calculators — see `docs/10-scope-and-taxonomy.md`.
+`npm run build` copies the OCR models, PDF.js standard fonts and the ffmpeg core into `public/`
+first; those binaries are generated from npm packages and never committed.
 
 ---
 
-## Technology, in one paragraph
+## Self-hosting
 
-Astro 7 renders every route to static HTML; React 19 islands run only inside a tool.
-TypeScript strict; plain CSS with tokens (no UI kit, no CSS-in-JS). pdf-lib reads document
-structure, PDF.js renders pages, qpdf runs in a Web Worker for encryption and repair, and
-Tesseract.js does OCR — all loaded on demand, self-hosted, never a CDN. Heavy work belongs in a
-Web Worker, and every engine is downloaded only when its tool is first opened.
+The output is a folder of static files. `npm run build` writes it to `dist/`.
+
+1. `npm run build`.
+2. Upload `dist/` to any static host — Cloudflare Pages, Netlify, GitHub Pages, S3, nginx.
+3. Set `SITE_URL` before building (`SITE_URL=https://your.domain npm run build`) so canonical
+   URLs, Open Graph tags and `sitemap.xml` point at your domain.
+4. Hosts that read a `_headers` file get the full policy from `public/_headers`. On hosts that do
+   not, the per-page `<meta http-equiv="content-security-policy">` still applies the main rules;
+   only `frame-ancestors` needs a real header.
+
+There is no server component, no database, no environment variable holding a secret, and nothing
+to scale.
+
+---
+
+## Verifying the privacy claim
+
+1. Open any tool, then open the browser's Network tab and clear it.
+2. Process a file. Every request you see is `/_astro/…`, `/ocr/…`, `/ffmpeg/…` or `/standard-fonts/…`
+   from the same origin — the engines themselves.
+3. Switch off Wi-Fi and process another file. It still works.
+
+The Playwright gate asserts the same thing automatically: no request in any tool flow may leave
+the origin.
 
 ---
 
 ## Licence
 
 **AGPL-3.0-or-later.** Free to use, study, share and modify; if you run a modified version as a
-network service you must publish your changes. This keeps the project open for the people who
-need it. See `docs/04-licensing.md`.
+network service you must publish your changes. See `docs/04-licensing.md`.
 
 ---
 
 ## Contributing
 
 Read `CONTRIBUTING.md`. Adding a tool means adding one folder: it must declare its engine, its
-limitations, and a fixture file to test against. The definition of done includes "the browser
-makes zero network requests while the tool runs".
+limitations, and a fixture to test against. The definition of done includes "the browser makes
+zero off-origin requests while the tool runs" and "the limits are on the page before the run".
 
 ---
 
 ## Name check
 
-`OpenDrawer` was chosen after a quick availability check (AnyKit, EveryTool, PaperPilot,
-Docsmith and openDesk are all taken). **Before the first public release, confirm the GitHub
-organisation name, the domain, and run a proper trademark check** in your own jurisdiction.
-This document does not constitute legal clearance.
+`OpenDrawer` was chosen after a quick availability check (AnyKit, EveryTool, PaperPilot, Docsmith
+and openDesk are all taken). **Before the first public release, confirm the GitHub organisation
+name, the domain, and run a proper trademark check** in your own jurisdiction. This document does
+not constitute legal clearance.

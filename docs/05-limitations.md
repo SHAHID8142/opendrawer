@@ -2,8 +2,7 @@
 
 This is the copy the site actually shows, matched to what is shipped today. The rule behind it:
 **if a tool cannot do something, the site says so before the user tries**, not in a footnote.
-Sections marked *(planned)* describe tools that do not exist yet; their copy ships when the tool
-ships.
+Every section below describes a tool that is live.
 
 ## The short version (home page footer block)
 
@@ -30,11 +29,12 @@ Two shipped paths, and they behave differently:
   file fits your target, and says honestly if it never gets there. A rasterised result loses
   selectable text.
 
-### Editing text in an existing PDF *(planned)*
+### Editing text in an existing PDF
 
-The plan is click-a-line editing, with these limits stated up front: PDFs store letters at
-coordinates, not paragraphs, so there is no reflow; fonts are matched approximately; and scanned
-pages are pictures with no text to edit until OCR runs. None of this exists in the product yet.
+Click a line and retype it, with these limits stated up front: PDFs store letters at
+coordinates, not paragraphs, so there is **no reflow** — longer text shrinks to fit; the
+replacement always draws in Helvetica, so font matching is approximate; the patch shows on
+non-white backgrounds; and scanned pages are pictures with no text to edit until OCR runs.
 
 ### Redaction
 
@@ -55,9 +55,9 @@ copies straight out. Never trust a redaction tool that keeps the text.
 
 ### Signatures
 
-- There is no signature-drawing tool yet *(planned)*. When it ships, its copy must say: a drawn
-  or typed signature looks professional but is **not** a certified electronic signature — it
-  proves nothing about identity and does not detect later changes.
+- The signature tool places an image or a typed name. That looks professional but is **not** a
+  certified electronic signature: it proves nothing about identity and does not detect later
+  changes. The page says so before you run it, and again beside the result.
 - Every shipped tool that modifies a PDF states before you run it: if the file carries a digital
   (certificate) signature, **the change invalidates that signature.**
 
@@ -66,8 +66,20 @@ copies straight out. Never trust a redaction tool that keeps the text.
 - **Office → PDF is not offered.** Doing it properly needs a full office suite running on a
   server, which would mean uploading your document — the one thing this site promises never to
   do.
-- **PDF → Word** does not exist yet *(planned)*. When it ships it must be labelled a
-  reconstruction: body text survives, headings, bold/italic and tables only partly.
+- **PDF → Word** is a reconstruction, and both the page and the result say so: body text
+  survives, headings are guessed from font sizes, and bold/italic runs, tables, images, columns
+  and page layout do not survive. Scanned pages must go through OCR first.
+
+### Audio and video
+
+- Media tools load a ~31 MB ffmpeg engine from this site on their first run. That is slower than a
+  native app and slower than a server, and the page states the size before you start.
+- One file per run, 100 MB ceiling. The engine copies the whole file into its own memory, so a
+  mid-range phone has less headroom than a desktop.
+- Proprietary codecs (H.265/HEVC, AC-3) and DRM-protected files cannot be decoded by the free
+  ffmpeg build. The tools say which formats they accept instead of failing silently.
+- A GIF has 256 colours and no sound. Trimming with stream copy lands on the nearest keyframe;
+  only re-encoding gives an exact cut.
 
 ### Images and OCR
 

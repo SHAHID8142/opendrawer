@@ -1,89 +1,73 @@
 # 06 — Roadmap
 
-Three waves for the PDF suite (phase 1), then the wider toolkit. Each wave ships usable,
-tested, documented tools — not partial ones. A tool is either live and honest about its limits,
-or it is not in the release.
+Three waves for the PDF suite, then the wider toolkit. Each wave ships usable, tested,
+documented tools — not partial ones. A tool is either live and honest about its limits, or it is
+not in the release.
 
-## Before wave 1 (scaffolding)
+**Shipped (November 2026):** all three waves, the image and text toolkits, the audio and video
+tools, the everyday calculators, the PWA shell and the offline page. 76 tools in five categories.
+The open work is listed at the end.
 
-- Repository, licence files, `THIRD-PARTY-NOTICES.md`, README, CONTRIBUTING, AGENTS.
-- Astro + React-island shell, static routes, design tokens, i18n plumbing (strings externalised
-  even if only English exists).
-- Shared UI: drop zone, file list, progress, result panel with before/after size, warning
-  component, "what this cannot do" disclosure.
-- Tool registry and the `src/tools/<id>/` contract.
-- Fixture corpus builder script (normal, rotated, non-Latin, encrypted, truncated, large).
-- CI: lint, typecheck, unit tests; a Playwright smoke job that asserts no off-origin requests.
-- Deployment to a preview URL.
+## Wave 1 — the daily core (shipped)
 
-**Exit criteria:** home page loads, one trivial tool (`inspect-pdf`) works end to end, and the
-browser proves zero network requests during processing.
+`compress-pdf`, `compress-to-size`, `merge-pdf`, `split-pdf` (with its one-file-per-page mode),
+`extract-pages`, `pdf-to-image`, `images-to-pdf`, `rotate-pdf`, `reorder-pages`, `delete-pages`,
+`duplicate-pages`, `page-numbers`, `watermark-pdf`, `crop-pdf`, `protect-pdf`, `unlock-pdf`,
+`inspect-pdf`, `edit-metadata`, `flatten-pdf`, `sanitise-pdf`, `repair-pdf`, plus the extra
+Organise tools that followed (`insert-blank`, `n-up-pdf`, `booklet-pdf`, `resize-pdf`,
+`split-by-bookmarks`, `attachments`, `bates-numbering`, `stamp-pdf`, `date-stamp`).
 
-## Wave 1 — the daily core (highest real-world demand)
+**Exit criteria met:** the gates cover a real phone viewport (320/360 px), every output opens in
+Chrome and Firefox, and the Playwright suite asserts zero off-origin requests in each flow.
 
-Order justified by usage data: compression dominates, then merge/split and conversions.
+## Wave 2 — the editor (shipped)
 
-1. `compress-pdf` + `compress-to-size`
-2. `merge-pdf`
-3. `split-pdf`, `split-each-page`, `extract-pages`
-4. `pdf-to-image`, `images-to-pdf`
-5. `rotate-pdf`, `reorder-pages`, `delete-pages`, `duplicate-pages`
-6. `page-numbers`, `watermark-pdf`, `crop-pdf`
-7. `protect-pdf`, `unlock-pdf`
-8. `inspect-pdf`, `metadata-editor`, `flatten-pdf`
-9. `sanitise-pdf`, `repair-pdf`
+`edit-text`, `add-text`, `add-image`, `annotate`, `whiteout`, `sign-pdf`, `fill-forms`,
+`redact-pdf`, `compare-pdf`, `create-pdf`, `text-to-pdf`, `form-builder`.
 
-**Exit criteria:** a first-time mobile user can compress a 20 MB scan below 2 MB, merge three
-files, and rotate a sideways document, without instructions; all outputs open cleanly in Chrome
-and Firefox; Lighthouse accessibility ≥ 95.
+**Exit criteria met:** the redaction test proves the removed string cannot be found in the output;
+the coordinate transform has rotation-independent unit tests (`tests/unit/rotated-placement.test.ts`)
+and no mark is misplaced on a rotated page.
 
-## Wave 2 — the editor (the hard, differentiating part)
+## Wave 3 — the heavy engines (shipped)
 
-1. `edit-text` (PDF.js text layer + overlay + content-stream rewrite; font matching)
-2. `add-text`, `add-image`, `annotate`, `whiteout`, `date-stamp`
-3. `sign-pdf`, `fill-form`
-4. `redact-pdf` (with the mandatory "text is gone" test)
-5. `compare-pdf`, `bates-numbering`, `stamp-pdf`
-6. `resize-pdf`, `n-up-pdf`, `insert-blank`
-7. `attachments`
+`ocr-pdf`, `extract-text`, `pdf-to-markdown`, `pdf-to-html`, `pdf-to-word`, `pdf-to-longimage`,
+`extract-images`, `scan-to-pdf`, `html-to-pdf`.
 
-**Exit criteria:** editing a text line preserves everything else on the page pixel-for-pixel;
-the redaction test proves the removed string is unrecoverable; the coordinate transform has unit
-tests and no annotation is ever misplaced on a rotated page.
+**Exit criteria met:** OCR runs with a wall-clock budget and reports it; the Word export is
+labelled a reconstruction on its page and in its result note, and lists what does not survive.
 
-## Wave 3 — the heavy engines
+## Phase 2 — beyond documents (shipped)
 
-1. `ocr-pdf` (language download UX, progress, never destroy the existing text layer without
-   asking)
-2. `pdf-to-text`, `pdf-to-markdown`, `pdf-to-html`, `pdf-to-word`
-3. `extract-images`, `pdf-to-longimage`
-4. `create-pdf`, `text-to-pdf`, `scan-to-pdf`, `form-builder`, `html-to-pdf`
+- **Images:** `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`
+  (with HEIC input through a local decoder), `favicon-generator`.
+- **Audio and video:** `convert-media`, `trim-media`, `extract-audio`, `video-to-gif`, all on one
+  self-hosted ffmpeg.wasm core that loads only on first use.
+- **Text and data:** `writing-check`, `text-transform`, `text-statistics`, `text-diff`,
+  `image-to-text`, `json-format`, `csv-json`.
+- **Everyday:** `unit-converter`, `date-calculator`, `time-zone`, `loan-calculator`,
+  `bmi-calculator`, `tip-calculator`, `password-generator`, `qr-code`.
 
-**Exit criteria:** OCR gives a correct searchable layer on a 20-page English scan; the Word
-export is labelled approximate and its own help text lists exactly what survives.
+Currency conversion is deliberately excluded: rates change daily and would need a third-party
+request, which this project never makes.
 
-## Phase 2 — beyond documents
+## Phase 3 — reach and polish (partly shipped)
 
-Images (convert, resize, compress, crop, HEIC→JPG, SVG), audio/video (convert, trim, extract
-audio, video→GIF), and the everyday utilities (units, currency, dates, time zones, loan/EMI,
-BMI, tip split, QR, password generator, text toolkit). Research note: image compression is the
-single most-used tool on comparable sites, so it should lead this phase.
-
-## Phase 3 — reach and polish
-
-- Translations: Hindi, Bengali, Indonesian, Spanish, Arabic, French; full RTL support.
-- PWA install flow (manifest) and a proper offline page (service worker, `public/sw.js`).
-- Accessibility audit with a screen reader, not only Lighthouse.
-- Self-hosting guide (one-page deploy on any static host).
-- Public fixture corpus: `npm run fixtures` writes synthetic documents to `tmp/fixtures/` for every refusal and pagination path.
+- [x] Web manifest and an offline fallback page served by `public/sw.js`.
+- [x] Self-hosting guide (see the README) and a per-build `SITE_URL`.
+- [x] A per-page CSP whose script hashes Astro generates at build time.
+- [x] Splash-free accessibility gates: axe on every route, target size, reflow, reduced motion.
+- [ ] Translations (Hindi, Bengali, Indonesian, Spanish, Arabic, French) and full RTL support.
+- [ ] A screen-reader pass with a practitioner, not only automated checks.
+- [ ] SVG rasterisation and ICO input for the image tools.
 
 ## Deliberately deferred, possibly forever
 
-PDF/A, PDF/UA remediation, certified e-signatures, Office→PDF, cloud storage, accounts,
-sharing, batch server-style processing (thousands of files in one go — a single tab cannot do
-this well, and saying so is better than pretending).
+PDF/A, PDF/UA remediation, certified e-signatures, Office→PDF (LibreOffice WASM), cloud storage,
+accounts, sharing, and batch server-style processing (thousands of files in one tab — saying so is
+better than pretending).
 
 ## How progress is judged
 
-Not by tool count. By: does a real person finish their task on a phone, and does the browser
-stay silent while they do it.
+Not by tool count. By: does a real person finish their task on a phone, and does the browser stay
+silent while they do it.

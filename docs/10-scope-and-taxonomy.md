@@ -15,11 +15,11 @@ constraints and the same proof.
 
 | Category | Examples | Status |
 | --- | --- | --- |
-| Documents | PDF inspect, PDF → image, merge, split, compress, sanitise, OCR | Live (31 tools) |
-| Images | convert, compress, resize, crop, HEIC → JPG, SVG | Live (6 tools); SVG still planned |
-| Audio and video | convert, trim, extract audio, video → GIF | Planned |
-| Text and data | case, counts, CSV/JSON, cleanup, diff | Live (5 tools); CSV/JSON still planned |
-| Everyday | units, dates, time zones, loan/EMI, BMI, tip split, QR codes, random strings | Planned |
+| Documents | PDF inspect, PDF → image, merge, split, compress, sanitise, OCR | Live (51 tools) |
+| Images | convert, compress, resize, crop, rotate, favicons | Live (6 tools); SVG conversion and HEIC → brand variants still planned |
+| Audio and video | convert, trim, extract audio, video → GIF | Live (4 tools); audio-only tools share the self-hosted ffmpeg core |
+| Text and data | case, counts, cleanup, diff, image → text, JSON, CSV | Live (7 tools) |
+| Everyday | units, dates, time zones, loan/EMI, BMI, tip split, QR codes, passwords | Live (8 tools); currency is deliberately excluded |
 
 Deliberately excluded, in every category: anything that needs an account, a server, a database,
 telemetry, a payment path, or a third-party request. Features whose main purpose is defeating

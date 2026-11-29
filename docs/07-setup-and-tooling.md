@@ -45,7 +45,7 @@ and every commit builds and passes the gates on its own.
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Astro dev server with HMR |
-| `npm run build` | Static build to `dist/` |
+| `npm run build` | Static build to `dist/`; also copies the OCR, standard-font and ffmpeg binaries into `public/` first |
 | `npm run fixtures` | Write the synthetic test corpus to `tmp/fixtures/` (gitignored) |
 
 `public/sw.js` is a hand-written offline service worker: navigations are network-first
@@ -144,21 +144,26 @@ file. Keep `AGENTS.md` at the repository root regardless — most agents read it
 
 ## 7. Deployment
 
-Any static host works. For Cloudflare:
+Any static host works. For Cloudflare Pages:
 
-- Build command `npm run build`, output `dist/`, no environment variables.
-- Add `_headers` with CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
-  `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
-- SPA fallback to `index.html` for `/tools/*`.
-- Cache hashed assets for a year (`immutable`); never cache `index.html`.
-- Serve WASM with `Content-Type: application/wasm` and same-origin only.
+- Build command `npm run build`, output `dist/`, and `SITE_URL=https://your.domain` so canonical
+  URLs, Open Graph tags, `robots.txt` and `sitemap.xml` all point at the real host.
+- `public/_headers` is already written. It carries the CSP without `script-src`/`style-src`:
+  Astro hashes its own inline hydration scripts per build and emits those two directives in each
+  page's `<meta>` policy. Repeating them in `_headers` would override the hashes and break every
+  tool. Keep `frame-ancestors` in the header, where it is actually enforced.
+- Hashed assets, `/ocr/`, `/ffmpeg/`, `/standard-fonts/` and `/dictionaries/` are cached for a
+  year (`immutable`); `sw.js` is `no-cache`.
+- Serve WASM as `application/wasm`. Cloudflare and Netlify both do this for `.wasm` files.
+- No SPA fallback is needed: every route is a real HTML file.
 
 Publish a preview first, verify the checklist above on the real URL, then make it public.
 
 ## 8. What still needs a human decision
 
 - Final name, domain and GitHub organisation (trademark check required).
-- Whether to use Ghostscript (AGPL, strong compression) or stay permissive with qpdf only.
+- Whether to add Ghostscript (AGPL, strong compression) on top of qpdf; ffmpeg already ships as
+  the one GPL engine, served unmodified from `/ffmpeg/`.
 - Whether public hosting is the same repository as the self-host bundle (recommended: yes, one
   codebase, the licence already covers network use).
 - Language list for the first translation pass.
