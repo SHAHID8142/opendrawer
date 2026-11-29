@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/time-zone/Tool';
+
+const title = 'Time zone converter with daylight saving';
+const description =
+  'Convert a time between two time zones using your browser’s own zone database, including daylight saving. Private and offline.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Time zone converter',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Where do the offsets come from?',
+    answer:
+      'From the time-zone database built into your browser through the standard Intl API. Nothing is fetched from a server, and nothing is sent.',
+  },
+  {
+    question: 'What about a time that does not exist?',
+    answer:
+      'When clocks spring forward, one hour disappears. A time in that gap is resolved with the offset in force before the change, so the result is the next valid moment.',
+  },
+  {
+    question: 'Can I use a city that is not in the list?',
+    answer:
+      'The list is a shortcut, not a limit: any IANA zone name your browser knows works. The tool tells you when a name is not recognised.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="time-zone"
+      breadcrumbLabel="Time zone converter"
+      heading="Time zone converter"
+      lead="See what a time in one city is in another, with daylight saving applied for that date."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Any IANA zone your browser ships works; the list shows common ones.',
+            'A time inside a spring-forward gap uses the offset from before the change.',
+            'The browser’s zone database is only as current as the browser: governments do change rules.',
+            'It converts a single moment; it does not schedule meetings or read calendars.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="time-zone" />
+      </aside>
+    </div>
+  </div>
+</Base>

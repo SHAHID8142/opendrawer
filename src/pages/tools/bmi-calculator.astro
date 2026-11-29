@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/bmi-calculator/Tool';
+
+const title = 'BMI calculator in metric and imperial units';
+const description =
+  'Calculate body mass index from kilograms or pounds and centimetres or feet, with the WHO band and a healthy weight range. Runs in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — BMI calculator',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'What are the bands?',
+    answer:
+      'Under 18.5 is underweight, 18.5 to 24.9 is the healthy range, 25 to 29.9 is overweight, and 30 and above is obese. These are the World Health Organization adult cut-offs.',
+  },
+  {
+    question: 'Should I use BMI at all?',
+    answer:
+      'As a quick screen it is useful at population level, but it says nothing about fitness, muscle or where fat sits. A clinician uses several measures, not one number.',
+  },
+  {
+    question: 'How is the healthy weight range calculated?',
+    answer:
+      'The weight that would put you at BMI 18.5 and at BMI 24.9 for your height, shown in the unit you entered.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="bmi-calculator"
+      breadcrumbLabel="BMI calculator"
+      heading="BMI calculator"
+      lead="Body mass index from your weight and height, with the WHO band and the healthy weight range for that height."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Adults only: the WHO adult bands do not apply to children or during pregnancy.',
+            'BMI cannot tell muscle from fat, so athletes read high and older adults read low.',
+            'It is a screening number, not a diagnosis, and not medical advice.',
+            'It needs a weight and a height; waist measurement or body composition is not part of it.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="bmi-calculator" />
+      </aside>
+    </div>
+  </div>
+</Base>

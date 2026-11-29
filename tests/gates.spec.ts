@@ -1087,6 +1087,31 @@ test.describe('UI-G8 and the file flow', () => {
     await expect(page.getByRole('status')).toContainText('1 rows and 2 columns');
   });
 
+  test('converts units, splits a bill and counts days', async ({ page }) => {
+    await page.goto('/tools/unit-converter');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#unit-amount', '1');
+    await expect(page.locator('#unit-result')).toContainText('3.280839895');
+    await page.selectOption('#unit-group', 'temperature');
+    await page.fill('#unit-amount', '100');
+    await page.selectOption('#unit-from', 'c');
+    await page.selectOption('#unit-to', 'f');
+    await expect(page.locator('#unit-result')).toContainText('212');
+
+    await page.goto('/tools/tip-calculator');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#tip-bill', '60');
+    await page.fill('#tip-percent', '15');
+    await page.fill('#tip-people', '2');
+    await expect(page.locator('#tip-per-person')).toContainText('$34.50');
+
+    await page.goto('/tools/date-calculator');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#date-start', '2024-01-01');
+    await page.fill('#date-end', '2024-01-31');
+    await expect(page.locator('#date-days')).toContainText('30');
+  });
+
   test('shows counts and clarity estimates for pasted text', async ({ page }) => {
     await page.goto('/tools/text-statistics');
     await expect(page.locator('[data-ready="true"]')).toBeVisible();

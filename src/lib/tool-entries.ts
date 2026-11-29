@@ -6,7 +6,15 @@ import { convertTools } from './tool-entries-convert';
 import { editTools } from './tool-entries-edit';
 import { secureTools } from './tool-entries-secure';
 import { imageTools } from './tool-entries-images';
-import { textTools } from './tool-entries-text';
+import { everydayTools, textTools } from './tool-entries-text';
 import type { ToolEntry } from './tools';
 
-export const tools: ToolEntry[] = [...coreTools, ...editTools, ...secureTools, ...convertTools, ...textTools, ...imageTools];
+export const tools: ToolEntry[] = [
+  ...coreTools,
+  ...editTools,
+  ...secureTools,
+  ...convertTools,
+  ...textTools,
+  ...imageTools,
+  ...everydayTools,
+];

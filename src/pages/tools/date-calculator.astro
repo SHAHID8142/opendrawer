@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/date-calculator/Tool';
+
+const title = 'Date calculator: days between dates and date shifts';
+const description =
+  'Count days, weekdays or calendar months between two dates, or add and subtract years, months and weeks. Runs in your browser with no upload.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Date calculator',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Is the end date counted?',
+    answer:
+      'No. The tool counts whole days between the two dates, so 1 March to 2 March is one day. Add one if you need an inclusive count.',
+  },
+  {
+    question: 'How are months counted?',
+    answer:
+      'By calendar position, not by an average of 30 days. 15 January to 15 March is two months and zero days.',
+  },
+  {
+    question: 'Does daylight saving change the result?',
+    answer:
+      'Not here. The arithmetic uses UTC calendar days, so a clock change cannot add or remove a day from the count.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="date-calculator"
+      breadcrumbLabel="Date calculator"
+      heading="Date calculator"
+      lead="Days between two dates, or a new date from a shift of years, months, weeks and days."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Dates are plain calendar dates: no times, no time zones and no daylight-saving rules.',
+            'Weekdays count Monday to Friday only; public holidays are not known.',
+            'Month shifts clamp to the last day of a shorter month, so 31 January plus one month is 28 or 29 February.',
+            'Order is never guessed: dates are typed in the yyyy-mm-dd field of your own date picker.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="date-calculator" />
+      </aside>
+    </div>
+  </div>
+</Base>

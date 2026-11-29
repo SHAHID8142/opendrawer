@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/tip-calculator/Tool';
+
+const title = 'Tip calculator and bill splitter';
+const description =
+  'Add a tip percentage, split a bill between any number of people and round each share up. Works offline in your browser.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Tip calculator',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Should I tip before or after tax?',
+    answer:
+      'Customs differ. This tool tips on the amount you enter, so enter the pre-tax subtotal if that is your custom.',
+  },
+  {
+    question: 'How does rounding work?',
+    answer:
+      'Each person’s share is rounded up to the next whole unit and the total is adjusted, so the group always covers the bill. The extra amount is displayed.',
+  },
+  {
+    question: 'Can I split unevenly?',
+    answer:
+      'No. Every person pays the same share here.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="tip-calculator"
+      breadcrumbLabel="Tip calculator"
+      heading="Tip calculator"
+      lead="Tip, total and a fair split per person, with optional rounding up."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'The tip is a percentage of the whole bill; tax is not separated out.',
+            'Rounding up applies to each person’s share, and the extra is shown rather than hidden.',
+            'It does not know local tipping customs or service charges already on the bill.',
+            'Amounts are formatted for reading only; no payment is made here.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="tip-calculator" />
+      </aside>
+    </div>
+  </div>
+</Base>

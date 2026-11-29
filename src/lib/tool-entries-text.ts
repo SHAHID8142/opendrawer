@@ -3,6 +3,77 @@
 
 import type { ToolEntry } from './tools';
 
+// Everyday calculators. They share one file because each entry is short; the code still
+// lives in src/tools/<id>/ one folder per tool.
+export const everydayTools: ToolEntry[] = [
+  {
+    id: 'unit-converter',
+    name: 'Unit converter',
+    category: 'Everyday',
+    group: 'Convert',
+    accent: 'everyday',
+    short: 'Length, weight, volume, data.',
+    blurb:
+      'Convert between metric and imperial units of length, weight, volume, area, speed, time, data size and temperature.',
+    status: 'live',
+  },
+  {
+    id: 'date-calculator',
+    name: 'Date calculator',
+    category: 'Everyday',
+    group: 'Convert',
+    accent: 'everyday',
+    short: 'Days between dates, shifts.',
+    blurb:
+      'Count the days, weekdays and calendar months between two dates, or shift a date by years, months and weeks.',
+    status: 'live',
+  },
+  {
+    id: 'time-zone',
+    name: 'Time zone converter',
+    category: 'Everyday',
+    group: 'Convert',
+    accent: 'everyday',
+    short: 'One time, two cities.',
+    blurb:
+      'Convert a date and time between two time zones, with daylight saving applied for that exact date.',
+    status: 'live',
+  },
+  {
+    id: 'loan-calculator',
+    name: 'Loan calculator',
+    category: 'Everyday',
+    group: 'Convert',
+    accent: 'everyday',
+    short: 'Monthly payment and interest.',
+    blurb:
+      'Work out the monthly payment, total interest and yearly balance of a fixed-rate loan or mortgage.',
+    status: 'live',
+  },
+  {
+    id: 'bmi-calculator',
+    name: 'BMI calculator',
+    category: 'Everyday',
+    group: 'Convert',
+    accent: 'everyday',
+    short: 'Index, band, healthy range.',
+    blurb:
+      'Calculate body mass index in metric or imperial units with the WHO band and the healthy weight range for that height.',
+    status: 'live',
+  },
+  {
+    id: 'tip-calculator',
+    name: 'Tip calculator',
+    category: 'Everyday',
+    group: 'Convert',
+    accent: 'everyday',
+    short: 'Tip, total, split, rounding.',
+    blurb:
+      'Add a tip percentage, split the bill between any number of people and round each share up if you want.',
+    status: 'live',
+  },
+];
+
 export const textTools: ToolEntry[] = [
   {
     id: 'json-format',

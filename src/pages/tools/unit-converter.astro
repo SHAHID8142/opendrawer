@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/unit-converter/Tool';
+
+const title = 'Unit converter: length, weight, volume, data and temperature';
+const description =
+  'Convert metres to feet, kilograms to pounds, litres to gallons, MB to MiB and Celsius to Fahrenheit in your browser. No upload, no account.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Unit converter',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Why is data size listed twice?',
+    answer:
+      'Drives and networks count 1 GB as 1,000,000,000 bytes, while operating systems often count 1 GiB as 1,073,741,824 bytes. Both are offered so a file size from either source converts correctly.',
+  },
+  {
+    question: 'Are currency conversions included?',
+    answer:
+      'No. Exchange rates change every day and would need a third-party request, which this site never makes. Use a dedicated currency tool.',
+  },
+  {
+    question: 'How precise are the results?',
+    answer:
+      'Each unit is stored as an exact or published conversion factor against a base unit, then the arithmetic runs in your browser. The display rounds to ten significant digits.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="unit-converter"
+      breadcrumbLabel="Unit converter"
+      heading="Unit converter"
+      lead="Convert length, weight, volume, area, speed, time, data size and temperature as you type."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'A fixed set of everyday units per family; currencies are not included because rates change daily and would need a network request.',
+            'US customary measures are used for cups, pints and gallons; UK imperial volumes differ.',
+            'Results are shown to ten significant digits and are not a substitute for a calibrated measurement.',
+            'Text such as “1/2” or “1,5” is refused rather than guessed.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="unit-converter" />
+      </aside>
+    </div>
+  </div>
+</Base>
