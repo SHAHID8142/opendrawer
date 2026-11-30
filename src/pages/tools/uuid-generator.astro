@@ -1,0 +1,73 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/uuid-generator/Tool';
+
+const title = 'UUID v4 generator: random identifiers offline';
+const description =
+  'Generate up to 500 random version 4 UUIDs from the browser cryptographic generator, with or without hyphens. No account, no tracking, no upload.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — UUID generator',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'How random are these?',
+    answer:
+      'They come from the browser cryptographic generator (crypto.getRandomValues), the same source used for keys. Version 4 UUIDs carry 122 random bits, so a collision is not a practical concern.',
+  },
+  {
+    question: 'What is the difference between the formats?',
+    answer:
+      'Case and hyphens only. Some databases and URLs prefer lowercase, some systems store the 32-character form without hyphens; the random value is identical either way.',
+  },
+  {
+    question: 'Should I use a UUID as a password or secret?',
+    answer:
+      'No. It is random but short and not stretched: 122 bits is fine as an identifier, and weak as a password. Use the password generator for secrets.',
+  },
+  {
+    question: 'Is any identifier sent anywhere?',
+    answer:
+      'No. They are made in this tab and the page contains no request that could carry them. Copy them or download the list.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="uuid-generator"
+      breadcrumbLabel="UUID generator"
+      heading="UUID generator"
+      lead="Make version 4 identifiers from the browser's own cryptographic randomness, then copy or download the list."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Version 4 only. Sequential v1/v7, namespace v5 and nil UUIDs are not generated.',
+            'Up to 500 per run; the list is shown and downloadable as plain text.',
+            'No UUID validation or repair: paste a broken identifier somewhere else.',
+            'Nothing is saved between visits — reloading the page clears the list.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="uuid-generator" />
+      </aside>
+    </div>
+  </div>
+</Base>

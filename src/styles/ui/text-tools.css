@@ -207,3 +207,11 @@
   overflow-wrap: anywhere;
 }
 
+
+/* A digest has no spaces, so it must be allowed to break anywhere rather than overflow a phone. */
+.hash-line {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+  margin: 0;
+}

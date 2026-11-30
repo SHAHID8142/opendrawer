@@ -75,6 +75,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `crop-image` | Crop to a draggable box or exact pixels | Canvas | ●●● | One rectangle only. No rotation or straightening. Box stays inside the frame. HEIC input supported via the built-in decoder. JPEG drops transparency; metadata removed by re-encoding. 25 MB / 40 MP limits. |
 | `rotate-image` | Batch quarter turns and horizontal/vertical flips | Canvas | ●●● | One orientation per batch; ZIP when several succeed. 90° steps only, no free angle. No crop after rotation. JPEG drops transparency; metadata removed. 25 MB / 40 MP limits each. |
 | `convert-image` | Batch-convert any image it can decode to PNG/JPEG/WebP/BMP/ICO/TIFF | Canvas + local BMP/ICO/TIFF encoders | ●● | One format and quality per batch; ZIP when several succeed. HEIC works via the built-in decoder fallback and baseline TIFF through the local reader. No GIF or AVIF output. ICO is a 16/32/48/256 px PNG icon set; TIFF output is one uncompressed 8-bit RGB image per file. JPEG/BMP/TIFF flatten transparency; metadata removed. 25 MB / 40 MP limits each. |
+| `image-metadata` | Show EXIF/GPS and downloads a copy without it | Own JPEG/PNG segment reader | ●●● | JPEG and PNG only. Removes whole metadata segments, so pixels are untouched; WebP/HEIC/AVIF carry metadata inside the image container and are refused. Common fields only, not every maker note. |
 | `favicon-generator` | Multi-size ICO, platform PNGs, maskable icons, manifest and snippet | Canvas + local ICO/ZIP writers | ●● | Fits the source into squares without cropping or background removal. Maskable icons pad to a fixed 80% safe zone. Manifest uses the name and colours you enter. Input depends on browser codecs. 25 MB / 40 MP limits. |
 
 Every image tool decodes through the same module (`src/lib/decode-image.ts`), so the input set is
@@ -116,6 +117,9 @@ browser gate converts a real SVG (asserting the tracker URL inside it was never 
 | `writing-check` | Spelling and copy checks | Hunspell dictionaries + local rules | ●● | No language model, no rewrite or tone advice. Rule list is short (repetition, spacing, sentence case, a few confusions, long sentences). Names and jargon are often flagged; a session-only allow list handles them. Text only; not a PDF reader. |
 | `text-transform` | Case, line and literal find/replace edits | Local pure functions | ●●● | Literal replacement only, no regex. Sentence case lowercases acronyms. One-step undo. Plain text only; no formatting preserved. |
 | `text-statistics` | Word counts and English readability estimates | Local pure functions | ●● | Flesch formulas are English-only. Syllables are heuristic. Abbreviations can split sentences. Describes difficulty, not quality. |
+| `text-encode` | Base64, percent-encoding and HTML escaping, both directions | Local pure functions | ●●● | Text only, not files. Base64 decoding refuses payloads that are not UTF-8. Percent-decoding treats + as a space. 5 M characters. |
+| `hash-generator` | SHA-1/256/384/512 of text or a file | WebCrypto | ●●● | Four SHA digests only: no MD5, BLAKE, CRC or HMAC. It never compares a checksum for you. Big files are read into memory whole. |
+| `uuid-generator` | Version 4 UUIDs, up to 500 per run | `crypto.getRandomValues` with explicit version and variant bits | ●●● | v4 only; no v1/v5/v7 or nil UUIDs. No validation of pasted identifiers. Nothing is stored. |
 | `text-diff` | Compare two text drafts line by line | Local LCS diff | ●●● | Line-level only, no word highlights. Each side capped at 1,000 lines. No three-way or folder comparison. |
 | `image-to-text` | Read text from a screenshot or photo | Tesseract.js + Canvas | ●● | English only. Handwriting and stylised fonts often fail. 25 MB / 40 MP limits. Plain text output; no layout, tables or columns. Grayscale/contrast only, no deskew. Check names and numbers by hand. |
 
@@ -144,6 +148,7 @@ it for the tab. One file per run, 100 MB ceiling; the engine runs in its own wor
 | `trim-media` | Cut a section out of a clip | ffmpeg.wasm | ●● | Stream copy cuts on the nearest keyframe; re-encoding is exact but slower. Output keeps the input container. |
 | `extract-audio` | Video → audio track | ffmpeg.wasm | ●● | No audio track or an unsupported codec is refused with a reason. Lossy unless WAV is chosen. |
 | `video-to-gif` | Animated GIF with a two-pass palette | ffmpeg.wasm | ●● | 256 colours, no sound. GIFs get large: shorten the clip and lower the width. |
+| `compress-media` | Video to a size or 720p/480p/360p, audio to a bitrate | ffmpeg.wasm (H.264 or VP9 by container) | ●● | Size targets are estimates. One file, 100 MB in and out. DRM files and some H.265 containers fail. No crop, rotate or subtitles. |
 
 ## E4. Codes
 
@@ -186,7 +191,7 @@ The readers are proven against files made by real producers — the writers are 
 
 ## Count
 
-**Live today:** 84 tools — 51 document tools, 6 image tools, 4 audio & video tools, 7 text &
+**Live today:** 89 tools — 51 document tools, 7 image tools, 5 audio & video tools, 10 text &
 data tools, 7 everyday calculators, 3 code tools and 6 office file tools. The rows above that are not in the live
 list are planned, except `office-to-pdf`, which is deliberately not offered, and
 `split-each-page`, which is folded into `split-pdf`.

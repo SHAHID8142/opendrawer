@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/text-encode/Tool';
+
+const title = 'Base64, URL and HTML encoder and decoder';
+const description =
+  'Convert text to and from Base64, percent-encode a URL or value, and escape HTML — both directions, in your browser, with nothing uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Base64 and URL encoder',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'How does it know whether to encode or decode?',
+    answer:
+      'By looking at the input. Text that is valid Base64 is decoded; anything else is encoded. Percent-encoding and HTML work the same way: if the input contains %xx or &amp;-style entities it is decoded, otherwise it is encoded. The Swap button lets you force the other direction.',
+  },
+  {
+    question: 'Which Base64 alphabet should I choose?',
+    answer:
+      'Use standard for data in emails, JSON and config files. Use the URL-safe variant when the value goes into a URL, a file name or a JWT: it swaps + and / for - and _ and drops the = padding.',
+  },
+  {
+    question: 'Why did decoding say the bytes are not text?',
+    answer:
+      'Base64 can carry any file: an image, a zip, a certificate. This tool only returns readable UTF-8 text, so a binary payload is refused with that message rather than shown as mojibake.',
+  },
+  {
+    question: 'Is Base64 encryption?',
+    answer:
+      'No. It is an encoding: anyone can reverse it in one step. Never use it to hide a password, a key or personal data.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="text-encode"
+      breadcrumbLabel="Base64 / URL encoder"
+      heading="Base64, URL and HTML encoder"
+      lead="Convert text in both directions: Base64 for data, percent-encoding for URLs, and escaped HTML for markup. Everything happens in this tab."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Text only. To Base64-encode a file, use another tool; this one converts what you paste.',
+            'Base64 decoding refuses payloads that are not valid UTF-8 text, so binary files are reported instead of shown as garbage.',
+            'Percent-decoding treats + as a space, which is right for query strings and wrong for a path that really contains a plus.',
+            'Hex, punycode, Unicode escapes, JWT signing and compression are not offered.',
+            'It stops at 5 million characters, and the result is shown, not downloaded.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="text-encode" />
+      </aside>
+    </div>
+  </div>
+</Base>

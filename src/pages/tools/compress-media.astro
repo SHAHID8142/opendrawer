@@ -1,0 +1,75 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/compress-media/Tool';
+
+const title = 'Compress video and audio to a size or height';
+const description =
+  'Shrink a video to a target size or 720p/480p/360p, or an audio file to a bitrate, with a self-hosted encoder. Nothing is uploaded and no account is needed.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Compress video and audio',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Will it hit the size I ask for?',
+    answer:
+      'Usually close. The bitrate is worked out from the target and the duration, and ffmpeg is given a ceiling, but a very complex clip can overshoot and a slow one can land smaller. The real size is shown before you download.',
+  },
+  {
+    question: 'Why is the first run slow?',
+    answer:
+      'Roughly 31 MB of encoder is downloaded from this site the first time any media tool runs, then kept for the tab. Re-encoding is also genuinely slower than copying: a ten-minute clip takes a while on a phone.',
+  },
+  {
+    question: 'What does 720p do to the file?',
+    answer:
+      'It re-encodes to that height, keeping the aspect ratio, at quality 23 with H.264 and 96 kbps audio. That is a good quality-to-size balance for phones and messaging apps.',
+  },
+  {
+    question: 'Is my video sent to a server?',
+    answer:
+      'No. The encoder runs inside this tab from files served by this site. With the network switched off after the first load it still works.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="compress-media"
+      breadcrumbLabel="Compress media"
+      heading="Compress video and audio"
+      lead="Make a phone video small enough to send, or a podcast episode fit a size limit. The encoder runs here, so the file never leaves your device."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'One file per run, 100 MB in, with a 100 MB ceiling on the result as well.',
+            'Target sizes are estimates, not promises: a complex clip can overshoot.',
+            'Re-encoding always loses some quality, and it is slower than a copy-based trim.',
+            'DRM-protected files and proprietary codecs such as H.265 in some containers may fail.',
+            'It does not crop, rotate, add subtitles or change the frame rate.',
+            'Output is MP4 (H.264) or WebM; the original file is never modified.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="compress-media" />
+      </aside>
+    </div>
+  </div>
+</Base>

@@ -1,7 +1,7 @@
 # OpenDrawer
 
 > Everyday file tools that run entirely in the visitor's browser. No upload, no account, no
-> tracking, no payment path. 84 tools across documents, images, audio & video, text & data,
+> tracking, no payment path. 89 tools across documents, images, audio & video, text & data,
 > everyday calculators, codes and office files. Static HTML, AGPL-3.0-or-later, self-hostable.
 
 ## What this site is
@@ -18,11 +18,12 @@ this origin on first use and run inside the browser. Nothing about the file is t
   /tools/pdf-to-word, /tools/pdf-to-markdown, /tools/pdf-to-html, /tools/extract-text,
   /tools/fill-forms, /tools/sign-pdf, /tools/edit-text
 - Images: /tools/compress-image, /tools/resize-image, /tools/crop-image, /tools/rotate-image,
-  /tools/convert-image, /tools/favicon-generator
+  /tools/convert-image, /tools/favicon-generator, /tools/image-metadata
 - Audio & video: /tools/convert-media, /tools/trim-media, /tools/extract-audio,
-  /tools/video-to-gif
+  /tools/video-to-gif, /tools/compress-media
 - Text & data: /tools/writing-check, /tools/text-transform, /tools/text-statistics,
-  /tools/text-diff, /tools/image-to-text, /tools/json-format, /tools/csv-json
+  /tools/text-diff, /tools/image-to-text, /tools/json-format, /tools/csv-json,
+  /tools/text-encode, /tools/hash-generator, /tools/uuid-generator
 - Everyday: /tools/unit-converter, /tools/date-calculator, /tools/time-zone,
   /tools/loan-calculator, /tools/bmi-calculator, /tools/tip-calculator,
   /tools/password-generator

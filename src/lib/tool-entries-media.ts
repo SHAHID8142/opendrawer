@@ -41,4 +41,13 @@ export const audioTools: ToolEntry[] = [
     short: 'Two-pass palette GIFs.',
     blurb: 'Turn a clip into an animated GIF with a two-pass palette for clean colours, at the frame rate and width you choose.',
   },
+  {
+    id: 'compress-media',
+    name: 'Compress video & audio',
+    category: 'Audio & video',
+    group: 'Optimise & secure',
+    accent: 'audio',
+    short: 'A target size, or 720p/480p.',
+    blurb: 'Shrink a video to a file size or a height, or an audio file to a bitrate, with the encoder running in your browser.',
+  },
 ];

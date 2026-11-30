@@ -1,0 +1,73 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/hash-generator/Tool';
+
+const title = 'SHA-256, SHA-1 and SHA-512 checksum generator';
+const description =
+  'Compute SHA-1, SHA-256, SHA-384 and SHA-512 checksums for text or a file in your browser. Compare a download before you trust it; nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Checksum generator',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which hash should I use?',
+    answer:
+      'SHA-256 for anything new. SHA-1 is shown because old checksum files still use it, but it is broken for signatures: treat a SHA-1 match as a coincidence check, not a security proof.',
+  },
+  {
+    question: 'Does hashing a file upload it?',
+    answer:
+      'No. The file is read into memory in this tab and hashed there. With Wi-Fi off the result is identical, which you can check by running it twice.',
+  },
+  {
+    question: 'Is a matching checksum proof the file is safe?',
+    answer:
+      'No. It proves the bytes match the checksum you were given. If the checksum came from the same place as the file, both could be replaced. Compare against a value published somewhere independent.',
+  },
+  {
+    question: 'Why is MD5 missing?',
+    answer:
+      'Browsers do not expose MD5 through the standard crypto interface, and it is broken for anything security-related. If you need an MD5 value, use a tool that states that limit plainly.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="hash-generator"
+      breadcrumbLabel="Checksum generator"
+      heading="Checksum generator"
+      lead="Paste text or choose a file and read its SHA-1, SHA-256, SHA-384 and SHA-512 digests at once, computed in this tab."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'Four SHA digests only: no MD5, BLAKE, CRC32, HMAC or password hashing, which need different engines.',
+            'It does not verify a published checksum file for you; compare the values by eye or with your own tooling.',
+            'A hash proves the bytes match. It never proves who made the file or that it is safe to run.',
+            'Very large files are read into memory whole by the browser, so a multi-gigabyte file may fail on a phone.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="hash-generator" />
+      </aside>
+    </div>
+  </div>
+</Base>

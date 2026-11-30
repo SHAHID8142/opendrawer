@@ -63,6 +63,11 @@ export type GlyphKind =
   | 'qr-code'
   | 'barcode'
   | 'code-reader'
+  | 'text-encode'
+  | 'image-metadata'
+  | 'compress-media'
+  | 'hash-generator'
+  | 'uuid-generator'
   | 'device'
   | 'shield'
   | 'heart'
@@ -71,6 +76,11 @@ export type GlyphKind =
   | 'wifi-off';
 
 export const GLYPH_PATHS: Record<GlyphKind, string> = {
+  'compress-media': '<path d="M4 14h6v6" /><path d="M20 10h-6V4" /><path d="m14 10 7-7" /><path d="m3 21 7-7" />',
+  'image-metadata': '<path d="M12 22h6a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v6" /><path d="M3 21v-4a2 2 0 1 1 4 0v4" /><path d="M3 17h4" /><path d="M18 8h-4" /><path d="M18 12h-4" />',
+  'hash-generator': '<line x1="4" x2="20" y1="9" y2="9" /><line x1="4" x2="20" y1="15" y2="15" /><line x1="10" x2="8" y1="3" y2="21" /><line x1="16" x2="14" y1="3" y2="21" />',
+  'uuid-generator': '<circle cx="12" cy="12" r="10" /><path d="M6.5 14.5a4 4 0 0 0 0-5" /><path d="M17.5 9.5a4 4 0 0 0 0 5" /><path d="M12 8v8" />',
+  'text-encode': '<path d="m18 16 4-4-4-4" /><path d="m6 8-4 4 4 4" /><path d="m14.5 4-5 16" />',
   'code-reader': '<path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" />',
   office: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />',
   'docx-to-text': '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />',

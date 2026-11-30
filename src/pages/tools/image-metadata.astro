@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/image-metadata/Tool';
+
+const title = 'Photo metadata: see and remove EXIF and GPS';
+const description =
+  'See the camera, timestamp and GPS data a photo carries, then download a copy with it removed. Lossless, in your browser, and nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Photo metadata',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Does removing metadata damage the photo?',
+    answer:
+      'No. A JPEG stores metadata in separate segments before the image data, and a PNG stores it in separate chunks. They are removed whole and the remaining bytes are copied unchanged, so nothing is re-encoded and no quality is lost.',
+  },
+  {
+    question: 'What is actually removed?',
+    answer:
+      'In a JPEG: the EXIF block (camera, lens, timestamp, GPS), XMP, IPTC, the Adobe block and the comment. In a PNG: tEXt, iTXt, zTXt and eXIf chunks. The colour profile can be kept, because removing it can shift colours.',
+  },
+  {
+    question: 'Why can it only handle JPEG and PNG?',
+    answer:
+      'Those are the two formats where metadata sits in clearly separated blocks. WebP, HEIC and AVIF keep it inside the image container, where removal means re-writing the file, so this tool says so instead of guessing.',
+  },
+  {
+    question: 'Is a stripped photo completely anonymous?',
+    answer:
+      'Not necessarily. The picture itself can identify a place, and the file name is yours. Metadata removal removes the metadata; it does not make a photo private.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="image-metadata"
+      breadcrumbLabel="Photo metadata"
+      heading="Photo metadata"
+      lead="See what your photo says about you — camera, time, and often the exact place it was taken — then download a clean copy."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'JPEG and PNG only. WebP, HEIC, AVIF and TIFF keep metadata inside the image container, so it cannot be cut out losslessly.',
+            'It reads the common EXIF and PNG text fields, not every private maker note or every XMP property.',
+            'Removing metadata does not make a photo anonymous: the scene, the file name and the timing may still identify you.',
+            'It does not strip metadata from video, audio or PDF files.',
+            'No bulk mode: one picture per run, so you can see exactly what is being removed.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="image-metadata" />
+      </aside>
+    </div>
+  </div>
+</Base>

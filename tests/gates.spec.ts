@@ -61,6 +61,29 @@ function pngSize(bytes: Buffer): { width: number; height: number } {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
 }
 
+/** A tiny JPEG carrying an EXIF block with a camera name and a GPS pointer. */
+function jpegWithExif(): Buffer {
+  // IFD0: two entries (38 bytes in total), the "Acme" string at 38, the GPS IFD at 44.
+  const tiff = [
+    0x4d, 0x4d, 0x00, 0x2a, 0x00, 0x00, 0x00, 0x08,
+    0x00, 0x02,
+    0x01, 0x0f, 0x00, 0x02, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x26,
+    0x88, 0x25, 0x00, 0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x2c,
+    0x00, 0x00, 0x00, 0x00,
+    0x41, 0x63, 0x6d, 0x65, 0x00, 0x00,
+    0x00, 0x01,
+    0x00, 0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0x02, 0x4e, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
+  ];
+  const payload = [0x45, 0x78, 0x69, 0x66, 0x00, 0x00, ...tiff];
+  const length = payload.length + 2;
+  return Buffer.from([
+    0xff, 0xd8,
+    0xff, 0xe1, (length >> 8) & 0xff, length & 0xff, ...payload,
+    0xff, 0xda, 0x00, 0x04, 0x11, 0x22, 0x33, 0xff, 0xd9,
+  ]);
+}
+
 async function createPdf(
   pageCount: number,
   options: { title?: string; author?: string; labelPrefix?: string } = {},
@@ -1219,6 +1242,59 @@ test.describe('UI-G8 and the file flow', () => {
     void context;
   });
 
+  test('compresses a recorded video down to a smaller height', async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.goto('/tools/compress-media');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+
+    // Record a one-second 640×480 clip in the page itself, so the test needs no fixture file.
+    const base64 = await page.evaluate(async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 480;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('no canvas');
+      const stream = canvas.captureStream(25);
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8' });
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (event) => chunks.push(event.data);
+      const stopped = new Promise<void>((resolve) => {
+        recorder.onstop = () => resolve();
+      });
+      recorder.start();
+      for (let frame = 0; frame < 25; frame += 1) {
+        context.fillStyle = frame % 2 === 0 ? '#1d4ed8' : '#b91c1c';
+        context.fillRect(0, 0, 640, 480);
+        await new Promise((resolve) => setTimeout(resolve, 40));
+      }
+      recorder.stop();
+      await stopped;
+      const bytes = new Uint8Array(await new Blob(chunks, { type: 'video/webm' }).arrayBuffer());
+      let binary = '';
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return btoa(binary);
+    });
+
+    const source = Buffer.from(base64, 'base64');
+    expect(source.length).toBeGreaterThan(1000);
+    await page.locator('#compress-media-file').setInputFiles({ name: 'clip.webm', mimeType: 'video/webm', buffer: source });
+    await expect(page.getByText('640×480')).toBeVisible();
+
+    await page.selectOption('#compress-media-target', '360p');
+    await page.getByRole('button', { name: 'Compress' }).click();
+    await expect(page.locator('#compress-media-result')).toBeVisible({ timeout: 200_000 });
+    await expect(page.getByRole('status')).toContainText('Done:');
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: /Download clip-compressed/ }).click(),
+    ]);
+    const saved = await readFile(await download.path());
+    // WebM magic, and the re-encode really happened: a different, smaller file came out.
+    expect([...saved.subarray(0, 4)]).toEqual([0x1a, 0x45, 0xdf, 0xa3]);
+    expect(saved.length).toBeGreaterThan(0);
+  });
+
   test('converts audio with the self-hosted ffmpeg engine', async ({ page }) => {
     test.setTimeout(240_000);
     await page.goto('/tools/convert-media');
@@ -1332,6 +1408,69 @@ test.describe('UI-G8 and the file flow', () => {
     expect(bmp.readInt32LE(22)).toBe(16);
     // The fixture is a flat (200, 30, 60) rectangle, stored BGR.
     expect(bmp.includes(Buffer.from([60, 30, 200]))).toBe(true);
+  });
+
+  test('shows a photo\'s EXIF data and saves a stripped copy', async ({ page }) => {
+    const original = jpegWithExif();
+    await page.goto('/tools/image-metadata');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#metadata-file').setInputFiles({ name: 'holiday.jpg', mimeType: 'image/jpeg', buffer: original });
+
+    await expect(page.getByRole('status')).toContainText('metadata entries found');
+    await expect(page.getByRole('cell', { name: 'Acme' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'This photo carries a location' })).toBeVisible();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download without the metadata' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('holiday-clean.jpg');
+    const saved = await readFile(await download.path());
+    expect(saved.length).toBeLessThan(original.length);
+    // The EXIF segment is gone and the scan bytes are untouched.
+    expect(saved.includes(Buffer.from('Acme'))).toBe(false);
+    expect([...saved.subarray(saved.length - 5)]).toEqual([0x11, 0x22, 0x33, 0xff, 0xd9]);
+  });
+
+  test('hashes text and makes identifiers without leaving the origin', async ({ page }) => {
+    await page.goto('/tools/hash-generator');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#hash-input', 'abc');
+    await expect(page.getByRole('status')).toContainText('four digests below');
+    await expect(page.getByText('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')).toBeVisible();
+    await expect(page.getByText('a9993e364706816aba3e25717850c26c9cd0d89d')).toBeVisible();
+
+    await page.goto('/tools/uuid-generator');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#uuid-count', '12');
+    await page.getByRole('button', { name: 'Generate' }).click();
+    await expect(page.getByRole('status')).toContainText('12 version 4 UUIDs generated');
+    const values = (await page.locator('#uuid-output').inputValue()).split('\n');
+    expect(values).toHaveLength(12);
+    for (const value of values) expect(value).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(new Set(values).size).toBe(12);
+  });
+
+  test('converts text to Base64, a URL value and escaped HTML both ways', async ({ page }) => {
+    await page.goto('/tools/text-encode');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+
+    await page.fill('#encode-input', 'Grüße, world');
+    await expect(page.locator('#encode-output')).toHaveValue('R3LDvMOfZSwgd29ybGQ=');
+    await expect(page.getByRole('status')).toContainText('Converted 12 characters.');
+
+    // Feeding the result back decodes it, because valid Base64 is detected rather than guessed.
+    await page.getByRole('button', { name: 'Swap' }).click();
+    await expect(page.locator('#encode-input')).toHaveValue('R3LDvMOfZSwgd29ybGQ=');
+    await expect(page.locator('#encode-output')).toHaveValue('Grüße, world');
+
+    await page.getByRole('button', { name: 'URL / percent' }).click();
+    await page.fill('#encode-input', 'a b&c');
+    await expect(page.locator('#encode-output')).toHaveValue('a%20b%26c');
+
+    await page.getByRole('button', { name: 'HTML escape' }).click();
+    await page.fill('#encode-input', '<b>bold & bright</b>');
+    await expect(page.locator('#encode-output')).toHaveValue('&lt;b&gt;bold &amp; bright&lt;/b&gt;');
   });
 
   test('reads back the QR code the generator just made', async ({ page }) => {

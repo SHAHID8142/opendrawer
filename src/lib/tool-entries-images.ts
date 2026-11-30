@@ -51,6 +51,15 @@ export const imageTools: ToolEntry[] = [
     blurb: 'Change an image format locally, with transparency kept where the format allows.',
   },
   {
+    id: 'image-metadata',
+    name: 'Photo metadata',
+    category: 'Images',
+    group: 'Inspect',
+    accent: 'images',
+    short: 'See and strip EXIF and GPS.',
+    blurb: 'Read the camera, time and location data a photo carries, then download a copy with it removed, losslessly.',
+  },
+  {
     id: 'favicon-generator',
     name: 'Favicon generator',
     category: 'Images',
