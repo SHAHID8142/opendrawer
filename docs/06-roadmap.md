@@ -5,7 +5,7 @@ documented tools — not partial ones. A tool is either live and honest about it
 not in the release.
 
 **Shipped (November 2026):** all three waves, the image and text toolkits, the audio and video
-tools, the everyday calculators, the PWA shell and the offline page. The catalogue now holds 83
+tools, the everyday calculators, the PWA shell and the offline page. The catalogue now holds 84
 tools in seven categories (documents, images, audio & video, text & data, everyday, codes and
 office files). The open work is listed at the end.
 
@@ -68,6 +68,8 @@ request, which this project never makes.
       the remaining four languages (Hindi, Bengali, Indonesian, French).
 - [ ] A screen-reader pass with a practitioner, not only automated checks (needs a person, not
       code — every automated check we can run is already in the gates).
+- [x] A code reader: QR through jsQR and the 1D formats through ZXing, both imported on demand,
+      proven by feeding the generator's own downloaded PNG back into it.
 - [x] SVG, ICO and TIFF input for the image tools: one shared decoder, an SVG sanitiser, an ICO
       directory reader that takes the largest entry, and a baseline TIFF reader (LZW, Deflate,
       PackBits, predictor 2) that refuses tiled and fax-compressed files with a reason.

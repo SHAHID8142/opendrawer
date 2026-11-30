@@ -25,4 +25,14 @@ export const codeTools: ToolEntry[] = [
     blurb:
       'Make retail and logistics barcodes — Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF-14 and Codabar — as PNG or SVG.',
   },
+  {
+    id: 'code-reader',
+    name: 'QR & barcode reader',
+    category: 'Codes',
+    group: 'Inspect',
+    accent: 'codes',
+    short: 'Read a code from a picture.',
+    blurb:
+      'Read a QR code, Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF or Codabar out of a screenshot or photo, offline.',
+  },
 ];

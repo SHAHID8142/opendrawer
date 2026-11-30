@@ -30,9 +30,11 @@
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@neslinesli93/qpdf-wasm": "^0.3.1",
     "@tesseract.js-data/eng": "^1.0.0",
+    "@zxing/library": "^0.23.0",
     "astro": "^7.4.13",
     "docx": "^9.16.2",
     "heic-decode": "^2.1.0",
+    "jsqr": "^1.4.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "pptxgenjs": "^4.0.1",
@@ -46,8 +48,6 @@
     "@playwright/test": "^1.65.1",
     "@types/heic-decode": "^2.0.1",
     "@types/node": "^26.6.6",
-    "@zxing/library": "^0.23.0",
-    "jsqr": "^1.4.0",
     "typescript": "^6.0.3",
     "xlsx": "^0.18.5"
   }

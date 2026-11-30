@@ -1334,6 +1334,25 @@ test.describe('UI-G8 and the file flow', () => {
     expect(bmp.includes(Buffer.from([60, 30, 200]))).toBe(true);
   });
 
+  test('reads back the QR code the generator just made', async ({ page }) => {
+    const payload = 'https://opendrawer.app/round-trip-check';
+    await page.goto('/tools/qr-code');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#qr-url', payload);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download PNG' }).click(),
+    ]);
+    const png = await readFile(await download.path());
+
+    await page.goto('/tools/code-reader');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#code-reader-file').setInputFiles({ name: 'code.png', mimeType: 'image/png', buffer: png });
+    await expect(page.getByRole('status')).toContainText('QR code read', { timeout: 15_000 });
+    await expect(page.locator('#code-reader-text')).toHaveValue(payload);
+    await expect(page.getByRole('status')).toContainText('looks like a web address');
+  });
+
   test('writes a TIFF the reader opens again after a browser conversion', async ({ page }) => {
     await page.goto('/tools/convert-image');
     await expect(page.locator('[data-ready="true"]')).toBeVisible();

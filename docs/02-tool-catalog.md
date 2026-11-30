@@ -3,7 +3,7 @@
 Every planned phase-1 tool, with its engine, its real limits, and its licence position.
 IDs are permanent: they become URLs and must never be renamed.
 
-**Live today:** `qr-code`, `barcode-generator`, `compare-pdf`, `whiteout`, `annotate`, `edit-text`, `pdf-to-longimage`, `html-to-pdf`, `create-pdf`, `pdf-to-markdown`, `pdf-to-word`, `scan-to-pdf`, `pdf-to-html`, `form-builder`, `inspect-pdf`, `images-to-pdf`, `text-to-pdf`, `merge-pdf`, `split-pdf`, `rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `crop-pdf`, `resize-pdf`, `n-up-pdf`, `split-by-bookmarks`, `pdf-to-image`, `page-numbers`, `watermark-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `add-text`, `date-stamp`, `stamp-pdf`, `insert-blank`, `ocr-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `edit-metadata`, `redact-pdf`, `booklet-pdf`, `attachments`, `bates-numbering`, `sign-pdf`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`, `favicon-generator`, `convert-media`, `trim-media`, `extract-audio`, `video-to-gif`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `unit-converter`, `date-calculator`, `time-zone`, `loan-calculator`, `bmi-calculator`, `tip-calculator`, `password-generator`, `json-format`, `csv-json`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`, `csv-to-xlsx`, `xlsx-to-csv`, `text-to-docx`, `docx-to-text`, `text-to-pptx`, `pptx-to-text`. 83 tools are live; the rows below that are not
+**Live today:** `qr-code`, `barcode-generator`, `compare-pdf`, `whiteout`, `annotate`, `edit-text`, `pdf-to-longimage`, `html-to-pdf`, `create-pdf`, `pdf-to-markdown`, `pdf-to-word`, `scan-to-pdf`, `pdf-to-html`, `form-builder`, `inspect-pdf`, `images-to-pdf`, `text-to-pdf`, `merge-pdf`, `split-pdf`, `rotate-pdf`, `delete-pages`, `reorder-pages`, `duplicate-pages`, `extract-pages`, `crop-pdf`, `resize-pdf`, `n-up-pdf`, `split-by-bookmarks`, `pdf-to-image`, `page-numbers`, `watermark-pdf`, `flatten-pdf`, `extract-text`, `add-image`, `add-text`, `date-stamp`, `stamp-pdf`, `insert-blank`, `ocr-pdf`, `repair-pdf`, `fill-forms`, `extract-images`, `edit-metadata`, `redact-pdf`, `booklet-pdf`, `attachments`, `bates-numbering`, `sign-pdf`, `compress-image`, `resize-image`, `crop-image`, `rotate-image`, `convert-image`, `favicon-generator`, `convert-media`, `trim-media`, `extract-audio`, `video-to-gif`, `compress-pdf`, `compress-to-size`, `protect-pdf`, `unlock-pdf`, `sanitise-pdf`, `unit-converter`, `date-calculator`, `time-zone`, `loan-calculator`, `bmi-calculator`, `tip-calculator`, `password-generator`, `json-format`, `csv-json`, `writing-check`, `text-transform`, `text-statistics`, `text-diff`, `image-to-text`, `csv-to-xlsx`, `xlsx-to-csv`, `text-to-docx`, `docx-to-text`, `text-to-pptx`, `pptx-to-text`, `code-reader`. 84 tools are live; the rows below that are not
 in this list are planned.
 
 Legend for **Reliability**: ●●● exact and predictable · ●● good, with disclosed caveats ·
@@ -151,9 +151,11 @@ it for the tab. One file per run, 100 MB ceiling; the engine runs in its own wor
 | --- | --- | --- | --- | --- |
 | `qr-code` | Links, text, Wi-Fi, contacts, email, phone, SMS, location, events | Own encoder: numeric, alphanumeric and byte modes, versions 1–40, ECI UTF-8 | ●●● | QR only (no Data Matrix, PDF417 or Aztec). No short links or scan counts. A logo is only safe while the error-correction level can repair the area it covers. |
 | `barcode-generator` | Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF-14, Codabar | Own encoders with check-digit arithmetic | ●●● | One code at a time. Check digits are calculated or verified, never guessed. Barcodes carry no error correction. |
+| `code-reader` | Read a QR code or 1D barcode out of a picture | jsQR + ZXing, both imported on demand | ●● | Still images only: no live camera. One code per picture. Blurred, glossy or steeply angled codes fail. Data Matrix, PDF417 and Aztec are not read. Nothing in the payload is opened or followed. |
 
-Both are verified the hard way: the unit tests decode the encoder's output with jsQR and ZXing, and
-the browser gate decodes the *downloaded* SVG of a Wi-Fi code and an EAN-13 label.
+All three are verified the hard way: the unit tests decode the encoders' output with jsQR and ZXing,
+the browser gate decodes the *downloaded* SVG of a Wi-Fi code and an EAN-13 label, and a separate
+gate downloads a QR PNG from the generator and feeds it straight back into the reader.
 
 ## E5. Office files
 
@@ -184,7 +186,7 @@ The readers are proven against files made by real producers — the writers are 
 
 ## Count
 
-**Live today:** 83 tools — 51 document tools, 6 image tools, 4 audio & video tools, 7 text &
-data tools, 7 everyday calculators, 2 code generators and 6 office file tools. The rows above that are not in the live
+**Live today:** 84 tools — 51 document tools, 6 image tools, 4 audio & video tools, 7 text &
+data tools, 7 everyday calculators, 3 code tools and 6 office file tools. The rows above that are not in the live
 list are planned, except `office-to-pdf`, which is deliberately not offered, and
 `split-each-page`, which is folded into `split-pdf`.

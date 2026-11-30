@@ -23,6 +23,8 @@ This file must be updated in the same commit that adds or upgrades a dependency.
 | `heic-decode` | 2.1.0 | ISC wrapper | https://github.com/catdad-experiments/heic-decode | HEIC image decoding, loaded on demand by decode-image.ts |
 | `docx` | 9.16.2 | MIT | https://github.com/dolanmiu/docx | Builds the .docx for pdf-to-word and text-to-docx; imported on demand |
 | `pptxgenjs` | 4.0.1 | MIT | https://github.com/gitbrent/PptxGenJS | Builds the .pptx for text-to-pptx; imported on demand |
+| `jsqr` | 1.4.0 | Apache-2.0 | https://github.com/cozmo/jsQR | Decodes QR codes in code-reader; imported on demand |
+| `@zxing/library` | 0.23.0 | Apache-2.0 | https://github.com/zxing-js/library | Decodes the 1D formats in code-reader; imported on demand. Its tables were also the source for the encoders' spec files |
 | `@ffmpeg/ffmpeg` | 0.12.15 | MIT | https://github.com/ffmpegwasm/ffmpeg.wasm | Worker API for media conversion; loaded on demand |
 | ffmpeg (WebAssembly build, `@ffmpeg/core`) | 0.12.10 | GPL-2.0-or-later | https://github.com/ffmpegwasm/ffmpeg.wasm | The transcoder itself, served from `/ffmpeg/`; single-threaded, unmodified |
 | libheif WASM (inside `heic-decode`) | 1.19.x | LGPL-3.0 | https://github.com/strukturag/libheif | HEIF/HEIC WASM decoder shipped prebuilt inside `heic-decode`; used unmodified |
@@ -42,8 +44,8 @@ for each pack ships beside it in `public/dictionaries/<locale>/LICENSE.txt`.
 ## Build and test tooling (not shipped to users)
 
 Astro CLI, Vite (via Astro), `@astrojs/check`, TypeScript (Apache-2.0),
-`@playwright/test` and `@axe-core/playwright` (Apache-2.0), `jsqr`, `@zxing/library` (Apache-2.0) and `xlsx`/SheetJS (Apache-2.0,
-used only by the code and workbook test decoders), `@types/node` (MIT).
+`@playwright/test` and `@axe-core/playwright` (Apache-2.0), `xlsx`/SheetJS (Apache-2.0, used only by
+the workbook tests), `@types/node` (MIT).
 The unit runner is Node's built-in `node --test`; there is no Vitest, ESLint or Prettier.
 
 | Component | Licence | Upstream | Used for |

@@ -1,0 +1,75 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/code-reader/Tool';
+
+const title = 'QR & barcode reader: decode from a picture';
+const description =
+  'Read a QR code, Code 128, Code 39, EAN, UPC, ITF or Codabar from a screenshot or photo, offline. The image is decoded in your browser and never uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — QR & barcode reader',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which code types are read?',
+    answer:
+      'QR codes, Code 128, Code 39, EAN-13, EAN-8, UPC-A, UPC-E, ITF and Codabar. That covers what the generator on this site can make, plus most retail packaging.',
+  },
+  {
+    question: 'Is my photo uploaded anywhere?',
+    answer:
+      'No. The decoder scripts load from this site once and the picture is read in this tab. You can watch the Network panel while it runs: no request leaves the origin.',
+  },
+  {
+    question: 'Why does a photo sometimes fail?',
+    answer:
+      'A decoder needs the code to stay on screen sharp enough to resolve its narrowest bar. Glare, blur, a steep angle or a code that fills less than about a third of the frame all defeat it. A screenshot or a straight-on photo works best.',
+  },
+  {
+    question: 'Does a scan mean the link is safe?',
+    answer:
+      'No. This tool only shows the text the code contains. Nothing is opened, joined or imported, so the decision about what to do with the payload stays with you.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="code-reader"
+      breadcrumbLabel="QR & barcode reader"
+      heading="QR & barcode reader"
+      lead="Choose a screenshot or photo of a code and see exactly what it contains. The picture is decoded in this tab and never leaves your device."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'It reads still pictures only. There is no live camera scan, because that needs a permission prompt and a running video feed.',
+            'One code per picture: the first one found wins, and the rest are not reported.',
+            'Blurred, glossy, tiny or steeply angled codes often fail. Cropping closer and re-shooting is faster than retrying.',
+            'Data Matrix, PDF417, Aztec and MaxiCode are not read; nor are stacked or dot-based barcodes.',
+            'A damaged code is not guessed at. If the answer looks truncated, read a better picture rather than trusting it.',
+            'Nothing is followed: links are not opened, Wi-Fi is not joined, contacts are not imported.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="code-reader" />
+      </aside>
+    </div>
+  </div>
+</Base>

@@ -1,7 +1,7 @@
 # OpenDrawer
 
 > Everyday file tools that run entirely in the visitor's browser. No upload, no account, no
-> tracking, no payment path. 83 tools across documents, images, audio & video, text & data,
+> tracking, no payment path. 84 tools across documents, images, audio & video, text & data,
 > everyday calculators, codes and office files. Static HTML, AGPL-3.0-or-later, self-hostable.
 
 ## What this site is
@@ -26,7 +26,7 @@ this origin on first use and run inside the browser. Nothing about the file is t
 - Everyday: /tools/unit-converter, /tools/date-calculator, /tools/time-zone,
   /tools/loan-calculator, /tools/bmi-calculator, /tools/tip-calculator,
   /tools/password-generator
-- Codes: /tools/qr-code, /tools/barcode-generator
+- Codes: /tools/qr-code, /tools/barcode-generator, /tools/code-reader
 - Office: /tools/csv-to-xlsx, /tools/xlsx-to-csv, /tools/text-to-docx, /tools/docx-to-text,
   /tools/text-to-pptx, /tools/pptx-to-text
 
