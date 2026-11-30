@@ -45,10 +45,12 @@ export function scaleFilter(height: number): string {
 }
 
 export function validateCompress(facts: MediaFacts, choice: CompressChoice): CompressError | null {
-  if (!Number.isFinite(facts.durationSeconds) || facts.durationSeconds <= 0) {
-    return { ok: false, message: 'That file has no readable duration, so a size target cannot be worked out.' };
-  }
   const wantsSize = facts.kind === 'video' ? choice.videoTarget === 'size' : choice.audioTarget === 'size';
+  // Only a size target needs the duration. A freshly recorded WebM often reports no duration
+  // until it has been scanned end to end, and a height target does not care.
+  if (wantsSize && (!Number.isFinite(facts.durationSeconds) || facts.durationSeconds <= 0)) {
+    return { ok: false, message: 'That file reports no duration, so a size target cannot be worked out. Choose a height or bitrate instead.' };
+  }
   if (wantsSize && (!Number.isFinite(choice.targetMb) || choice.targetMb <= 0)) {
     return { ok: false, message: 'Enter a target size in megabytes, for example 8.' };
   }

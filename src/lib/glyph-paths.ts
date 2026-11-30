@@ -66,6 +66,7 @@ export type GlyphKind =
   | 'text-encode'
   | 'image-metadata'
   | 'compress-media'
+  | 'zip-files'
   | 'hash-generator'
   | 'uuid-generator'
   | 'device'
@@ -76,6 +77,7 @@ export type GlyphKind =
   | 'wifi-off';
 
 export const GLYPH_PATHS: Record<GlyphKind, string> = {
+  'zip-files': '<path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" /><path d="M12 2v4" /><path d="M12 8v2" /><path d="M12 12v2" /><path d="M10 16h4v4h-4z" />',
   'compress-media': '<path d="M4 14h6v6" /><path d="M20 10h-6V4" /><path d="m14 10 7-7" /><path d="m3 21 7-7" />',
   'image-metadata': '<path d="M12 22h6a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v6" /><path d="M3 21v-4a2 2 0 1 1 4 0v4" /><path d="M3 17h4" /><path d="M18 8h-4" /><path d="M18 12h-4" />',
   'hash-generator': '<line x1="4" x2="20" y1="9" y2="9" /><line x1="4" x2="20" y1="15" y2="15" /><line x1="10" x2="8" y1="3" y2="21" /><line x1="16" x2="14" y1="3" y2="21" />',

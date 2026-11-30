@@ -23,7 +23,7 @@ const crcTable = (() => {
   return table;
 })();
 
-function crc32(bytes: Uint8Array): number {
+export function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff;
   for (let index = 0; index < bytes.length; index += 1) {
     crc = crcTable[(crc ^ bytes[index]!) & 0xff]! ^ (crc >>> 8);
@@ -31,7 +31,7 @@ function crc32(bytes: Uint8Array): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-function dosTimestamp(date: Date): { time: number; date: number } {
+export function dosTimestamp(date: Date): { time: number; date: number } {
   const time =
     (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
   const day = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();

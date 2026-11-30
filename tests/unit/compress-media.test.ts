@@ -41,7 +41,12 @@ test('the scale filter keeps the aspect ratio and never asks for an odd width', 
 
 test('validation refuses nonsense instead of encoding it', () => {
   assert.equal(validateCompress(video, { targetMb: 8, videoTarget: 'size', audioTarget: '128k' }), null);
-  assert.equal(validateCompress({ ...video, durationSeconds: 0 }, { targetMb: 8, videoTarget: 'size', audioTarget: '128k' })?.message, 'That file has no readable duration, so a size target cannot be worked out.');
+  assert.match(
+    validateCompress({ ...video, durationSeconds: 0 }, { targetMb: 8, videoTarget: 'size', audioTarget: '128k' })?.message ?? '',
+    /reports no duration/,
+  );
+  // A height target does not need a duration: recorded WebM files often report none.
+  assert.equal(validateCompress({ ...video, durationSeconds: 0 }, { targetMb: 8, videoTarget: '480p', audioTarget: '128k' }), null);
   assert.ok(validateCompress(video, { targetMb: 0, videoTarget: 'size', audioTarget: '128k' }));
   assert.ok(validateCompress({ ...video, durationSeconds: 600 }, { targetMb: 1, videoTarget: 'size', audioTarget: '128k' }));
   // 1080p cannot be "shrunk" to 720p twice over: asking for a taller frame is refused.

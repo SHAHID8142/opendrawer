@@ -13,6 +13,7 @@ import { readPptx } from '../src/lib/pptx-text.ts';
 import * as XLSX from 'xlsx';
 import { unzip } from '../src/lib/zip-archive.ts';
 import { decodeTiff } from '../src/lib/tiff-read.ts';
+import { writeZip } from '../src/lib/zip-write.ts';
 
 const ROUTES = ['/', '/privacy', '/es', '/ar', ...tools.map((tool) => `/tools/${tool.id}`)];
 
@@ -1240,6 +1241,46 @@ test.describe('UI-G8 and the file flow', () => {
     });
     expect(foreign, 'requests that left the origin').toEqual([]);
     void context;
+  });
+
+  test('packs files into a zip and opens one with a traversal name safely', async ({ page }) => {
+    await page.goto('/tools/zip-files');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+
+    await page.locator('#zip-files-input').setInputFiles([
+      { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('first file') },
+      { name: 'data.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') },
+    ]);
+    await page.fill('#zip-files-name', 'bundle');
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Make the .zip' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('bundle.zip');
+    await expect(page.getByRole('status')).toContainText('2 entries packed');
+
+    // A real unzip reads what the page produced.
+    const archive = new Uint8Array(await readFile(await download.path()));
+    const entries = await unzip(archive);
+    expect(entries.map((entry) => entry.name).sort()).toEqual(['data.csv', 'notes.txt']);
+    expect(new TextDecoder().decode(entries.find((entry) => entry.name === 'notes.txt')?.bytes)).toBe('first file');
+
+    // Now open an archive that tries to escape its folder, and take the file out.
+    const hostile = await writeZip([
+      { name: '../../etc/passwd', bytes: new TextEncoder().encode('root:x:0:0') },
+      { name: 'docs/report.txt', bytes: new TextEncoder().encode('quarterly') },
+    ]);
+    await page.getByRole('button', { name: 'Open an archive' }).click();
+    await page.locator('#zip-open-input').setInputFiles({ name: 'odd.zip', mimeType: 'application/zip', buffer: Buffer.from(hostile) });
+    await expect(page.getByRole('status')).toContainText('2 files');
+    await expect(page.getByText('(stored as ../../etc/passwd)')).toBeVisible();
+
+    const [saved] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('listitem').filter({ hasText: 'report.txt' }).getByRole('button', { name: 'Save this file' }).click(),
+    ]);
+    expect(saved.suggestedFilename()).toBe('report.txt');
+    expect(await readFile(await saved.path(), 'utf8')).toBe('quarterly');
   });
 
   test('compresses a recorded video down to a smaller height', async ({ page }) => {

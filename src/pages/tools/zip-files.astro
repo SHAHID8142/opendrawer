@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/zip-files/Tool';
+
+const title = 'ZIP files: make one or open one, offline';
+const description =
+  'Pack several files into a .zip, or open a zip and take files out one at a time. Everything happens in your browser; the archive is never uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — ZIP files',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Does it open password-protected zips?',
+    answer:
+      'No. Encrypted archives use AES or ZipCrypto, which this tool does not decrypt. It says so instead of producing garbage.',
+  },
+  {
+    question: 'Which compression is used?',
+    answer:
+      'Deflate, the same method every unzip tool reads. Files that are already compressed (JPEG, MP4, PDF) will not shrink much, and anything that grows is stored uncompressed instead.',
+  },
+  {
+    question: 'Why are folders flattened?',
+    answer:
+      'A browser download cannot recreate a folder tree safely, and archive entries can claim paths like ../../etc/passwd. Each file is listed by its own name, so nothing can be written outside the download folder.',
+  },
+  {
+    question: 'What is a zip bomb, and what happens to one?',
+    answer:
+      'A zip bomb is a tiny archive that unpacks to something enormous. This tool reads the directory first and refuses archives with more than 500 entries, any single file over 100 MB, or more than 200 MB in total.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="zip-files"
+      breadcrumbLabel="ZIP files"
+      heading="ZIP files"
+      lead="Pack files into one archive, or open an archive and take what you need out of it — with the directory shown before anything is unpacked."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'No encrypted archives: AES and ZipCrypto zips are refused rather than half-read.',
+            'Limits: 500 entries, 100 MB per unpacked file, 200 MB unpacked in total, and no nesting into subfolders.',
+            'Folders inside an archive are flattened to their file names, so two files with the same name get a numbered suffix.',
+            'Create mode takes individual files, not folders: a browser cannot read a directory tree safely.',
+            'No multi-part, self-extracting or 7z/rar archives — only ordinary .zip.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="zip-files" />
+      </aside>
+    </div>
+  </div>
+</Base>

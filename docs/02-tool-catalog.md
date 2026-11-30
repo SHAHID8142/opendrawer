@@ -135,6 +135,7 @@ browser gate converts a real SVG (asserting the tracker URL inside it was never 
 | `tip-calculator` | Tip, total and per-person split | Local arithmetic | ●●● | Tip on the amount you enter (tax included or not is your choice). Equal shares only. |
 | `json-format` | Format, minify and validate JSON | Local scanner + JSON.parse | ●●● | Strict JSON only (no comments, trailing commas or single quotes). One document per run, repeated keys keep the last value, 5 M characters. |
 | `csv-json` | CSV ↔ JSON conversion | Local RFC 4180 reader and writer | ●●● | CSV and JSON only, no .xlsx. Every CSV cell stays a string. Nested objects become compact JSON in one cell. 5 M characters. |
+| `zip-files` | Pack files into a .zip, or open one and save its contents | Own ZIP reader/writer (deflate via `CompressionStream`) | ●●● | No encrypted archives. 500 entries, 100 MB per file, 200 MB unpacked in total. Folders are flattened. Files only, not folder trees. |
 | `password-generator` | Random passwords | `crypto.getRandomValues` + rejection sampling | ●●● | 8–128 characters, up to 20 at once. No leak check, no storage, no clipboard guarantee. |
 
 ## E3. Audio and video
@@ -191,7 +192,7 @@ The readers are proven against files made by real producers — the writers are 
 
 ## Count
 
-**Live today:** 89 tools — 51 document tools, 7 image tools, 5 audio & video tools, 10 text &
-data tools, 7 everyday calculators, 3 code tools and 6 office file tools. The rows above that are not in the live
+**Live today:** 90 tools — 51 document tools, 7 image tools, 5 audio & video tools, 10 text &
+data tools, 8 everyday utilities, 3 code tools and 6 office file tools. The rows above that are not in the live
 list are planned, except `office-to-pdf`, which is deliberately not offered, and
 `split-each-page`, which is folded into `split-pdf`.

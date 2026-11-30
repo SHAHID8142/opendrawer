@@ -129,6 +129,15 @@ export const textTools: ToolEntry[] = [
     blurb: 'Count words, sentences and syllables, estimate reading time and compute Flesch readability locally.',
   },
   {
+    id: 'zip-files',
+    name: 'ZIP files',
+    category: 'Everyday',
+    group: 'Organise',
+    accent: 'everyday',
+    short: 'Pack files, or open a zip.',
+    blurb: 'Make a .zip from the files you choose, or open an archive and save its contents, with bomb and path-traversal protection.',
+  },
+  {
     id: 'text-encode',
     name: 'Base64 / URL encoder',
     category: 'Text & data',
