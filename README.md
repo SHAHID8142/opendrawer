@@ -7,8 +7,8 @@ Every tool runs **on the device**. Files are never uploaded, there is no account
 no payment, no file-size limit and no daily cap. Turn off the internet after the page loads and it
 keeps working.
 
-> Status: **ninety tools live** across seven categories — documents (51), images (7), audio &
-> video (5), text & data (10), everyday utilities (8), codes (3) and office files (6). Everything
+> Status: **ninety-three tools live** across seven categories — documents (51), images (8), audio &
+> video (5), text & data (12), everyday utilities (8), codes (3) and office files (6). Everything
 > below is shipped, tested and documented; the remaining ideas live in `docs/06-roadmap.md`.
 
 ---

@@ -24,6 +24,8 @@ needs-verification / rejected.
 | `heic-decode` | HEIC image decoding (lazy fallback in decode-image.ts) | ISC wrapper / LGPL-3.0 libheif WASM | approved | 2.1.0; loaded on demand only when a HEIC file needs decoding; libheif WASM provenance in the table below |
 | `docx` | building the .docx for pdf-to-word and text-to-docx | MIT | approved | 9.16.2; imported on demand inside each tool's engine, never at module top level |
 | `pptxgenjs` | building the .pptx for text-to-pptx | MIT | approved | 4.0.1; imported on demand only when someone makes slides |
+| `marked` | rendering Markdown in markdown-html | MIT | approved | 18.3.0; the output is sanitised locally before it is shown or downloaded |
+| `js-yaml` | parsing and emitting YAML in yaml-json | MIT | approved | 5.5.0; the safe schema only, so no custom types are constructed |
 | `jsqr` | decoding QR codes in code-reader | Apache-2.0 | approved | 1.4.0; imported on demand, so a visitor who never scans downloads nothing |
 | `@zxing/library` | decoding the 1D formats in code-reader | Apache-2.0 | approved | 0.23.0; same on-demand import; the encoders' spec tables were extracted from it at development time |
 | `@ffmpeg/ffmpeg` | media conversion worker API | MIT | approved | 0.12.15; the worker and core load only when a media tool runs |

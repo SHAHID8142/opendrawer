@@ -64,7 +64,10 @@ export type GlyphKind =
   | 'barcode'
   | 'code-reader'
   | 'text-encode'
+  | 'markdown-html'
+  | 'yaml-json'
   | 'image-metadata'
+  | 'image-watermark'
   | 'compress-media'
   | 'zip-files'
   | 'hash-generator'
@@ -77,6 +80,9 @@ export type GlyphKind =
   | 'wifi-off';
 
 export const GLYPH_PATHS: Record<GlyphKind, string> = {
+  'yaml-json': '<path d="m3 7 9 6 9-6" /><path d="M3 17l9-6 9 6" />',
+  'markdown-html': '<rect width="8" height="8" x="3" y="3" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /><path d="m2 21 3-3 3 3" /><path d="M2 18v-6" /><path d="M21 18v-6" />',
+  'image-watermark': '<path d="M12 22h6a2 2 0 0 0 2-2v-6" /><path d="M4 14v4a2 2 0 0 0 2 2h4" /><path d="M4 10V4a2 2 0 0 1 2-2h4" /><path d="M14 2h4a2 2 0 0 1 2 2v4" /><path d="m9 16 2-6 2 6" /><path d="M10 14h2" />',
   'zip-files': '<path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" /><path d="M12 2v4" /><path d="M12 8v2" /><path d="M12 12v2" /><path d="M10 16h4v4h-4z" />',
   'compress-media': '<path d="M4 14h6v6" /><path d="M20 10h-6V4" /><path d="m14 10 7-7" /><path d="m3 21 7-7" />',
   'image-metadata': '<path d="M12 22h6a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v6" /><path d="M3 21v-4a2 2 0 1 1 4 0v4" /><path d="M3 17h4" /><path d="M18 8h-4" /><path d="M18 12h-4" />',

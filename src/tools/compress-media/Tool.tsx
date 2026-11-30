@@ -158,6 +158,7 @@ export default function Tool() {
 
       <p className="status" role="status" aria-live="polite">
         {!file && 'No file yet. Choose a video or an audio file.'}
+        {file && facts && !busy && !out && `Ready: ${file.name}, ${formatTimecode(facts.durationSeconds)}. Choose a target and press Compress.`}
         {busy && `${progress.note}${progress.ratio === null ? '' : ` ${Math.round(progress.ratio * 100)}%`}`}
         {out && `Done: ${formatBytes(out.bytes.length)}.`}
       </p>

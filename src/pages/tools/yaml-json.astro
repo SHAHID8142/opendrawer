@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/yaml-json/Tool';
+
+const title = 'YAML to JSON and JSON to YAML converter';
+const description =
+  'Convert YAML to JSON or JSON to YAML in your browser, with the failing line named when something is wrong. Config files never leave your device.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — YAML to JSON',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Why did my YAML fail?',
+    answer:
+      'Usually a tab character, a colon with no space after it, or an inconsistent indent. The message names the line and column so you can look straight at it.',
+  },
+  {
+    question: 'Do anchors and aliases survive?',
+    answer:
+      'YAML anchors are expanded when converting to JSON, which has no equivalent. Going the other way, JSON has no shared references, so every value is written out in full and no anchors are emitted.',
+  },
+  {
+    question: 'Are comments kept?',
+    answer:
+      'No. Comments are dropped in both directions, because JSON has no comments and the YAML writer does not invent them. Keep the source file if the comments matter.',
+  },
+  {
+    question: 'Is my config file uploaded?',
+    answer:
+      'No. The converter runs in this tab, and the page makes no request that could carry it. Values such as tokens stay on your device.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="yaml-json"
+      breadcrumbLabel="YAML to JSON"
+      heading="YAML and JSON converter"
+      lead="Turn a Kubernetes manifest, a CI config or a JSON payload into the other format, with the error line named when the input is broken."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'One document per run: YAML streams separated by --- are refused.',
+            'Comments, anchors and tags do not survive a round trip; anchors are expanded instead.',
+            'No TOML, INI or .env conversion, and no JSON Schema validation.',
+            'The YAML parser follows the safe schema: custom tags are not resolved.',
+            'Documents are capped at 4 million characters.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="yaml-json" />
+      </aside>
+    </div>
+  </div>
+</Base>

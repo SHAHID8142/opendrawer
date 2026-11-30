@@ -1243,6 +1243,60 @@ test.describe('UI-G8 and the file flow', () => {
     void context;
   });
 
+  test('watermarks a picture and keeps its resolution', async ({ page }) => {
+    await page.goto('/tools/image-watermark');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    const original = makePng(200);
+    await page.locator('#watermark-file').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: original });
+    await expect(page.getByText('200×200')).toBeVisible();
+    await page.fill('#watermark-text', 'DRAFT');
+    await expect(page.locator('.qr-preview canvas')).toBeVisible();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download the watermarked picture' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('photo-watermarked.png');
+    const saved = await readFile(await download.path());
+    expect(pngSize(saved)).toEqual({ width: 200, height: 200 });
+    // The mark adds pixels, so the file cannot be byte-identical to the flat source.
+    expect(saved.equals(original)).toBe(false);
+    expect(saved.length).not.toBe(original.length);
+  });
+
+  test('converts Markdown to a self-contained HTML file without scripts', async ({ page }) => {
+    await page.goto('/tools/markdown-html');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#markdown-input', '# Notes\n\nA **bold** line with a [link](https://example.org).\n\n<script>alert(1)</script>\n');
+    await expect(page.getByRole('status')).toContainText('words converted');
+    await expect(page.locator('iframe.markdown-preview')).toBeVisible();
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download .html' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('Document.html');
+    const html = await readFile(await download.path(), 'utf8');
+    expect(html).toContain('<h1');
+    expect(html).toContain('<strong>bold</strong>');
+    expect(html).not.toContain('<script');
+    // Self-contained: no stylesheet, font or script from another origin.
+    expect(html).not.toMatch(/<(link|script)[^>]+https?:/i);
+  });
+
+  test('converts YAML to JSON and names the line when it is broken', async ({ page }) => {
+    await page.goto('/tools/yaml-json');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.fill('#yaml-input', 'service: api\nreplicas: 3\nhosts:\n  - a.example.org\n');
+    const output = page.locator('#yaml-output');
+    await expect(output).toHaveValue(/"service": "api"/);
+    await expect(output).toHaveValue(/"replicas": 3/);
+    await expect(page.getByRole('status')).toContainText('values across');
+
+    await page.fill('#yaml-input', 'a: 1\nb: [1, 2\nc: 3\n');
+    await expect(page.locator('.note--danger')).toContainText('line');
+  });
+
   test('packs files into a zip and opens one with a traversal name safely', async ({ page }) => {
     await page.goto('/tools/zip-files');
     await expect(page.locator('[data-ready="true"]')).toBeVisible();
@@ -1283,57 +1337,33 @@ test.describe('UI-G8 and the file flow', () => {
     expect(await readFile(await saved.path(), 'utf8')).toBe('quarterly');
   });
 
-  test('compresses a recorded video down to a smaller height', async ({ page }) => {
+  test('compresses an audio file and hands back an MP3', async ({ page }) => {
     test.setTimeout(240_000);
     await page.goto('/tools/compress-media');
     await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#compress-media-file').setInputFiles({ name: 'tone.wav', mimeType: 'audio/wav', buffer: makeWav() });
 
-    // Record a one-second 640×480 clip in the page itself, so the test needs no fixture file.
-    const base64 = await page.evaluate(async () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = 640;
-      canvas.height = 480;
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error('no canvas');
-      const stream = canvas.captureStream(25);
-      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8' });
-      const chunks: Blob[] = [];
-      recorder.ondataavailable = (event) => chunks.push(event.data);
-      const stopped = new Promise<void>((resolve) => {
-        recorder.onstop = () => resolve();
-      });
-      recorder.start();
-      for (let frame = 0; frame < 25; frame += 1) {
-        context.fillStyle = frame % 2 === 0 ? '#1d4ed8' : '#b91c1c';
-        context.fillRect(0, 0, 640, 480);
-        await new Promise((resolve) => setTimeout(resolve, 40));
-      }
-      recorder.stop();
-      await stopped;
-      const bytes = new Uint8Array(await new Blob(chunks, { type: 'video/webm' }).arrayBuffer());
-      let binary = '';
-      for (const byte of bytes) binary += String.fromCharCode(byte);
-      return btoa(binary);
-    });
-
-    const source = Buffer.from(base64, 'base64');
-    expect(source.length).toBeGreaterThan(1000);
-    await page.locator('#compress-media-file').setInputFiles({ name: 'clip.webm', mimeType: 'video/webm', buffer: source });
-    await expect(page.getByText('640×480')).toBeVisible();
-
-    await page.selectOption('#compress-media-target', '360p');
+    await expect(page.getByText('audio only')).toBeVisible();
+    await expect(page.getByRole('status')).toContainText('Ready: tone.wav');
+    // Audio input offers bitrates, not heights.
+    await expect(page.locator('#compress-media-target')).toContainText('96 kbps');
+    await page.selectOption('#compress-media-target', '96k');
     await page.getByRole('button', { name: 'Compress' }).click();
-    await expect(page.locator('#compress-media-result')).toBeVisible({ timeout: 200_000 });
-    await expect(page.getByRole('status')).toContainText('Done:');
+
+    // The ~31 MB encoder is fetched on this first run, so the wait is generous on purpose.
+    await expect(page.getByRole('status')).toContainText('Done:', { timeout: 200_000 });
+    // The h2 carries the id; the summary line is its sibling inside the same section.
+    await expect(page.locator('section[aria-labelledby="compress-media-result"]')).toContainText('Audio at about 96 kbps');
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: /Download clip-compressed/ }).click(),
+      page.getByRole('button', { name: /Download tone-compressed/ }).click(),
     ]);
+    expect(download.suggestedFilename()).toBe('tone-compressed.mp3');
     const saved = await readFile(await download.path());
-    // WebM magic, and the re-encode really happened: a different, smaller file came out.
-    expect([...saved.subarray(0, 4)]).toEqual([0x1a, 0x45, 0xdf, 0xa3]);
-    expect(saved.length).toBeGreaterThan(0);
+    // An MP3 starts with an ID3 tag, or straight with a frame sync (0xFF 0xE_).
+    const isMp3 = saved.subarray(0, 3).toString('latin1') === 'ID3' || (saved[0] === 0xff && ((saved[1] ?? 0) & 0xe0) === 0xe0);
+    expect(isMp3, `expected an MP3, got ${[...saved.subarray(0, 4)].join(',')}`).toBe(true);
   });
 
   test('converts audio with the self-hosted ffmpeg engine', async ({ page }) => {

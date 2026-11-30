@@ -215,3 +215,12 @@
   overflow-wrap: anywhere;
   margin: 0;
 }
+
+/* The preview is its own sandboxed document, so it needs a height to scroll inside. */
+.markdown-preview {
+  width: 100%;
+  min-height: 22rem;
+  border: var(--border-width) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}

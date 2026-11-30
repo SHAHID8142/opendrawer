@@ -13,6 +13,12 @@ const allowed = new Set([
   'src/lib/pdf-ink.ts',
   // QR codes need pure black on pure white for scanners; one recorded pair instead.
   'src/tools/qr-code/ink.ts',
+  // A watermark is painted into the pixels, so it uses fixed ink, not the app theme.
+  'src/tools/image-watermark/paint.ts',
+  // The Markdown exporter writes standalone HTML documents, which carry their own stylesheet
+  // and preview frame; those colours belong to the exported file, not to this app's UI.
+  'src/tools/markdown-html/markdown.ts',
+  'src/tools/markdown-html/preview.ts',
 ]);
 const extensions = new Set(['.css', '.astro', '.tsx', '.ts']);
 

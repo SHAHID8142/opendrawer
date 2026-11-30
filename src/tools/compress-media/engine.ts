@@ -90,8 +90,10 @@ export interface FfmpegPlan {
 export function compressPlan(facts: MediaFacts, choice: CompressChoice, extension: string): FfmpegPlan {
   if (facts.kind === 'audio') {
     const kbps = choice.audioTarget === 'size' ? audioBitrateForSize(choice.targetMb, facts.durationSeconds) : Number(choice.audioTarget.replace('k', ''));
+    // The container picks the codec here too: AAC cannot live in an .mp3 file.
+    const codec = extension === 'mp3' ? 'libmp3lame' : extension === 'webm' ? 'libopus' : 'aac';
     return {
-      outputArgs: ['-vn', '-c:a', 'aac', '-b:a', `${kbps}k`],
+      outputArgs: ['-vn', '-c:a', codec, '-b:a', `${kbps}k`],
       summary: `Audio at about ${kbps} kbps${choice.audioTarget === 'size' ? ` to land near ${choice.targetMb} MB` : ''}.`,
     };
   }

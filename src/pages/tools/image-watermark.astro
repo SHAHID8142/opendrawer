@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/image-watermark/Tool';
+
+const title = 'Add a text watermark to a picture';
+const description =
+  'Put a visible text mark on a photo — one corner or tiled across it — and download a full-resolution PNG or JPEG. Nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Image watermark',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Does this protect a photo from being reused?',
+    answer:
+      'No. It is a visible label. Anyone can crop it out or paint over it, and a determined person can remove it. If the picture must not be copied, do not publish the full-resolution file.',
+  },
+  {
+    question: 'Why does the preview look smaller than the download?',
+    answer:
+      'The preview is rendered at a reduced size so it redraws instantly while you move the sliders. The downloaded file is drawn at the original resolution, with the mark sized relative to the picture.',
+  },
+  {
+    question: 'Can I use my logo instead of text?',
+    answer:
+      'Not yet: this tool draws text only. For a logo, use the PDF stamp tool on a PDF, or add the logo in an image editor.',
+  },
+  {
+    question: 'Is the image quality reduced?',
+    answer:
+      'PNG output is lossless. JPEG is re-encoded at quality 92 and its transparent areas become white, which is the only lossy option here.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="image-watermark"
+      breadcrumbLabel="Image watermark"
+      heading="Image watermark"
+      lead="Mark a photo before you send it: type the text, place it in a corner or tile it across the picture, then download."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'A visible mark, not protection: it can be cropped or painted over, and it is not invisible DRM.',
+            'Text only. There is no logo image, font choice or rotation control.',
+            'One picture per run; no batch mode.',
+            'JPEG output flattens transparency to white and re-encodes at quality 92; PNG stays lossless.',
+            'Images up to 25 MB and 40 megapixels, the same limits as the other image tools.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="image-watermark" />
+      </aside>
+    </div>
+  </div>
+</Base>

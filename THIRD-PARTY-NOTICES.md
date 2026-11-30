@@ -23,6 +23,8 @@ This file must be updated in the same commit that adds or upgrades a dependency.
 | `heic-decode` | 2.1.0 | ISC wrapper | https://github.com/catdad-experiments/heic-decode | HEIC image decoding, loaded on demand by decode-image.ts |
 | `docx` | 9.16.2 | MIT | https://github.com/dolanmiu/docx | Builds the .docx for pdf-to-word and text-to-docx; imported on demand |
 | `pptxgenjs` | 4.0.1 | MIT | https://github.com/gitbrent/PptxGenJS | Builds the .pptx for text-to-pptx; imported on demand |
+| `marked` | 18.3.0 | MIT | https://github.com/markedjs/marked | Renders Markdown in markdown-html; the result is sanitised before use |
+| `js-yaml` | 5.5.0 | MIT | https://github.com/nodeca/js-yaml | Parses and writes YAML in yaml-json |
 | `jsqr` | 1.4.0 | Apache-2.0 | https://github.com/cozmo/jsQR | Decodes QR codes in code-reader; imported on demand |
 | `@zxing/library` | 0.23.0 | Apache-2.0 | https://github.com/zxing-js/library | Decodes the 1D formats in code-reader; imported on demand. Its tables were also the source for the encoders' spec files |
 | `@ffmpeg/ffmpeg` | 0.12.15 | MIT | https://github.com/ffmpegwasm/ffmpeg.wasm | Worker API for media conversion; loaded on demand |

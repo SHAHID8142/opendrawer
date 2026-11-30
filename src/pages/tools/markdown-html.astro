@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/markdown-html/Tool';
+
+const title = 'Markdown to HTML converter with live preview';
+const description =
+  'Turn Markdown into a single self-contained HTML file — headings, tables, code and links included — with scripts stripped. Nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Markdown to HTML',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'What is removed from the HTML?',
+    answer:
+      'Scripts, iframes, embed and object tags, event handlers such as onclick, and javascript: or data:text/html URLs. Raw HTML that is left is ordinary markup: paragraphs, lists, images and links.',
+  },
+  {
+    question: 'Does the exported page need anything else?',
+    answer:
+      'No. The styles are inlined and no font, script or stylesheet is loaded from anywhere, so the file opens the same way offline and on another computer.',
+  },
+  {
+    question: 'Which Markdown features are supported?',
+    answer:
+      'GitHub-flavoured Markdown: headings, emphasis, lists, tables, fenced code, blockquotes, task lists and autolinks. Footnotes and custom syntax extensions are not offered.',
+  },
+  {
+    question: 'Can I turn Markdown into a PDF?',
+    answer:
+      'Not in this tool. Download the HTML first, then use the HTML to PDF tool on this site, which accepts the file you just made.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="markdown-html"
+      breadcrumbLabel="Markdown to HTML"
+      heading="Markdown to HTML"
+      lead="Write or open Markdown, watch it render in a sandboxed preview, and download one self-contained .html file."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'No custom Markdown extensions, footnotes, math or diagram rendering.',
+            'It does not fetch images or resolve relative links: the output points wherever the Markdown did.',
+            'The preview is sandboxed, so it cannot run scripts — which is exactly the point, and also means no interactive HTML survives.',
+            'Documents are capped at 2 million characters, and there is one document per run.',
+            'It converts to HTML only; a PDF needs the separate HTML to PDF tool.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="markdown-html" />
+      </aside>
+    </div>
+  </div>
+</Base>

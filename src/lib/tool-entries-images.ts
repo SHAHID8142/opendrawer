@@ -51,6 +51,15 @@ export const imageTools: ToolEntry[] = [
     blurb: 'Change an image format locally, with transparency kept where the format allows.',
   },
   {
+    id: 'image-watermark',
+    name: 'Image watermark',
+    category: 'Images',
+    group: 'Edit',
+    accent: 'images',
+    short: 'Visible text mark, one corner or tiled.',
+    blurb: 'Add a visible text watermark to a photo, in a corner or tiled across it, and download a full-resolution PNG or JPEG.',
+  },
+  {
     id: 'image-metadata',
     name: 'Photo metadata',
     category: 'Images',

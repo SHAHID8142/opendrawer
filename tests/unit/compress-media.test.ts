@@ -76,6 +76,6 @@ test('the video plan uses H.264, an audio track and the chosen height', () => {
 
 test('the audio plan drops the video stream entirely', () => {
   const plan = compressPlan(audio, { targetMb: 8, videoTarget: 'size', audioTarget: '128k' }, 'mp3');
-  assert.deepEqual(plan.outputArgs, ['-vn', '-c:a', 'aac', '-b:a', '128k']);
+  assert.deepEqual(plan.outputArgs, ['-vn', '-c:a', 'libmp3lame', '-b:a', '128k']);
   assert.equal(compressPlan(audio, { targetMb: 2, videoTarget: 'size', audioTarget: 'size' }, 'm4a').summary.includes('3 MB'), false);
 });
