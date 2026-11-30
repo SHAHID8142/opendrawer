@@ -76,6 +76,7 @@ Legend for **Reliability**: ●●● exact and predictable · ●● good, with
 | `rotate-image` | Batch quarter turns and horizontal/vertical flips | Canvas | ●●● | One orientation per batch; ZIP when several succeed. 90° steps only, no free angle. No crop after rotation. JPEG drops transparency; metadata removed. 25 MB / 40 MP limits each. |
 | `convert-image` | Batch-convert any image it can decode to PNG/JPEG/WebP/BMP/ICO/TIFF | Canvas + local BMP/ICO/TIFF encoders | ●● | One format and quality per batch; ZIP when several succeed. HEIC works via the built-in decoder fallback and baseline TIFF through the local reader. No GIF or AVIF output. ICO is a 16/32/48/256 px PNG icon set; TIFF output is one uncompressed 8-bit RGB image per file. JPEG/BMP/TIFF flatten transparency; metadata removed. 25 MB / 40 MP limits each. |
 | `image-watermark` | Visible text mark, one anchor or tiled | Canvas | ●●● | A label, not protection: it can be cropped or painted over. Text only, no logo or rotation. One picture per run. JPEG flattens transparency at quality 92. |
+| `image-palette` | Dominant colours as hex, CSS or JSON | Own pixel bucketing | ●●● | Reports colour only, not fonts or layout. Samples one copy no larger than 320 px, so a tiny detail can be missed. 12 colours maximum, merged when near-identical. Transparency is composited onto white. |
 | `image-metadata` | Show EXIF/GPS and downloads a copy without it | Own JPEG/PNG segment reader | ●●● | JPEG and PNG only. Removes whole metadata segments, so pixels are untouched; WebP/HEIC/AVIF carry metadata inside the image container and are refused. Common fields only, not every maker note. |
 | `favicon-generator` | Multi-size ICO, platform PNGs, maskable icons, manifest and snippet | Canvas + local ICO/ZIP writers | ●● | Fits the source into squares without cropping or background removal. Maskable icons pad to a fixed 80% safe zone. Manifest uses the name and colours you enter. Input depends on browser codecs. 25 MB / 40 MP limits. |
 
@@ -195,7 +196,7 @@ The readers are proven against files made by real producers — the writers are 
 
 ## Count
 
-**Live today:** 93 tools — 51 document tools, 8 image tools, 5 audio & video tools, 12 text &
+**Live today:** 95 tools — 51 document tools, 9 image tools, 5 audio & video tools, 13 text &
 data tools, 8 everyday utilities, 3 code tools and 6 office file tools. The rows above that are not in the live
 list are planned, except `office-to-pdf`, which is deliberately not offered, and
 `split-each-page`, which is folded into `split-pdf`.

@@ -100,3 +100,38 @@
   border-bottom: 0;
   padding-bottom: 0;
 }
+
+.palette-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.palette-swatch {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 5rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--swatch-bg, var(--color-surface-sunken));
+  color: var(--swatch-ink, var(--color-text));
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.palette-swatch__hex {
+  font-weight: var(--weight-semibold, 600);
+}
+
+.palette-swatch__share {
+  opacity: 0.85;
+}

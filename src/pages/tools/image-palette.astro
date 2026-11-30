@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/image-palette/Tool';
+
+const title = 'Image colour palette extractor';
+const description =
+  'Pull the dominant colours out of a photo or screenshot and copy them as hex codes, CSS variables or JSON. The picture is read on your device.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Colour palette from an image',
+  applicationCategory: 'DesignApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'How are the colours chosen?',
+    answer:
+      'The picture is drawn into a small canvas, the pixels are grouped into buckets, and the fullest buckets are merged until you have the number of colours you asked for. Each colour is averaged inside its bucket, so it is a real colour from the picture rather than a random sample.',
+  },
+  {
+    question: 'Why does a small bright detail not appear?',
+    answer:
+      'Colours are ranked by how much of the picture they cover. A red traffic light in a grey street is a few pixels out of hundreds of thousands, so it only shows up if you ask for the palette to be very large — and even then the sampling may miss it.',
+  },
+  {
+    question: 'What do the percentages mean?',
+    answer:
+      'The share of the sampled pixels each colour covers. They add up to 100 percent of the sampled area, not of the file, and they are rounded, so they can be one point off.',
+  },
+  {
+    question: 'Is the image uploaded?',
+    answer:
+      'No. The reading, sampling and sorting happen in this tab, and the page makes no request that could carry the picture anywhere.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="image-palette"
+      breadcrumbLabel="Colour palette"
+      heading="Colour palette from a picture"
+      lead="Find the colours a photo or a screenshot is actually made of, then take them away as hex codes, CSS variables or a small JSON file."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'It reports colours, not fonts, spacing or a whole design system.',
+            'Sampling happens on a copy no larger than 320 px on its long edge, so a tiny detail can be missed.',
+            'At most 12 colours are listed, and near-identical ones are merged on purpose.',
+            'Transparency is composited onto white before sampling, so a cut-out logo reports its colours on white.',
+            'No eyedropper on the full-size picture and no colour-space conversion: hex is sRGB as the browser read it.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="image-palette" />
+      </aside>
+    </div>
+  </div>
+</Base>

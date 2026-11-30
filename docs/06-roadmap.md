@@ -5,7 +5,7 @@ documented tools — not partial ones. A tool is either live and honest about it
 not in the release.
 
 **Shipped (November 2026):** all three waves, the image and text toolkits, the audio and video
-tools, the everyday calculators, the PWA shell and the offline page. The catalogue now holds 93
+tools, the everyday calculators, the PWA shell and the offline page. The catalogue now holds 95
 tools in seven categories (documents, images, audio & video, text & data, everyday, codes and
 office files). The open work is listed at the end.
 
@@ -68,6 +68,8 @@ request, which this project never makes.
       the remaining four languages (Hindi, Bengali, Indonesian, French).
 - [ ] A screen-reader pass with a practitioner, not only automated checks (needs a person, not
       code — every automated check we can run is already in the gates).
+- [x] A regex tester (matches, groups, replacement preview) and a palette extractor that reads the
+dominant colours of a picture.
 - [x] Image watermarking, Markdown → HTML (`marked`, sanitised locally) and YAML ↔ JSON (`js-yaml`).
 - [x] A ZIP tool: deflate packing through `CompressionStream`, directory-first opening, per-entry
       CRC checks, and refusals for traversal names, entry-count bombs and oversized payloads.

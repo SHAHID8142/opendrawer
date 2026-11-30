@@ -1,0 +1,74 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../../layouts/Base.astro';
+import ToolHeader from '../../components/ToolHeader.astro';
+import ToolFaq from '../../components/ToolFaq.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import LimitsNote from '../../components/LimitsNote.astro';
+import Tool from '../../tools/regex-tester/Tool';
+
+const title = 'Regex tester with live matches';
+const description =
+  'Test a regular expression against your own text: every match, its line number, its captured groups and a replacement preview. Nothing is uploaded.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenDrawer — Regex tester',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any browser',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+};
+
+const faq = [
+  {
+    question: 'Which regular expression dialect is this?',
+    answer:
+      'The one built into your browser, which is JavaScript (ECMAScript) syntax. Lookbehind and named groups work in every current browser, but the atomic groups and possessive quantifiers of PCRE and Python do not exist here.',
+  },
+  {
+    question: 'What happens with a pattern that could backtrack forever?',
+    answer:
+      'The tab can freeze while the engine works. That is a property of the pattern, not of this page, so keep the text short when you write something like (a+)+ and narrow the pattern until it stops.',
+  },
+  {
+    question: 'Can I use the matches elsewhere?',
+    answer:
+      'The replace tab gives you the whole text with every match replaced, which you can copy out. Group values are shown as $1, $2 and so on, the same form you would type in a replacement string.',
+  },
+  {
+    question: 'Is the text uploaded?',
+    answer:
+      'No. Matching happens in this tab with the browser built-in engine, and the page makes no request that could carry your text anywhere.',
+  },
+];
+---
+
+<Base title={`${title} — OpenDrawer`} description={description} jsonLd={jsonLd}>
+  <div class="stack-lg">
+    <ToolHeader
+      id="regex-tester"
+      breadcrumbLabel="Regex tester"
+      heading="Regular expression tester"
+      lead="Write a pattern, paste the log line or the CSV it has to match, and see every hit with its line and its groups. Then try the replacement before you run it anywhere."
+    />
+    <div class="tool-layout">
+      <div class="tool-main stack-lg"><Tool client:load /></div>
+      <aside class="tool-aside stack">
+        <LimitsNote
+          title="What this tool cannot do"
+          items={[
+            'JavaScript syntax only: no PCRE atomic groups, possessive quantifiers or \A and \z.',
+            'A pathological pattern can freeze the tab; there is no time limit inside the engine itself.',
+            'At most 500 matches are listed, though the count keeps going.',
+            'The text is capped at 1 million characters so a paste cannot lock the page.',
+            'No saving patterns or sharing them by link.',
+          ]}
+        />
+        <ToolFaq items={faq} />
+        <RelatedTools currentId="regex-tester" />
+      </aside>
+    </div>
+  </div>
+</Base>

@@ -69,6 +69,15 @@ export const imageTools: ToolEntry[] = [
     blurb: 'Read the camera, time and location data a photo carries, then download a copy with it removed, losslessly.',
   },
   {
+    id: 'image-palette',
+    name: 'Colour palette',
+    category: 'Images',
+    group: 'Inspect',
+    accent: 'images',
+    short: 'The colours a picture is made of.',
+    blurb: 'Extract the dominant colours from a photo or screenshot and copy them as hex, CSS variables or JSON.',
+  },
+  {
     id: 'favicon-generator',
     name: 'Favicon generator',
     category: 'Images',

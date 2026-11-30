@@ -19,6 +19,10 @@ const allowed = new Set([
   // and preview frame; those colours belong to the exported file, not to this app's UI.
   'src/tools/markdown-html/markdown.ts',
   'src/tools/markdown-html/preview.ts',
+  // A swatch label must be pure black or white to read on a colour taken from a photo, and the
+  // sampler composites transparency onto white the way an image viewer does.
+  'src/tools/image-palette/palette.ts',
+  'src/tools/image-palette/sample.ts',
 ]);
 const extensions = new Set(['.css', '.astro', '.tsx', '.ts']);
 

@@ -142,7 +142,8 @@
   gap: var(--space-3);
 }
 
-.textarea--mono {
+.textarea--mono,
+.mono-input {
   font-family: var(--font-mono);
   font-size: 0.95rem;
 }

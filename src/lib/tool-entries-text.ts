@@ -165,6 +165,15 @@ export const textTools: ToolEntry[] = [
     blurb: 'Render Markdown with a sandboxed live preview and download a self-contained HTML page with scripts stripped out.',
   },
   {
+    id: 'regex-tester',
+    name: 'Regex tester',
+    category: 'Text & data',
+    group: 'Inspect',
+    accent: 'textdata',
+    short: 'Matches, groups and replacements.',
+    blurb: 'Test a regular expression against your own text, see every match with its line and groups, and preview the replacement.',
+  },
+  {
     id: 'hash-generator',
     name: 'Checksum generator',
     category: 'Text & data',

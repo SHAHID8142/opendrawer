@@ -141,6 +141,33 @@ function pngChunk(type: string, data: Buffer): Buffer {
   return Buffer.concat([length, kind, data, crc]);
 }
 
+/** A 200×200 PNG that is pure red on the left half and pure blue on the right. */
+function makeTwoTonePng(): Buffer {
+  const width = 200;
+  const height = 200;
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8;
+  header[9] = 2;
+  const rows = Array.from({ length: height }, () => {
+    const row = Buffer.alloc(1 + width * 3);
+    for (let x = 0; x < width; x += 1) {
+      const red = x < width / 2;
+      row[1 + x * 3] = red ? 0xff : 0x00;
+      row[2 + x * 3] = 0x00;
+      row[3 + x * 3] = red ? 0x00 : 0xff;
+    }
+    return row;
+  });
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk('IHDR', header),
+    pngChunk('IDAT', deflateSync(Buffer.concat(rows))),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
 /** A real 200×200 solid-colour PNG, for the image-extraction flow. */
 function makePng(size: number): Buffer {
   const header = Buffer.alloc(13);
@@ -1335,6 +1362,47 @@ test.describe('UI-G8 and the file flow', () => {
     ]);
     expect(saved.suggestedFilename()).toBe('report.txt');
     expect(await readFile(await saved.path(), 'utf8')).toBe('quarterly');
+  });
+
+  test('reads the dominant colours out of a picture', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-write']);
+    await page.goto('/tools/image-palette');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    // Two hand-built halves: red on the left, blue on the right.
+    await page.locator('#palette-file').setInputFiles({ name: 'split.png', mimeType: 'image/png', buffer: makeTwoTonePng() });
+
+    await expect(page.locator('.palette-swatch')).toHaveCount(2);
+    const swatches = await page.locator('.palette-swatch').evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        bg: getComputedStyle(node).getPropertyValue('--swatch-bg').trim(),
+        ink: getComputedStyle(node).getPropertyValue('--swatch-ink').trim(),
+      })),
+    );
+    expect(swatches.map((swatch) => swatch.bg).sort()).toEqual(['#0000ff', '#ff0000']);
+    // White ink on dark swatches, black ink on light ones.
+    for (const swatch of swatches) expect(['#000000', '#ffffff']).toContain(swatch.ink);
+
+    await page.getByRole('button', { name: 'Copy hex list' }).click();
+    await expect(page.locator('#palette-notice')).toContainText('Copied the hex list');
+  });
+
+  test('tests a regular expression and previews the replacement', async ({ page }) => {
+    await page.goto('/tools/regex-tester');
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+
+    await page.fill('#regex-pattern', '(\\d{4})-(\\d{2})-(\\d{2})');
+    await page.waitForTimeout(100);
+    // The sample text carries two dates on two lines.
+    await expect(page.locator('#regex-status')).toContainText('2 matches');
+    await expect(page.locator('tbody tr')).toHaveCount(2);
+
+    await page.getByRole('tab', { name: 'Replace' }).click();
+    await page.fill('#regex-replacement', '$3/$2/$1');
+    await expect(page.locator('#regex-replaced')).toHaveValue(/11\/05\/2024/);
+
+    // A broken pattern explains itself instead of failing silently.
+    await page.fill('#regex-pattern', '(unclosed');
+    await expect(page.locator('.note--danger')).toContainText('group');
   });
 
   test('compresses an audio file and hands back an MP3', async ({ page }) => {
