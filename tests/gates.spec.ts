@@ -1838,6 +1838,45 @@ test.describe('UI-G8 and the file flow', () => {
     await expect(page.getByRole('status')).toContainText('Found 1 issue');
   });
 
+  test('paints a white box on a page and hands back a readable PDF', async ({ page }) => {
+    const source = await PDFDocument.create();
+    source.addPage([595, 842]);
+    const bytes = Buffer.from(await source.save());
+
+    await page.goto('/tools/whiteout');
+    // A tall window, so a whole A4 preview is on screen and the drag happens where it is visible.
+    await page.setViewportSize({ width: 900, height: 1600 });
+    await expect(page.locator('[data-ready="true"]')).toBeVisible();
+    await page.locator('#whiteout-input').setInputFiles({ name: 'invoice.pdf', mimeType: 'application/pdf', buffer: bytes });
+    await expect(page.locator('.whiteout-stage canvas')).toBeVisible({ timeout: 30_000 });
+    // The canvas appears before the page is drawn, and drawing ignores pointers, so wait for it.
+    await expect(page.getByRole('status')).toContainText('Drag a box over anything to cover', { timeout: 30_000 });
+    await page.locator('.whiteout-stage').scrollIntoViewIfNeeded();
+
+    // A drag across the rendered page: real pointer events from the mouse, so the box maths runs.
+    const stage = await page.locator('.whiteout-stage canvas').boundingBox();
+    if (!stage) throw new Error('the page preview has no size');
+    await page.mouse.move(stage.x + 40, stage.y + 40);
+    await page.mouse.down();
+    await page.mouse.move(stage.x + 260, stage.y + 90, { steps: 6 });
+    await page.mouse.up();
+    await expect(page.locator('.whiteout-box')).toHaveCount(1);
+
+    await page.getByRole('button', { name: 'Paint 1 box white' }).click();
+    await expect(page.locator('#whiteout-result-heading')).toBeVisible({ timeout: 60_000 });
+    // The warning that the covered content survives is the product, not decoration.
+    await expect(page.getByRole('status')).toContainText('The content underneath is still in the file');
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download the PDF' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('invoice-whiteout.pdf');
+    const saved = await readFile(await download.path());
+    const reopened = await PDFDocument.load(saved);
+    expect(reopened.getPageCount()).toBe(1);
+  });
+
   test('imposes eight pages as four booklet spreads', async ({ page }) => {
     await page.goto('/tools/booklet-pdf');
     await expect(page.locator('[data-ready="true"]')).toBeVisible();

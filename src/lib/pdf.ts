@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Shared PDF checks used by document tools: signature sniffing and page count.
 
-import { PDFDocument } from 'pdf-lib';
-
 /** A PDF has %PDF- within its first 1024 bytes; extensions and MIME types can lie. */
 export function looksLikePdf(bytes: Uint8Array): boolean {
   const window = bytes.subarray(0, 1024);
@@ -23,6 +21,9 @@ export function looksLikePdf(bytes: Uint8Array): boolean {
 /** Page count for UI feedback; null when the file cannot be opened. */
 export async function countPdfPages(bytes: Uint8Array): Promise<number | null> {
   try {
+    // Imported here rather than at the top: pdf-lib is a heavy engine and most callers of this file
+    // only want the byte sniff, so the island should not carry it before a file is even chosen.
+    const { PDFDocument } = await import('pdf-lib');
     const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
     return pdf.getPageCount();
   } catch {
