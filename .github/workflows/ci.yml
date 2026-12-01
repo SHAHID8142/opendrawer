@@ -24,5 +24,5 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Typecheck
         run: npm run check
-      - name: Quality gates (tokens, contrast, copy, size, unit, build, UI)
+      - name: Quality gates (tokens, contrast, copy, size, unit, build, bundle, SEO, UI)
         run: npm run gates

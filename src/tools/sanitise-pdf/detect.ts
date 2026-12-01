@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Reads the hazards a PDF carries so sanitise can report exactly what it removed.
 
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
+import type { PDFArray, PDFDict, PDFDocument, PDFRawStream } from 'pdf-lib';
+
+/** The library itself, so the readers can do `instanceof` and PDFName lookups without a static import. */
+type PdfLib = typeof import('pdf-lib');
 
 export interface SanitiseFacts {
   /** JavaScript in the document: Names/JavaScript tree or an OpenAction of type /JavaScript. */
@@ -32,28 +35,28 @@ export function emptyFacts(): SanitiseFacts {
   };
 }
 
-function asDict(value: unknown): PDFDict | undefined {
-  if (value instanceof PDFDict) return value;
-  if (value instanceof PDFRawStream) return value.dict;
+function asDict(value: unknown, lib: PdfLib): PDFDict | undefined {
+  if (value instanceof lib.PDFDict) return value;
+  if (value instanceof lib.PDFRawStream) return value.dict;
   return undefined;
 }
 
-function actionType(annot: PDFDict): string | null {
-  const action = asDict(annot.lookup(PDFName.of('A')));
-  const type = action?.get(PDFName.of('S'))?.toString();
+function actionType(annot: PDFDict, lib: PdfLib): string | null {
+  const action = asDict(annot.lookup(lib.PDFName.of('A')), lib);
+  const type = action?.get(lib.PDFName.of('S'))?.toString();
   return type ?? null;
 }
 
-function countPageActions(pdf: PDFDocument, facts: SanitiseFacts): void {
+function countPageActions(pdf: PDFDocument, facts: SanitiseFacts, lib: PdfLib): void {
   for (const page of pdf.getPages()) {
     const annots = page.node.Annots();
-    if (!(annots instanceof PDFArray)) continue;
+    if (!(annots instanceof lib.PDFArray)) continue;
     for (let index = 0; index < annots.size(); index += 1) {
-      const annot = asDict(annots.lookup(index));
+      const annot = asDict(annots.lookup(index), lib);
       if (!annot) continue;
-      const type = actionType(annot);
+      const type = actionType(annot, lib);
       if (type === '/Launch' || type === '/ImportData') facts.launchActions += 1;
-      if (annot.get(PDFName.of('Subtype'))?.toString() === '/Link' && type === '/URI') {
+      if (annot.get(lib.PDFName.of('Subtype'))?.toString() === '/Link' && type === '/URI') {
         facts.externalLinks += 1;
       }
     }
@@ -61,26 +64,26 @@ function countPageActions(pdf: PDFDocument, facts: SanitiseFacts): void {
 }
 
 /** Fills the structural facts from a loaded document, pages included. */
-export function collectFacts(pdf: PDFDocument): SanitiseFacts {
+export function collectFacts(pdf: PDFDocument, lib: PdfLib): SanitiseFacts {
   const facts = emptyFacts();
   const catalog = pdf.catalog;
-  const names = asDict(catalog.lookup(PDFName.of('Names')));
-  if (names?.has(PDFName.of('JavaScript'))) facts.javascript = true;
+  const names = asDict(catalog.lookup(lib.PDFName.of('Names')), lib);
+  if (names?.has(lib.PDFName.of('JavaScript'))) facts.javascript = true;
 
-  const openAction = catalog.lookup(PDFName.of('OpenAction'));
+  const openAction = catalog.lookup(lib.PDFName.of('OpenAction'));
   if (openAction !== undefined && openAction !== null) {
     facts.openAction = true;
-    if (asDict(openAction)?.get(PDFName.of('S'))?.toString() === '/JavaScript') facts.javascript = true;
+    if (asDict(openAction, lib)?.get(lib.PDFName.of('S'))?.toString() === '/JavaScript') facts.javascript = true;
   }
 
-  const embedded = asDict(names?.lookup(PDFName.of('EmbeddedFiles')));
-  const entries = embedded?.lookup(PDFName.of('Names'));
-  if (entries instanceof PDFArray) facts.embeddedFiles = Math.floor(entries.size() / 2);
+  const embedded = asDict(names?.lookup(lib.PDFName.of('EmbeddedFiles')), lib);
+  const entries = embedded?.lookup(lib.PDFName.of('Names'));
+  if (entries instanceof lib.PDFArray) facts.embeddedFiles = Math.floor(entries.size() / 2);
 
-  const acroForm = asDict(catalog.lookup(PDFName.of('AcroForm')));
-  if (acroForm?.has(PDFName.of('XFA'))) facts.xfa = true;
+  const acroForm = asDict(catalog.lookup(lib.PDFName.of('AcroForm')), lib);
+  if (acroForm?.has(lib.PDFName.of('XFA'))) facts.xfa = true;
 
-  countPageActions(pdf, facts);
+  countPageActions(pdf, facts, lib);
 
   for (const value of [
     pdf.getTitle(),

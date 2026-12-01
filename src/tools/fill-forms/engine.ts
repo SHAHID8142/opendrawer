@@ -2,15 +2,18 @@
 // Reads and fills AcroForm fields (text, checkbox, dropdown, radio, option list), with an
 // optional flatten so the result cannot be edited again. XFA forms are refused.
 
-import {
+import type {
   PDFCheckBox,
   PDFDocument,
   PDFDropdown,
+  PDFField,
   PDFOptionList,
   PDFRadioGroup,
   PDFTextField,
-  type PDFField,
 } from 'pdf-lib';
+
+/** The library itself, handed to helpers that need its classes for `instanceof` checks. */
+type PdfLib = typeof import('pdf-lib');
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export type FieldKind = 'text' | 'checkbox' | 'dropdown' | 'radio' | 'optionlist' | 'unsupported';
@@ -56,6 +59,8 @@ async function open(input: FormInput): Promise<
   | { ok: false; code: FormErrorCode; message: string }
 > {
   if (!looksLikePdf(input.bytes)) return failure('NOT_PDF', `"${input.name}" is not a PDF file.`);
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file arrives.
+  const { PDFDocument } = await import('pdf-lib');
   try {
     const pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
     return { ok: true, pdf };
@@ -74,9 +79,9 @@ async function open(input: FormInput): Promise<
   }
 }
 
-function readField(field: PDFField): FormField {
+function readField(field: PDFField, lib: PdfLib): FormField {
   const base = { options: [] as string[], value: '', checked: false, maxLength: null as number | null };
-  if (field instanceof PDFTextField) {
+  if (field instanceof lib.PDFTextField) {
     return {
       name: field.getName(),
       kind: 'text',
@@ -85,10 +90,10 @@ function readField(field: PDFField): FormField {
       maxLength: field.getMaxLength() ?? null,
     };
   }
-  if (field instanceof PDFCheckBox) {
+  if (field instanceof lib.PDFCheckBox) {
     return { name: field.getName(), kind: 'checkbox', ...base, checked: field.isChecked() };
   }
-  if (field instanceof PDFDropdown) {
+  if (field instanceof lib.PDFDropdown) {
     return {
       name: field.getName(),
       kind: 'dropdown',
@@ -97,7 +102,7 @@ function readField(field: PDFField): FormField {
       options: field.getOptions(),
     };
   }
-  if (field instanceof PDFRadioGroup) {
+  if (field instanceof lib.PDFRadioGroup) {
     return {
       name: field.getName(),
       kind: 'radio',
@@ -106,7 +111,7 @@ function readField(field: PDFField): FormField {
       options: field.getOptions(),
     };
   }
-  if (field instanceof PDFOptionList) {
+  if (field instanceof lib.PDFOptionList) {
     return {
       name: field.getName(),
       kind: 'optionlist',
@@ -129,7 +134,8 @@ export async function inspectForm(input: FormInput): Promise<InspectResult> {
       'This is an XFA form. Open it in a desktop PDF reader, print it to a new PDF, then fill that copy.',
     );
   }
-  const fields = form.getFields().map((field) => readField(field));
+  const lib = await import('pdf-lib');
+  const fields = form.getFields().map((field) => readField(field, lib));
   const fillable = fields.filter((field) => field.kind !== 'unsupported');
   if (fillable.length === 0) {
     return failure('NO_FIELDS', 'There are no fillable form fields in this PDF.');
@@ -150,6 +156,7 @@ export async function fillForm(
   }
   const fields = form.getFields();
   if (fields.length === 0) return failure('NO_FIELDS', 'There are no form fields to fill.');
+  const lib = await import('pdf-lib');
 
   let filled = 0;
   try {
@@ -157,7 +164,7 @@ export async function fillForm(
       const name = field.getName();
       if (!(name in options.values)) continue;
       const value = options.values[name];
-      if (field instanceof PDFTextField && typeof value === 'string') {
+      if (field instanceof lib.PDFTextField && typeof value === 'string') {
         const max = field.getMaxLength() ?? null;
         if (max !== null && value.length > max) {
           return failure(
@@ -167,23 +174,23 @@ export async function fillForm(
         }
         field.setText(value);
         filled += 1;
-      } else if (field instanceof PDFCheckBox && typeof value === 'boolean') {
+      } else if (field instanceof lib.PDFCheckBox && typeof value === 'boolean') {
         if (value) field.check();
         else field.uncheck();
         filled += 1;
-      } else if (field instanceof PDFDropdown && typeof value === 'string') {
+      } else if (field instanceof lib.PDFDropdown && typeof value === 'string') {
         if (!field.getOptions().includes(value)) {
           return failure('INVALID_VALUE', `"${value}" is not an option for the field "${name}".`);
         }
         field.select(value);
         filled += 1;
-      } else if (field instanceof PDFRadioGroup && typeof value === 'string') {
+      } else if (field instanceof lib.PDFRadioGroup && typeof value === 'string') {
         if (!field.getOptions().includes(value)) {
           return failure('INVALID_VALUE', `"${value}" is not an option for the field "${name}".`);
         }
         field.select(value);
         filled += 1;
-      } else if (field instanceof PDFOptionList && typeof value === 'string') {
+      } else if (field instanceof lib.PDFOptionList && typeof value === 'string') {
         if (!field.getOptions().includes(value)) {
           return failure('INVALID_VALUE', `"${value}" is not an option for the field "${name}".`);
         }

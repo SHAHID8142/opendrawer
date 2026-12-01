@@ -3,7 +3,10 @@
 // construction (JavaScript trees, OpenAction, embedded files, XFA, metadata, bookmarks,
 // AcroForm), then strips dangerous page annotations one level at a time.
 
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFObject, PDFRawStream } from 'pdf-lib';
+import type { PDFDict, PDFDocument, PDFObject } from 'pdf-lib';
+
+/** The library itself, handed to the helpers that need its classes for `instanceof` checks. */
+type PdfLib = typeof import('pdf-lib');
 import { looksLikePdf } from '../../lib/pdf.ts';
 import { collectFacts, describeRemovals, type SanitiseFacts } from './detect.ts';
 
@@ -23,39 +26,39 @@ export type SanitiseResult =
   | { ok: true; bytes: Uint8Array; facts: SanitiseFacts; removed: string[] }
   | { ok: false; code: SanitiseErrorCode; message: string };
 
-function asDict(value: unknown): PDFDict | undefined {
-  if (value instanceof PDFDict) return value;
-  if (value instanceof PDFRawStream) return value.dict;
+function asDict(value: unknown, lib: PdfLib): PDFDict | undefined {
+  if (value instanceof lib.PDFDict) return value;
+  if (value instanceof lib.PDFRawStream) return value.dict;
   return undefined;
 }
 
-function isKept(annot: PDFDict, stripExternalLinks: boolean): boolean {
-  const action = asDict(annot.lookup(PDFName.of('A')));
-  const actionType = action?.get(PDFName.of('S'))?.toString() ?? null;
+function isKept(annot: PDFDict, stripExternalLinks: boolean, lib: PdfLib): boolean {
+  const action = asDict(annot.lookup(lib.PDFName.of('A')), lib);
+  const actionType = action?.get(lib.PDFName.of('S'))?.toString() ?? null;
   if (actionType === '/Launch' || actionType === '/ImportData') return false;
-  const subtype = annot.get(PDFName.of('Subtype'))?.toString();
+  const subtype = annot.get(lib.PDFName.of('Subtype'))?.toString();
   if (subtype === '/FileAttachment') return false;
   if (stripExternalLinks && subtype === '/Link' && actionType === '/URI') return false;
   return true;
 }
 
 /** Rewrites each page's /Annots without the entries the options refuse. */
-function stripPageAnnots(output: PDFDocument, stripExternalLinks: boolean): void {
+function stripPageAnnots(output: PDFDocument, stripExternalLinks: boolean, lib: PdfLib): void {
   for (const page of output.getPages()) {
     const annots = page.node.Annots();
-    if (!(annots instanceof PDFArray)) continue;
+    if (!(annots instanceof lib.PDFArray)) continue;
     const kept: PDFObject[] = [];
     for (let index = 0; index < annots.size(); index += 1) {
       const entry = annots.get(index);
-      const dict = asDict(annots.lookup(index));
-      if (dict && !isKept(dict, stripExternalLinks)) continue;
+      const dict = asDict(annots.lookup(index), lib);
+      if (dict && !isKept(dict, stripExternalLinks, lib)) continue;
       kept.push(entry);
     }
     if (kept.length === annots.size()) continue;
     if (kept.length === 0) {
-      page.node.delete(PDFName.of('Annots'));
+      page.node.delete(lib.PDFName.of('Annots'));
     } else {
-      page.node.set(PDFName.of('Annots'), output.context.obj(kept));
+      page.node.set(lib.PDFName.of('Annots'), output.context.obj(kept));
     }
   }
 }
@@ -67,6 +70,10 @@ export async function sanitisePdf(
   if (!looksLikePdf(input.bytes)) {
     return { ok: false, code: 'NOT_PDF', message: `"${input.name}" is not a PDF file.` };
   }
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file arrives.
+  const lib = await import('pdf-lib');
+  const { PDFDocument } = lib;
+
   let source;
   try {
     source = await PDFDocument.load(input.bytes, { updateMetadata: false });
@@ -86,7 +93,7 @@ export async function sanitisePdf(
     };
   }
 
-  const facts = collectFacts(source);
+  const facts = collectFacts(source, lib);
 
   try {
     // A fresh document carries none of the source catalog: no Names/JavaScript, no
@@ -98,7 +105,7 @@ export async function sanitisePdf(
       source.getPageIndices(),
     );
     for (const page of copied) output.addPage(page);
-    stripPageAnnots(output, options.stripExternalLinks);
+    stripPageAnnots(output, options.stripExternalLinks, lib);
     const bytes = await output.save();
     return { ok: true, bytes, facts, removed: describeRemovals(facts) };
   } catch {

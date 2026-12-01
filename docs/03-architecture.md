@@ -99,6 +99,10 @@ Techniques: route-level `import()`, `<link rel="preload">` only for the shell, `
 immutable` on hashed assets, WASM served from the same origin (never a CDN), and a visible
 "preparing the engine…" state on slow connections rather than a frozen button.
 
+`npm run gate:bundle` (UI-G12) enforces this: it walks the built script graph of every page and
+fails when the initial graph exceeds 200 KB. Today the heaviest tool page is 71 KB, so anything
+larger than that budget is a heavy engine that drifted back to a top-level import.
+
 ## Threading and memory rules
 
 - Anything over ~5 MB, or over ~50 ms of CPU, runs in a Worker.

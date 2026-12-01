@@ -2,7 +2,7 @@
 // Splits a PDF at its top-level bookmarks. Only outline entries that point straight at a page
 // are used; nested levels and named destinations are skipped and counted.
 
-import {
+import type {
   PDFArray,
   PDFDict,
   PDFDocument,
@@ -12,6 +12,9 @@ import {
   PDFRef,
   PDFString,
 } from 'pdf-lib';
+
+/** The library itself, handed to the reading helpers that need its classes for `instanceof`. */
+type PdfLib = typeof import('pdf-lib');
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export const MAX_SECTIONS = 100;
@@ -73,9 +76,9 @@ function failure<T extends SplitErrorCode>(code: T, message: string) {
   return { ok: false as const, code, message };
 }
 
-function titleOf(dict: PDFDict): string {
-  const raw = dict.get(PDFName.of('Title'));
-  if (raw instanceof PDFString || raw instanceof PDFHexString) {
+function titleOf(dict: PDFDict, lib: PdfLib): string {
+  const raw = dict.get(lib.PDFName.of('Title'));
+  if (raw instanceof lib.PDFString || raw instanceof lib.PDFHexString) {
     try {
       return raw.decodeText().trim();
     } catch {
@@ -85,30 +88,30 @@ function titleOf(dict: PDFDict): string {
   return '';
 }
 
-function destArray(dict: PDFDict, pdf: PDFDocument): PDFArray | null {
-  let raw = dict.get(PDFName.of('Dest'));
+function destArray(dict: PDFDict, pdf: PDFDocument, lib: PdfLib): PDFArray | null {
+  let raw = dict.get(lib.PDFName.of('Dest'));
   if (!raw) {
-    const action = dict.get(PDFName.of('A'));
-    if (action instanceof PDFRef) {
+    const action = dict.get(lib.PDFName.of('A'));
+    if (action instanceof lib.PDFRef) {
       const resolved = pdf.context.lookup(action);
-      if (resolved instanceof PDFDict) raw = resolved.get(PDFName.of('D'));
-    } else if (action instanceof PDFDict) {
-      raw = action.get(PDFName.of('D'));
+      if (resolved instanceof lib.PDFDict) raw = resolved.get(lib.PDFName.of('D'));
+    } else if (action instanceof lib.PDFDict) {
+      raw = action.get(lib.PDFName.of('D'));
     }
   }
   if (!raw) return null;
   const resolved = pdf.context.lookup(raw);
-  return resolved instanceof PDFArray ? resolved : null;
+  return resolved instanceof lib.PDFArray ? resolved : null;
 }
 
-function pageFor(dest: PDFArray, pages: { ref: PDFRef }[], pdf: PDFDocument): number | null {
+function pageFor(dest: PDFArray, pages: { ref: PDFRef }[], pdf: PDFDocument, lib: PdfLib): number | null {
   const first = dest.get(0);
-  const value = first instanceof PDFRef ? first : pdf.context.lookup(first);
-  if (value instanceof PDFRef) {
+  const value = first instanceof lib.PDFRef ? first : pdf.context.lookup(first);
+  if (value instanceof lib.PDFRef) {
     const index = pages.findIndex((page) => page.ref === value);
     return index >= 0 ? index + 1 : null;
   }
-  if (first instanceof PDFNumber) {
+  if (first instanceof lib.PDFNumber) {
     const number = first.asNumber();
     if (number >= 0 && number < pages.length) return number + 1;
   }
@@ -117,6 +120,8 @@ function pageFor(dest: PDFArray, pages: { ref: PDFRef }[], pdf: PDFDocument): nu
 
 async function open(input: SplitInput) {
   if (!looksLikePdf(input.bytes)) return failure('NOT_PDF', `"${input.name}" is not a PDF file.`);
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file arrives.
+  const { PDFDocument } = await import('pdf-lib');
   try {
     return {
       ok: true as const,
@@ -137,28 +142,28 @@ async function open(input: SplitInput) {
   }
 }
 
-function collect(pdf: PDFDocument): { bookmarks: Bookmark[]; skipped: number } {
+function collect(pdf: PDFDocument, lib: PdfLib): { bookmarks: Bookmark[]; skipped: number } {
   const bookmarks: Bookmark[] = [];
   let skipped = 0;
   const pages = pdf.getPages().map((page) => ({ ref: page.ref }));
 
-  const outlinesRaw = pdf.catalog.get(PDFName.of('Outlines'));
+  const outlinesRaw = pdf.catalog.get(lib.PDFName.of('Outlines'));
   if (!outlinesRaw) return { bookmarks, skipped };
   const outlines = pdf.context.lookup(outlinesRaw);
-  if (!(outlines instanceof PDFDict)) return { bookmarks, skipped };
+  if (!(outlines instanceof lib.PDFDict)) return { bookmarks, skipped };
 
-  let current: unknown = outlines.get(PDFName.of('First'));
+  let current: unknown = outlines.get(lib.PDFName.of('First'));
   let guard = 0;
   while (current && guard < 500) {
     guard += 1;
-    const dict = current instanceof PDFRef ? pdf.context.lookup(current) : current;
-    if (!(dict instanceof PDFDict)) break;
-    const title = titleOf(dict);
-    const dest = destArray(dict, pdf);
-    const page = dest ? pageFor(dest, pages, pdf) : null;
+    const dict = current instanceof lib.PDFRef ? pdf.context.lookup(current) : current;
+    if (!(dict instanceof lib.PDFDict)) break;
+    const title = titleOf(dict, lib);
+    const dest = destArray(dict, pdf, lib);
+    const page = dest ? pageFor(dest, pages, pdf, lib) : null;
     if (title !== '' && page !== null) bookmarks.push({ title, page });
     else skipped += 1;
-    current = dict.get(PDFName.of('Next'));
+    current = dict.get(lib.PDFName.of('Next'));
   }
   return { bookmarks, skipped };
 }
@@ -167,7 +172,8 @@ export async function readBookmarks(input: SplitInput): Promise<BookmarksResult>
   const opened = await open(input);
   if (!opened.ok) return opened;
   const { pdf } = opened;
-  const { bookmarks, skipped } = collect(pdf);
+  const lib = await import('pdf-lib');
+  const { bookmarks, skipped } = collect(pdf, lib);
   if (bookmarks.length === 0) {
     return failure(
       'NO_BOOKMARKS',
@@ -181,7 +187,8 @@ export async function splitByBookmarks(input: SplitInput): Promise<SplitResult> 
   const opened = await open(input);
   if (!opened.ok) return opened;
   const { pdf } = opened;
-  const { bookmarks, skipped } = collect(pdf);
+  const lib = await import('pdf-lib');
+  const { bookmarks, skipped } = collect(pdf, lib);
   const pageCount = pdf.getPageCount();
 
   if (bookmarks.length === 0) {
@@ -231,6 +238,7 @@ export async function splitByBookmarks(input: SplitInput): Promise<SplitResult> 
   const files: SectionFile[] = [];
   try {
     for (const [index, range] of ranges.entries()) {
+      const { PDFDocument } = await import('pdf-lib');
       const output = await PDFDocument.create();
       const indices = Array.from({ length: range.end - range.start + 1 }, (_, offset) => range.start - 1 + offset);
       const copied = await output.copyPages(pdf, indices);

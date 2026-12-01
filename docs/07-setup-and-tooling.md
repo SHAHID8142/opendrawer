@@ -53,8 +53,9 @@ and every commit builds and passes the gates on its own.
 | `npm run gate:contrast` | UI-G2: token contrast pairs (light theme) |
 | `npm run gate:copy` | UI-G6: hype and placeholder copy |
 | `npm run gate:size` | UI-G10: source files under 300 lines |
+| `npm run gate:bundle` | UI-G12: no page's initial script graph exceeds 200 KB (heavy engines must stay behind `await import()`) |
 | `npm run test:unit` | `node:test` engine suite, no DOM |
-| `npm run gates` | Token, contrast, copy, size, unit tests, build, then the Playwright UI gates |
+| `npm run gates` | Token, contrast, copy, size, unit tests, build, bundle, SEO, then the Playwright UI gates |
 
 `public/sw.js` is a hand-written offline service worker. Navigations come from the cached copy
 first and are refreshed in the background, so a page you have already opened keeps working with
@@ -65,7 +66,7 @@ procedure. The Playwright gate `still makes a QR code with the network switched 
 offline path end to end.
 
 Current routes: `/`, `/privacy`, `/offline`, plus one page per tool in
-`docs/02-tool-catalog.md` — 83 tools today. `docs/10-scope-and-taxonomy.md` defines the
+`docs/02-tool-catalog.md` — 95 tools today. `docs/10-scope-and-taxonomy.md` defines the
 categories, and `AGENTS.md` §3 defines the `src/tools/<id>/` contract for the next one.
 
 Three rules that matter more than speed:
