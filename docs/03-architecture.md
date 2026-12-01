@@ -84,7 +84,7 @@ Nothing heavy loads on the home page.
 | Asset | Approx. size | When loaded |
 | --- | --- | --- |
 | App shell (HTML+CSS+JS, gzip) | target ≤ 150 KB | immediately |
-| pdf-lib | a few hundred KB | with the island of tools that need it |
+| pdf-lib | ~450 KB parsed | the moment a tool first needs to parse or write a file, via `await import()` |
 | PDF.js + worker | ~1 MB | first render/extract tool, via route-level `import()` |
 | qpdf WASM | ~1.3 MB (12.2.0) | protect/unlock/repair/optimise, in a module worker |
 | Tesseract core + English model | ~3 MB + ~15 MB | OCR tools only, self-hosted from `/ocr/` |

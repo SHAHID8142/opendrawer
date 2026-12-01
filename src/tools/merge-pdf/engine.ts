@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Merges several PDFs into one. Pure pdf-lib, no DOM: pages are copied, not re-rendered.
 
-import { PDFDocument } from 'pdf-lib';
 
 export interface MergeInput {
   name: string;
@@ -47,6 +46,8 @@ function isPdf(bytes: Uint8Array): boolean {
 }
 
 export async function mergePdfs(files: MergeInput[]): Promise<MergeResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and nobody needs pdf-lib until files are chosen.
+  const { PDFDocument } = await import('pdf-lib');
   if (files.length === 0) {
     return failure('EMPTY', 'Choose at least two PDFs to merge.');
   }

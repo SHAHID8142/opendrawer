@@ -2,7 +2,6 @@
 // Saddle-stitch imposition: page pairs are placed on A4 landscape so a stack printed
 // double-sided and folded becomes a booklet. A4 landscape only, no crop marks.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export const A4_LANDSCAPE = { width: 841.89, height: 595.28 };
@@ -67,6 +66,8 @@ export async function bookletPdf(input: BookletInput): Promise<BookletResult> {
 
   let source;
   try {
+    // Loaded on use: pdf-lib is half a megabyte and nobody needs it until a file is chosen.
+    const { PDFDocument } = await import('pdf-lib');
     source = await PDFDocument.load(input.bytes, { updateMetadata: false });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';
@@ -97,6 +98,7 @@ export async function bookletPdf(input: BookletInput): Promise<BookletResult> {
   }
 
   try {
+    const { PDFDocument } = await import('pdf-lib');
     const output = await PDFDocument.create();
     const pairs = bookletOrder(pageCount);
     const cellWidth = A4_LANDSCAPE.width / 2 - MARGIN - GUTTER / 2;

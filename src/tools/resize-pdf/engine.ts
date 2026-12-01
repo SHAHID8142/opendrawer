@@ -2,7 +2,6 @@
 // Puts every page on a chosen paper size by embedding the original page and scaling it to fit.
 // Links, annotations and form fields do not survive the rebuild, so the UI says so.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export type PaperSize = 'a4' | 'letter' | 'a5';
@@ -36,6 +35,8 @@ function failure(code: ResizeErrorCode, message: string): ResizeResult {
 }
 
 export async function resizePdf(input: ResizeInput, target: PaperSize): Promise<ResizeResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+  const { PDFDocument } = await import('pdf-lib');
   if (!looksLikePdf(input.bytes)) {
     return failure('NOT_PDF', `"${input.name}" is not a PDF file.`);
   }

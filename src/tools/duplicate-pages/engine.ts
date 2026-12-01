@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Duplicates chosen PDF pages in place by copying the page sequence with repeats after each pick.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export interface DuplicateInput {
@@ -34,6 +33,8 @@ export async function duplicatePdf(
   input: DuplicateInput,
   selections: number[],
 ): Promise<DuplicateResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and nobody needs pdf-lib until a file is chosen.
+  const { PDFDocument } = await import('pdf-lib');
   if (selections.length === 0) {
     return failure('EMPTY', 'Choose at least one page to duplicate.');
   }

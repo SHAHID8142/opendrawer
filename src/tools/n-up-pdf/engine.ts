@@ -2,7 +2,6 @@
 // Places several source pages on one A4 sheet. Content is scaled to fit each cell and centred;
 // annotations, forms and links do not survive because every page is embedded anew.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export type PerSheet = 2 | 4 | 6 | 9;
@@ -65,6 +64,8 @@ export function cellsFor(perSheet: PerSheet, width: number, height: number, marg
 }
 
 export async function nUpPdf(input: NUpInput, perSheet: PerSheet): Promise<NUpResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and nobody needs pdf-lib until a file is chosen.
+  const { PDFDocument } = await import('pdf-lib');
   if (!looksLikePdf(input.bytes)) {
     return { ok: false, code: 'NOT_PDF', message: `"${input.name}" is not a PDF file.` };
   }

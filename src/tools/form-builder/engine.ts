@@ -2,7 +2,6 @@
 // Builds a brand-new PDF with a fillable AcroForm: text fields, checkboxes and dropdowns,
 // stacked down the first page. Calculations and XFA are out of scope, and the UI says so.
 
-import { grayscale, PDFDocument, StandardFonts } from 'pdf-lib';
 
 export interface FormFieldSpec {
   /** The label and internal field name: Latin letters, digits, spaces, dashes. */
@@ -65,6 +64,8 @@ export async function buildFormPdf(
   _input: FormBuilderFileInput,
   options: FormBuilderOptions,
 ): Promise<FormBuilderResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+  const { grayscale, PDFDocument, StandardFonts } = await import('pdf-lib');
   if (options.fields.length === 0) {
     return failure('EMPTY', 'Add at least one field to the form.');
   }

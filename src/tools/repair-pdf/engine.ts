@@ -2,7 +2,6 @@
 // Rebuilds a damaged PDF through qpdf. It recovers structure and streams, not missing pages or
 // content that was never saved, and the UI says exactly that.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 import { runQpdf } from '../../lib/qpdf.ts';
 
@@ -36,6 +35,9 @@ export async function repairPdf(input: RepairInput): Promise<RepairResult> {
   }
 
   try {
+    // Loaded on use: pdf-lib is half a megabyte and repair does not know yet whether the file
+    // is even a PDF.
+    const { PDFDocument } = await import('pdf-lib');
     await PDFDocument.load(input.bytes, { updateMetadata: false });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';
@@ -59,6 +61,7 @@ export async function repairPdf(input: RepairInput): Promise<RepairResult> {
   }
 
   try {
+    const { PDFDocument } = await import('pdf-lib');
     const pdf = await PDFDocument.load(outcome.bytes, { updateMetadata: false });
     return {
       ok: true,

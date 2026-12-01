@@ -2,7 +2,6 @@
 // Reads and writes the PDF information dictionary (title, author, subject, keywords). XMP
 // metadata written by the producer can still exist elsewhere, which the UI states.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export interface MetadataFields {
@@ -66,6 +65,8 @@ function failure<T extends MetadataErrorCode>(code: T, message: string) {
 async function open(input: MetadataInput) {
   if (!looksLikePdf(input.bytes)) return failure('NOT_PDF', `"${input.name}" is not a PDF file.`);
   try {
+    // Loaded on use: pdf-lib is half a megabyte and nothing needs it until a file arrives.
+    const { PDFDocument } = await import('pdf-lib');
     return { ok: true as const, pdf: await PDFDocument.load(input.bytes, { updateMetadata: false }) };
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';

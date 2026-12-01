@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Extracts chosen pages into a new PDF, in the order they were selected.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export interface ExtractInput {
@@ -29,6 +28,8 @@ export async function extractPdfPages(
   input: ExtractInput,
   pages: number[],
 ): Promise<ExtractResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and nobody needs pdf-lib until a file is chosen.
+  const { PDFDocument } = await import('pdf-lib');
   if (pages.length === 0) {
     return failure('EMPTY', 'Choose at least one page to keep.');
   }

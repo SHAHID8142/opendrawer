@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Reorders PDF pages by copying them in the requested sequence. Nothing is rendered.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export interface ReorderInput {
@@ -29,6 +28,8 @@ export async function reorderPdf(
   input: ReorderInput,
   order: number[],
 ): Promise<ReorderResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+  const { PDFDocument } = await import('pdf-lib');
   if (order.length === 0) {
     return failure('EMPTY', 'The new page order is empty.');
   }

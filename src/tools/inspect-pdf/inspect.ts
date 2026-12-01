@@ -1,20 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Pure structural PDF inspector: checks metadata, scripts, embedded files, forms, and page sizes.
-import { PDFDocument, PDFName } from 'pdf-lib';
+import type { PDFDocument } from 'pdf-lib';
 import { formatBytes } from '../../lib/format.ts';
-import {
-  buildPrivacyFlags,
-  countEmbeddedFiles,
-  countEndOfFileMarkers,
-  decodeHeader,
-  dictionary,
-  hasJavaScript,
-  isoDate,
-  pageFeatures,
-  type FlagSeverity,
-  type MetadataSummary,
-  type PrivacyFlag,
-} from './pdf-features.ts';
+import type { FlagSeverity, MetadataSummary, PrivacyFlag } from './pdf-features.ts';
 
 export type { FlagSeverity, PrivacyFlag };
 
@@ -59,7 +47,11 @@ export async function inspectPdf(file: File): Promise<InspectResult> {
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const header = decodeHeader(bytes);
+  // Loaded on use: neither the readers nor pdf-lib are needed to show the page.
+  const features = await import('./pdf-features.ts');
+  const { PDFDocument, PDFName } = await import('pdf-lib');
+
+  const header = features.decodeHeader(bytes);
   if (header.version === null) {
     throw new Error(
       'This file does not start with a PDF header, so it is not a PDF. It may be a renamed image or a damaged download.',
@@ -97,20 +89,20 @@ export async function inspectPdf(file: File): Promise<InspectResult> {
       height: Math.round(size.height * 100) / 100,
       rotation: page.getRotation().angle,
     });
-    const features = pageFeatures(page);
-    fonts += features.fonts;
-    images += features.images;
-    annotations += features.annotations;
-    signatures += features.signatures;
+    const facts = features.pageFeatures(page);
+    fonts += facts.fonts;
+    images += facts.images;
+    annotations += facts.annotations;
+    signatures += facts.signatures;
   }
 
   const catalog = doc.catalog;
-  const names = dictionary(catalog.lookup(PDFName.of('Names')));
-  const acroForm = dictionary(catalog.lookup(PDFName.of('AcroForm')));
+  const names = features.dictionary(catalog.lookup(PDFName.of('Names')));
+  const acroForm = features.dictionary(catalog.lookup(PDFName.of('AcroForm')));
   const xfa = acroForm ? acroForm.has(PDFName.of('XFA')) : false;
-  const javascript = hasJavaScript(catalog);
-  const attachments = countEmbeddedFiles(names);
-  const incrementalSaves = countEndOfFileMarkers(bytes);
+  const javascript = features.hasJavaScript(catalog);
+  const attachments = features.countEmbeddedFiles(names);
+  const incrementalSaves = features.countEndOfFileMarkers(bytes);
 
   const metadata: MetadataSummary = {
     title: doc.getTitle(),
@@ -118,12 +110,12 @@ export async function inspectPdf(file: File): Promise<InspectResult> {
     subject: doc.getSubject(),
     creator: doc.getCreator(),
     producer: doc.getProducer(),
-    created: isoDate(doc.getCreationDate()),
-    modified: isoDate(doc.getModificationDate()),
+    created: features.isoDate(doc.getCreationDate()),
+    modified: features.isoDate(doc.getModificationDate()),
   };
 
   const uniqueSizes = new Set(pageSizes.map((size) => `${size.width}x${size.height}`));
-  const flags = buildPrivacyFlags(metadata, {
+  const flags = features.buildPrivacyFlags(metadata, {
     incrementalSaves,
     javascript,
     attachments,

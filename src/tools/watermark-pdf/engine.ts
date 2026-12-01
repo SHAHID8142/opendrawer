@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Stamps a text watermark on every page. Adds a text layer; the page content is untouched.
 
-import { degrees, PDFDocument, StandardFonts } from 'pdf-lib';
 import { PDF_WATERMARK_INK } from '../../lib/pdf-ink.ts';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
@@ -41,6 +40,8 @@ export async function watermarkPdf(
   input: WatermarkInput,
   options: WatermarkOptions,
 ): Promise<WatermarkResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+  const { degrees, PDFDocument, StandardFonts } = await import('pdf-lib');
   const text = options.text.trim();
   if (text.length === 0) {
     return failure('INVALID_OPTIONS', 'Type the watermark text first.');

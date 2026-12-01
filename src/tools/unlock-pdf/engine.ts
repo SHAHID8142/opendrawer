@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Removes a password the user already knows, using qpdf --decrypt. No cracking, no guessing.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 import { runQpdf } from '../../lib/qpdf.ts';
 
@@ -32,6 +31,8 @@ export type UnlockResult =
   | { ok: false; code: UnlockErrorCode; message: string };
 
 export async function unlockPdf(input: UnlockInput, password: string): Promise<UnlockResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+  const { PDFDocument } = await import('pdf-lib');
   if (!looksLikePdf(input.bytes)) {
     return { ok: false, code: 'NOT_PDF', message: `"${input.name}" is not a PDF file.` };
   }

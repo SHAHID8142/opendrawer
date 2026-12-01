@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Deletes chosen pages by copying the survivors into a new PDF. Lossless for the kept pages.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export interface DeleteInput {
@@ -27,6 +26,8 @@ function failure(code: DeleteErrorCode, message: string): DeleteResult {
 }
 
 export async function deletePdfPages(input: DeleteInput, pages: number[]): Promise<DeleteResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and nobody needs pdf-lib until a file is chosen.
+  const { PDFDocument } = await import('pdf-lib');
   if (pages.length === 0) {
     return failure('EMPTY', 'Choose at least one page to remove.');
   }

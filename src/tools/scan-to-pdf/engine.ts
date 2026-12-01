@@ -2,7 +2,6 @@
 // Browser cleanup for scanned photos: rotation, grayscale and contrast on a canvas, then
 // one JPEG per page into a PDF. No perspective correction and no deskew — the UI says so.
 
-import { PDFDocument } from 'pdf-lib';
 import { bytesToBlob } from '../../lib/blob.ts';
 
 export interface ScanImage {
@@ -56,6 +55,8 @@ export async function buildScanPdf(
   options: ScanOptions,
   onProgress: (done: number, total: number) => void,
 ): Promise<ScanResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+  const { PDFDocument } = await import('pdf-lib');
   if (images.length === 0) {
     return failure('EMPTY', 'Choose at least one photo of a page.');
   }

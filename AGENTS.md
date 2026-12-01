@@ -93,8 +93,9 @@ Rules:
 
 - Pure engine modules must be runnable in Node (for `node --test`); no DOM access there.
   Browser-only rendering code sits behind functions that Node tests never reach.
-- Never load a heavy engine at module top level. pdfjs-dist and tesseract load via
-  `await import()` inside functions; pdf-lib rides with the tool island.
+- Never load a heavy engine at module top level. pdfjs-dist, tesseract and pdf-lib load via
+  `await import()` inside the function that first needs them, so a tool page costs nothing
+  until a file is chosen.
 - Any tool touching more than ~5 MB of data must run in a Worker, or carry explicit page and
   pixel caps on its main-thread path until it does.
 - Release decoded buffers explicitly (`canvas.width = 0`, drop references) and process one page

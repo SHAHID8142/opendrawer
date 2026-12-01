@@ -2,7 +2,6 @@
 // Turns plain text or simple Markdown into a paginated PDF with the built-in fonts.
 // Basic layout only: headings, bullets, paragraphs — the UI states the limits up front.
 
-import { grayscale, PDFDocument, StandardFonts } from 'pdf-lib';
 import {
   LEADING,
   MARGIN_PT,
@@ -34,6 +33,8 @@ function failure(code: TextToPdfErrorCode, message: string): TextToPdfResult {
 }
 
 export async function textToPdf(input: TextToPdfInput): Promise<TextToPdfResult> {
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+  const { grayscale, PDFDocument, StandardFonts } = await import('pdf-lib');
   const text = input.text.replace(/\t/g, '  ');
   if (text.trim().length === 0) {
     return failure('EMPTY', 'Type or paste some text first.');
