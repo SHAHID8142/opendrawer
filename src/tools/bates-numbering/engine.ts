@@ -2,7 +2,6 @@
 // Bates numbering: one sequential label on every page, composed from prefix, padded
 // number and suffix. Drawn with the shared geometry so placement cannot drift.
 
-import { grayscale, PDFDocument, StandardFonts } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 import {
   MAX_STAMP_MARGIN_MM,
@@ -106,6 +105,9 @@ export async function addBatesNumbers(
   if (!looksLikePdf(input.bytes)) {
     return failure('NOT_PDF', `"${input.name}" is not a PDF file.`);
   }
+
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+  const { grayscale, PDFDocument, StandardFonts } = await import('pdf-lib');
 
   let pdf;
   try {

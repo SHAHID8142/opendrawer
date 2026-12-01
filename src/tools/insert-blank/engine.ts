@@ -2,7 +2,6 @@
 // Inserts blank pages that match the size of the page they sit next to, so the blanks
 // never change how the rest of the document prints.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export interface InsertBlankFileInput {
@@ -50,6 +49,9 @@ export async function insertBlankPages(
 
   let pdf;
   try {
+    // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+        const { PDFDocument } = await import('pdf-lib');
+
     pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';

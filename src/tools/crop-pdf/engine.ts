@@ -2,7 +2,6 @@
 // Crops pages by shrinking the CropBox. The content outside it stays in the file, so this is
 // framing, not redaction — the UI must say so.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export interface CropInput {
@@ -55,6 +54,9 @@ export async function cropPdf(
 
   let pdf;
   try {
+    // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+        const { PDFDocument } = await import('pdf-lib');
+
     pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';

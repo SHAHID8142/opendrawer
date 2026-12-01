@@ -2,7 +2,6 @@
 // Hits a target file size: lossless rebuild first, then progressively coarser rasterised
 // rebuilds run in a worker (OffscreenCanvas), so the tab never renders a page itself.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 import { runQpdf } from '../../lib/qpdf.ts';
 import { fitsTarget, keepSmaller } from './planner.ts';
@@ -55,6 +54,9 @@ export async function compressToSize(
   }
   let pdf;
   try {
+    // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+        const { PDFDocument } = await import('pdf-lib');
+
     pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';

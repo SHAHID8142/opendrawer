@@ -3,7 +3,6 @@
 // It does not render appearance streams that are missing, so a form that relies on the viewer
 // to draw its values may flatten to blank fields; the UI states this.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export interface FlattenInput {
@@ -34,6 +33,9 @@ export async function flattenPdf(input: FlattenInput): Promise<FlattenResult> {
 
   let pdf;
   try {
+    // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+        const { PDFDocument } = await import('pdf-lib');
+
     pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';

@@ -2,7 +2,6 @@
 // Adds an AES-256 password with qpdf. The password is the only recovery route, which the UI
 // states plainly; there is no server, no key escrow and no password hint.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 import { runQpdf } from '../../lib/qpdf.ts';
 
@@ -58,6 +57,9 @@ export async function protectPdf(
 
   let pages = 0;
   try {
+    // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+        const { PDFDocument } = await import('pdf-lib');
+
     const pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
     pages = pdf.getPageCount();
   } catch (cause) {

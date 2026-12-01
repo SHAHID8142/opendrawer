@@ -2,7 +2,6 @@
 // Splits one PDF into several documents. Pages are copied, never re-rendered, so quality
 // and selectable text survive the split.
 
-import { PDFDocument } from 'pdf-lib';
 import type { PageGroup } from '../../lib/page-range';
 
 export interface SplitInput {
@@ -67,6 +66,8 @@ function outputName(name: string, group: PageGroup): string {
 }
 
 export async function countPdfPages(bytes: Uint8Array): Promise<number | null> {
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file arrives.
+  const { PDFDocument } = await import('pdf-lib');
   try {
     const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
     return pdf.getPageCount();
@@ -82,6 +83,8 @@ export async function splitPdf(input: SplitInput, groups: PageGroup[]): Promise<
   if (!isPdf(input.bytes)) {
     return failure('NOT_PDF', `"${input.name}" is not a PDF file.`);
   }
+
+  const { PDFDocument } = await import('pdf-lib');
 
   let source;
   try {

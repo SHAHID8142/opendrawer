@@ -2,7 +2,6 @@
 // Stamps a PNG or JPEG onto chosen pages. The image is a new layer: it covers what is under it
 // and can be removed again, so the UI never calls this redaction.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 import { placeImage, type Placement } from '../../lib/image-place.ts';
 
@@ -97,6 +96,9 @@ export async function addImageToPdf(
 
   let pdf;
   try {
+    // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+        const { PDFDocument } = await import('pdf-lib');
+
     pdf = await PDFDocument.load(pdfInput.bytes, { updateMetadata: false });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';

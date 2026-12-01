@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Stamps page numbers onto a PDF. Adds a thin text layer; it does not re-render the pages.
 
-import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
-import { PDF_INK } from '../../lib/pdf-ink.ts';
+import type { Color, PDFDocument, PDFFont, PDFPage, StandardFonts } from 'pdf-lib';
+import { PDF_INK_CHANNELS } from '../../lib/pdf-ink.ts';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export type NumberPosition =
@@ -63,7 +63,15 @@ function label(format: NumberFormat, number: number, total: number): string {
   return `Page ${number} of ${total}`;
 }
 
-function place(page: PDFPage, text: string, font: PDFFont, size: number, position: NumberPosition) {
+function place(
+  page: PDFPage,
+  text: string,
+  font: PDFFont,
+  size: number,
+  position: NumberPosition,
+  // Passed in because the ink needs pdf-lib's pdfRgb(), which is only loaded on use.
+  color: Color,
+) {
   const width = font.widthOfTextAtSize(text, size);
   const { width: pageWidth, height: pageHeight } = page.getSize();
   const align = position.split('-')[1];
@@ -71,7 +79,7 @@ function place(page: PDFPage, text: string, font: PDFFont, size: number, positio
   const x =
     align === 'left' ? MARGIN_PT : align === 'right' ? pageWidth - MARGIN_PT - width : (pageWidth - width) / 2;
   const y = top ? pageHeight - MARGIN_PT : MARGIN_PT - size * 0.35;
-  page.drawText(text, { x, y, size, font, color: PDF_INK });
+  page.drawText(text, { x, y, size, font, color });
 }
 
 export async function addPageNumbers(
@@ -91,6 +99,10 @@ export async function addPageNumbers(
   if (!looksLikePdf(input.bytes)) {
     return failure('NOT_PDF', `"${input.name}" is not a PDF file.`);
   }
+
+  // Loaded on use: pdf-lib is half a megabyte and no page needs it before a file arrives.
+  const { PDFDocument, StandardFonts, rgb: pdfRgb } = await import('pdf-lib');
+  const ink = pdfRgb(...PDF_INK_CHANNELS);
 
   let pdf;
   try {
@@ -124,7 +136,7 @@ export async function addPageNumbers(
       const number = options.start + (index - firstIndex);
       const page = pages[index];
       if (!page) continue;
-      place(page, label(options.format, number, lastNumber), font, size, options.position);
+      place(page, label(options.format, number, lastNumber), font, size, options.position, ink);
     }
     return { ok: true, bytes: await pdf.save(), numbered: totalNumbered };
   } catch {

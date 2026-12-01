@@ -2,7 +2,6 @@
 // Creates a brand-new PDF of blank or lightly labelled pages in A4 or US Letter.
 // v1 keeps the promise small: count, size, optional title on page one.
 
-import { PDFDocument, StandardFonts, grayscale } from 'pdf-lib';
 
 export interface CreatePdfOptions {
   pageCount: number;
@@ -60,6 +59,9 @@ export async function createPdfDocument(
   }
 
   try {
+    // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+        const { PDFDocument, StandardFonts, grayscale } = await import('pdf-lib');
+
     const pdf = await PDFDocument.create();
     for (let index = 0; index < options.pageCount; index += 1) {
       pdf.addPage([size.width, size.height]);

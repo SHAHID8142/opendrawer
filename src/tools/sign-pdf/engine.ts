@@ -2,7 +2,7 @@
 // sign-pdf: places a signature image or types a name on chosen pages. Neither is a
 // certified electronic signature — the UI must say so on every result.
 
-import { PDFDocument, StandardFonts, grayscale } from 'pdf-lib';
+import type { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 import { placeImage, type Placement } from '../../lib/image-place.ts';
 import { MM_TO_PT } from '../add-image/engine.ts';
@@ -86,6 +86,7 @@ async function loadPdfForSigning(
   if (!looksLikePdf(input.bytes)) {
     return { ok: false, result: failure('NOT_PDF', `"${input.name}" is not a PDF file.`) };
   }
+  const { PDFDocument } = await import('pdf-lib');
   try {
     const pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
     return { ok: true, pdf };
@@ -203,6 +204,7 @@ export async function typeSignatureName(
   const bounds = pageBoundsError(pdf, options.pages);
   if (bounds) return bounds;
 
+  const { StandardFonts, grayscale } = await import('pdf-lib');
   try {
     const font = await pdf.embedFont(StandardFonts.Helvetica);
     for (const pageNumber of [...new Set(options.pages)]) {

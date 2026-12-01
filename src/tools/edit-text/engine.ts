@@ -3,7 +3,6 @@
 // replacement in matched-size Helvetica at the same baseline. Font matching is approximate
 // and non-white page backgrounds show the patch — the UI says both up front.
 
-import { PDFDocument, StandardFonts, grayscale } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 import { fitReplacement } from './layout.ts';
 
@@ -57,6 +56,9 @@ export async function editPdfLine(
   if (!looksLikePdf(input.bytes)) {
     return failure('NOT_PDF', `"${input.name}" is not a PDF file.`);
   }
+
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+  const { PDFDocument, StandardFonts, grayscale } = await import('pdf-lib');
 
   let pdf;
   try {

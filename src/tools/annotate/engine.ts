@@ -3,9 +3,8 @@
 // v1 draws marks as page content — they are not removable annotation objects, and there
 // are no sticky notes yet. The UI states both limits.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
-import { PDF_HIGHLIGHT_INK, PDF_MARK_RED } from '../../lib/pdf-ink.ts';
+import { PDF_HIGHLIGHT_CHANNELS, PDF_MARK_RED_CHANNELS } from '../../lib/pdf-ink.ts';
 
 export interface AnnotateFileInput {
   name: string;
@@ -45,14 +44,6 @@ export type AnnotateResult =
 /** A drag smaller than this many canvas pixels is treated as a click, not a mark. */
 export const MIN_RECT = 3;
 
-
-/** Mark colours, recorded with the other PDF inks in lib/pdf-ink.ts. */
-export const MARK_COLORS = {
-  highlight: PDF_HIGHLIGHT_INK,
-  strike: PDF_MARK_RED,
-  underline: PDF_MARK_RED,
-} as const;
-
 function failure(code: AnnotateErrorCode, message: string): AnnotateResult {
   return { ok: false, code, message };
 }
@@ -89,6 +80,14 @@ export async function applyMarks(
     return failure('CORRUPT', `"${input.name}" is not a PDF file.`);
   }
 
+  // Loaded on use: pdf-lib is half a megabyte and no page needs it before a file arrives.
+  const { PDFDocument, rgb: pdfRgb } = await import('pdf-lib');
+  const inks = {
+    highlight: pdfRgb(...PDF_HIGHLIGHT_CHANNELS),
+    strike: pdfRgb(...PDF_MARK_RED_CHANNELS),
+    underline: pdfRgb(...PDF_MARK_RED_CHANNELS),
+  };
+
   let pdf;
   try {
     pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
@@ -120,7 +119,7 @@ export async function applyMarks(
             y: box.y + rect.y * box.height,
             width,
             height: rect.height * box.height,
-            color: MARK_COLORS.highlight,
+            color: inks.highlight,
             opacity: 0.4,
           });
         } else {
@@ -135,7 +134,7 @@ export async function applyMarks(
             y,
             width,
             height: thickness,
-            color: MARK_COLORS[options.mode],
+            color: inks[options.mode],
           });
         }
       }

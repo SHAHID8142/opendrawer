@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Turns JPEG/PNG images into one PDF. Pure pdf-lib work, no DOM, so it also runs in Node tests.
 
-import { PDFDocument } from 'pdf-lib';
 
 export type PageSizeOption = 'a4' | 'letter' | 'image';
 export type ImageType = 'png' | 'jpeg';
@@ -77,6 +76,9 @@ export async function buildPdfFromImages(
   }
 
   const margin = Math.min(Math.max(options.marginPt ?? 0, 0), MARGIN_MAX_PT);
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+    const { PDFDocument } = await import('pdf-lib');
+
   const pdf = await PDFDocument.create();
 
   for (const image of images) {

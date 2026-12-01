@@ -2,7 +2,6 @@
 // Lossless optimisation with qpdf: object streams, recompressed streams and max flate level.
 // It never downsamples images, so a photo-heavy scan will barely shrink — the UI says so.
 
-import { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 import { runQpdf } from '../../lib/qpdf.ts';
 
@@ -49,6 +48,9 @@ export async function compressPdf(input: CompressInput): Promise<CompressResult>
 
   let pdf;
   try {
+    // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+        const { PDFDocument } = await import('pdf-lib');
+
     pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';

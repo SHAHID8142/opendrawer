@@ -3,7 +3,7 @@
 // This does NOT destroy anything — the text underneath stays in the file and stays
 // selectable. Only Redact destroys content; every surface of the tool says so.
 
-import { PDF_WHITEOUT_FILL } from '../../lib/pdf-ink.ts';
+import { PDF_WHITEOUT_CHANNELS } from '../../lib/pdf-ink.ts';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export interface WhiteoutFileInput {
@@ -73,9 +73,10 @@ export async function applyWhiteout(
   }
 
   let pdf;
+  // Loaded on use: pdf-lib is half a megabyte, and nobody needs it until they press Paint.
+  const { PDFDocument, rgb: pdfRgb } = await import('pdf-lib');
+  const white = pdfRgb(...PDF_WHITEOUT_CHANNELS);
   try {
-    // Loaded on use: pdf-lib is half a megabyte, and nobody needs it until they press Paint.
-    const { PDFDocument } = await import('pdf-lib');
     pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : '';
@@ -103,7 +104,7 @@ export async function applyWhiteout(
           y: box.y + rect.y * box.height,
           width: rect.width * box.width,
           height: rect.height * box.height,
-          color: PDF_WHITEOUT_FILL,
+          color: white,
         });
       }
       paintedPages += 1;

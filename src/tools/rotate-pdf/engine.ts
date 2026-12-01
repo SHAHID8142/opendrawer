@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Rotates PDF pages. Rotation is a page attribute, so this stays lossless and keeps text.
 
-import { degrees, PDFDocument } from 'pdf-lib';
 
 export type RotationAngle = 90 | 180 | 270;
 
@@ -59,6 +58,9 @@ export async function rotatePdf(
   if (!isPdf(input.bytes)) {
     return failure('NOT_PDF', `"${input.name}" is not a PDF file.`);
   }
+
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file is chosen.
+  const { degrees, PDFDocument } = await import('pdf-lib');
 
   let pdf;
   try {

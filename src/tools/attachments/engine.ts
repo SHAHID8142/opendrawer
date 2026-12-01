@@ -2,16 +2,7 @@
 // Embeds files inside a PDF and extracts embedded files back out. Attachment bytes always
 // travel as Uint8Array: pdf-lib's string input path mangles non-ASCII bytes (verified).
 
-import {
-  PDFArray,
-  PDFDict,
-  PDFDocument,
-  PDFHexString,
-  PDFName,
-  PDFRawStream,
-  PDFString,
-  decodePDFRawStream,
-} from 'pdf-lib';
+import type { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFString } from 'pdf-lib';
 import { looksLikePdf } from '../../lib/pdf.ts';
 
 export interface PdfFileInput {
@@ -114,6 +105,9 @@ export async function attachFilesToPdf(
     }
   }
 
+  // Loaded on use: pdf-lib is half a megabyte, and no page needs it before a file arrives.
+  const { PDFDocument } = await import('pdf-lib');
+
   let pdf;
   try {
     pdf = await PDFDocument.load(input.bytes, { updateMetadata: false });
@@ -142,6 +136,9 @@ export async function extractEmbeddedFiles(input: PdfFileInput): Promise<Extract
   if (!looksLikePdf(input.bytes)) {
     return { ok: false, code: 'NOT_PDF', message: `"${input.name}" is not a PDF file.` };
   }
+
+  const { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFString, decodePDFRawStream } =
+    await import('pdf-lib');
 
   let doc;
   try {

@@ -3,7 +3,6 @@
 // in, and the original page content is not copied. A redacted page therefore has no text layer,
 // no hidden operators and no recoverable content behind the boxes.
 
-import { PDFDocument } from 'pdf-lib';
 import { REDACT_FILL } from '../../lib/pdf-ink.ts';
 import { MAX_PIXELS, MAX_REDACTED_PAGES, rectToPixels, totalAreas, type NormalizedRect } from './engine.ts';
 import { STANDARD_FONT_DATA_URL } from '../../lib/pdfjs-assets.ts';
@@ -56,6 +55,9 @@ export async function applyRedactions(
       `${markedPages} pages have redaction boxes; this tool rasterises at most ${MAX_REDACTED_PAGES} pages per run. Redact in two passes, or delete the extra pages first.`,
     );
   }
+
+  // Loaded on use: pdf-lib is half a megabyte and redaction starts with a rasterise, not a parse.
+  const { PDFDocument } = await import('pdf-lib');
 
   let source;
   try {

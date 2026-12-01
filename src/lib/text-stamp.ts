@@ -3,7 +3,7 @@
 // load-validate-draw-save pipeline. add-text, date-stamp and stamp-pdf reuse this so
 // placement, guards and limits cannot drift apart.
 
-import { grayscale, PDFDocument, StandardFonts } from 'pdf-lib';
+import type { PDFDocument } from 'pdf-lib';
 import { looksLikePdf } from './pdf.ts';
 
 /** 1 mm in PDF points; PDF pages are measured in 1/72 inch. */
@@ -94,6 +94,8 @@ export interface StampRequest {
 
 /** Draws the trimmed line once per page. Returns how many pages could not fit it. */
 export async function stampText(request: StampRequest): Promise<number> {
+  // Loaded on use: pdf-lib is half a megabyte and no page needs it before a file arrives.
+  const { StandardFonts, grayscale } = await import('pdf-lib');
   const font = await request.pdf.embedFont(StandardFonts.Helvetica);
   const text = request.text.trim();
   let overflowPages = 0;
@@ -159,6 +161,7 @@ export function validateLine(text: string, maxTextLength: number): string | null
  * sniff, load, page bounds, draw, save. The text must already be validated.
  */
 export async function stampPdfLine(job: StampLineJob): Promise<StampLineResult> {
+  const { PDFDocument } = await import('pdf-lib');
   const text = job.text.trim();
   if (text.length < 1) {
     return { ok: false, code: 'INVALID_TEXT', message: 'Type the text to place first.' };
