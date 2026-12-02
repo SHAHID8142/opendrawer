@@ -91,3 +91,32 @@
 
 .glyph--delete { color: var(--color-danger); }
 .glyph--contained.glyph--delete { background: var(--color-danger-subtle); }
+
+/*
+ * Icon presentation lives here rather than on every inline <svg>. Generated artwork — QR codes,
+ * barcodes, page previews — paints with fills and carries none of these classes, so it is untouched.
+ */
+.glyph svg,
+.tool-card__arrow svg,
+.tool-search__icon,
+.nav-search svg,
+.info-tip__trigger svg,
+.drop__icon svg,
+.note__icon,
+.faq__chevron {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Card glyphs are drawn at 1.65 for their larger optical size; the two smallest marks at 2. */
+.glyph svg {
+  stroke-width: 1.65;
+}
+
+.note__icon,
+.faq__chevron {
+  stroke-width: 2;
+}

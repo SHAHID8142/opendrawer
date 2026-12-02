@@ -14,7 +14,7 @@ const root = new URL('../../', import.meta.url).pathname;
 const dist = join(root, 'dist');
 
 /** Everything a page downloads before use, uncompressed. */
-const PAGE_BUDGET_BYTES = 320 * 1024;
+const PAGE_BUDGET_BYTES = 300 * 1024;
 /** One resource bigger than this on the critical path is a design problem, not a budget question. */
 const RESOURCE_BUDGET_BYTES = 150 * 1024;
 

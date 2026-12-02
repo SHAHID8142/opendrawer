@@ -22,11 +22,6 @@ const innerSvg = GLYPH_PATHS[kind as GlyphKind] ?? GLYPH_PATHS[fallback];
 <span class={`glyph glyph--${size} glyph--${tone}${contained ? ' glyph--contained' : ''}`} aria-hidden="true">
   <svg
     viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.65"
-    stroke-linecap="round"
-    stroke-linejoin="round"
     set:html={innerSvg}
   />
 </span>

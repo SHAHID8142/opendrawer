@@ -105,8 +105,13 @@ anything larger is a heavy engine that drifted back to a top-level import.
 
 `npm run gate:assets` (UI-G13) enforces the rest of the critical path — the HTML itself, the
 stylesheet, icons, the manifest and every declared script, each followed through its static graph.
-The ceiling is 320 KB per page and 150 KB for any single resource. The heaviest page today is the
-home page at 294 KB, of which 206 KB is HTML that gzips to 27 KB; every tool page sits near 190 KB.
+The ceiling is 300 KB per page and 150 KB for any single resource. The heaviest page today is the
+home page at 265 KB, of which 176 KB is HTML that gzips to 26 KB; every tool page sits near 175 KB.
+
+Icon markup carries no presentation attributes: `fill`, `stroke`, `stroke-width` and the line caps
+live once in `src/styles/ui/glyph.css` for the icon selectors. Repeating them on each of the ~300
+inline `<svg>` elements cost 29 KB of HTML on the home page alone, and generated artwork — QR codes,
+barcodes, page previews — keeps its own fills because it carries none of those classes.
 
 ## Threading and memory rules
 
