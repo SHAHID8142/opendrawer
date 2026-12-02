@@ -99,9 +99,14 @@ Techniques: route-level `import()`, `<link rel="preload">` only for the shell, `
 immutable` on hashed assets, WASM served from the same origin (never a CDN), and a visible
 "preparing the engine…" state on slow connections rather than a frozen button.
 
-`npm run gate:bundle` (UI-G12) enforces this: it walks the built script graph of every page and
-fails when the initial graph exceeds 200 KB. Today the heaviest tool page is 71 KB, so anything
-larger than that budget is a heavy engine that drifted back to a top-level import.
+`npm run gate:bundle` (UI-G12) enforces the script side: it walks the built script graph of every
+page and fails when the initial graph exceeds 200 KB. Today the heaviest tool page is 61 KB, so
+anything larger is a heavy engine that drifted back to a top-level import.
+
+`npm run gate:assets` (UI-G13) enforces the rest of the critical path — the HTML itself, the
+stylesheet, icons, the manifest and every declared script, each followed through its static graph.
+The ceiling is 320 KB per page and 150 KB for any single resource. The heaviest page today is the
+home page at 294 KB, of which 206 KB is HTML that gzips to 27 KB; every tool page sits near 190 KB.
 
 ## Threading and memory rules
 
