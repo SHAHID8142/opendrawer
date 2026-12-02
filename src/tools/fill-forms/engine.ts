@@ -2,19 +2,11 @@
 // Reads and fills AcroForm fields (text, checkbox, dropdown, radio, option list), with an
 // optional flatten so the result cannot be edited again. XFA forms are refused.
 
-import type {
-  PDFCheckBox,
-  PDFDocument,
-  PDFDropdown,
-  PDFField,
-  PDFOptionList,
-  PDFRadioGroup,
-  PDFTextField,
-} from 'pdf-lib';
+import type { PDFDocument, PDFField } from 'pdf-lib';
+import { looksLikePdf } from '../../lib/pdf.ts';
 
 /** The library itself, handed to helpers that need its classes for `instanceof` checks. */
 type PdfLib = typeof import('pdf-lib');
-import { looksLikePdf } from '../../lib/pdf.ts';
 
 export type FieldKind = 'text' | 'checkbox' | 'dropdown' | 'radio' | 'optionlist' | 'unsupported';
 

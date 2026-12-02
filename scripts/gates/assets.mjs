@@ -8,7 +8,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { declaredResources, graphBytes, islandEntry, staticFiles, sizeOf } from './lib/graph.mjs';
+import { declaredResources, islandEntry, staticFiles, sizeOf } from './lib/graph.mjs';
 
 const root = new URL('../../', import.meta.url).pathname;
 const dist = join(root, 'dist');

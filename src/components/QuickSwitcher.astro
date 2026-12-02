@@ -1,10 +1,7 @@
 ---
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Keyboard-accessible native <dialog> tool quick-switcher triggered from the navbar on any page.
-import ToolGlyph from './ToolGlyph.astro';
-import { categories, tools } from '../lib/tools';
-
-const catToneMap = new Map(categories.map((c) => [c.id, c.tone]));
+// The rows are built on first open from /quick-switcher.json, so no page ships 95 hidden rows.
 ---
 
 <dialog class="dialog quick-dialog" id="quick-switcher" aria-labelledby="quick-switcher-title">
@@ -27,56 +24,98 @@ const catToneMap = new Map(categories.map((c) => [c.id, c.tone]));
     </button>
   </div>
 
-  <ul class="quick-list" role="list" id="quick-switcher-list">
-    {
-      tools.map((tool) => (
-        <li data-quick-item data-search={`${tool.name} ${tool.category} ${tool.group} ${tool.blurb}`.toLowerCase()}>
-          <a class="quick-item" href={`/tools/${tool.id}`} data-accent={tool.accent}>
-            <ToolGlyph kind={tool.id} fallback={catToneMap.get(tool.category) ?? 'documents'} tone={tool.accent} size="md" />
-            <span class="quick-item__text">
-              <span class="quick-item__name">{tool.name}</span>
-              <span class="quick-item__meta">{tool.category} · {tool.group}</span>
-            </span>
-            <span class="quick-item__go" aria-hidden="true">Open</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  <ul class="quick-list" role="list" id="quick-switcher-list"></ul>
   <p class="quick-dialog__empty" id="quick-switcher-empty" hidden>No matching tools found.</p>
+  <p class="quick-dialog__empty" id="quick-switcher-failed" hidden>
+    The tool list could not be loaded. Use the Tools page instead.
+  </p>
 </dialog>
 
 <script>
+  interface SwitcherItem {
+    id: string;
+    name: string;
+    category: string;
+    group: string;
+    accent: string;
+    short: string;
+    glyph: string;
+  }
+
   const dialog = document.getElementById('quick-switcher') as HTMLDialogElement | null;
   const openBtn = document.getElementById('nav-quick-open');
   const closeBtn = document.getElementById('quick-switcher-close');
   const queryInput = document.getElementById('quick-switcher-input') as HTMLInputElement | null;
   const emptyNote = document.getElementById('quick-switcher-empty');
-  const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-quick-item]'));
+  const failedNote = document.getElementById('quick-switcher-failed');
+  const list = document.getElementById('quick-switcher-list');
+  let loading: Promise<void> | null = null;
+
+  function row(item: SwitcherItem): HTMLLIElement {
+    const li = document.createElement('li');
+    li.dataset.quickItem = '';
+    li.dataset.search = `${item.name} ${item.category} ${item.group} ${item.short}`.toLowerCase();
+
+    const link = document.createElement('a');
+    link.className = 'quick-item';
+    link.href = `/tools/${item.id}`;
+    link.dataset.accent = item.accent;
+    // The glyph markup comes from our own build-time path table, never from user input.
+    link.innerHTML =
+      `<span class="glyph glyph--md glyph--${item.accent}" aria-hidden="true">` +
+      `<svg viewBox="0 0 24 24">${item.glyph}</svg></span>` +
+      `<span class="quick-item__text"><span class="quick-item__name"></span>` +
+      `<span class="quick-item__meta"></span></span>` +
+      `<span class="quick-item__go" aria-hidden="true">Open</span>`;
+    const name = link.querySelector('.quick-item__name');
+    const meta = link.querySelector('.quick-item__meta');
+    if (name) name.textContent = item.name;
+    if (meta) meta.textContent = `${item.category} · ${item.group}`;
+
+    li.append(link);
+    return li;
+  }
+
+  /** Fetched once, on the first open: the palette is not worth 45 KB on every page load. */
+  async function loadRows(): Promise<void> {
+    if (!list || list.childElementCount > 0) return;
+    try {
+      const response = await fetch('/quick-switcher.json', { credentials: 'same-origin' });
+      if (!response.ok) throw new Error(String(response.status));
+      const items = (await response.json()) as SwitcherItem[];
+      const fragment = document.createDocumentFragment();
+      for (const item of items) fragment.append(row(item));
+      list.append(fragment);
+    } catch {
+      if (failedNote) failedNote.hidden = false;
+    }
+  }
 
   function filterQuick() {
-    if (!queryInput || !emptyNote) return;
+    if (!queryInput || !emptyNote || !list) return;
     const q = queryInput.value.trim().toLowerCase();
     let shown = 0;
-    for (const entry of entries) {
+    for (const entry of list.querySelectorAll<HTMLElement>('[data-quick-item]')) {
       const match = q === '' || (entry.dataset.search ?? '').includes(q);
       entry.hidden = !match;
       if (match) shown += 1;
     }
-    emptyNote.hidden = shown > 0;
+    emptyNote.hidden = shown > 0 || list.childElementCount === 0;
   }
 
-  function openSwitcher() {
+  async function openSwitcher() {
     if (!dialog || dialog.open) return;
     dialog.showModal();
     if (queryInput) {
       queryInput.value = '';
-      filterQuick();
       queryInput.focus();
     }
+    loading ??= loadRows();
+    await loading;
+    filterQuick();
   }
 
-  openBtn?.addEventListener('click', openSwitcher);
+  openBtn?.addEventListener('click', () => void openSwitcher());
   closeBtn?.addEventListener('click', () => dialog?.close());
   queryInput?.addEventListener('input', filterQuick);
   dialog?.addEventListener('click', (event) => {
@@ -86,7 +125,7 @@ const catToneMap = new Map(categories.map((c) => [c.id, c.tone]));
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       if (dialog?.open) dialog.close();
-      else openSwitcher();
+      else void openSwitcher();
     }
   });
 </script>

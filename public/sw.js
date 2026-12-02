@@ -60,6 +60,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // The quick-switcher list: fresh when the network answers, remembered for when it does not.
+  if (url.pathname === '/quick-switcher.json') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(VERSION).then((cache) => cache.put(request, copy));
+          return response;
+        })
+        .catch(() => caches.match(request).then((cached) => cached ?? Response.error())),
+    );
+    return;
+  }
+
   if (isCacheFirstAsset(url)) {
     event.respondWith(
       caches.match(request).then((cached) => {

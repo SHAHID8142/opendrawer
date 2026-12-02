@@ -1838,6 +1838,19 @@ test.describe('UI-G8 and the file flow', () => {
     await expect(page.getByRole('status')).toContainText('Found 1 issue');
   });
 
+  test('builds the quick switcher on first open and jumps to a tool', async ({ page }) => {
+    await page.goto('/tools/qr-code');
+    // The rows are fetched, not rendered into the page: 95 of them used to cost 67 KB of HTML.
+    await expect(page.locator('#quick-switcher-list li')).toHaveCount(0);
+    await page.click('#nav-quick-open');
+    await expect(page.locator('#quick-switcher-list li')).toHaveCount(95, { timeout: 20_000 });
+
+    await page.fill('#quick-switcher-input', 'merge');
+    await expect(page.locator('#quick-switcher-list li:not([hidden])')).toHaveCount(1);
+    await page.locator('#quick-switcher-list li:not([hidden]) a').click();
+    await expect(page).toHaveURL(/\/tools\/merge-pdf$/);
+  });
+
   test('paints a white box on a page and hands back a readable PDF', async ({ page }) => {
     const source = await PDFDocument.create();
     source.addPage([595, 842]);
