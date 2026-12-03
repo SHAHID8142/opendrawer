@@ -261,15 +261,29 @@ test.describe('UI-G9 content in HTML', () => {
     await context.close();
   });
 
-  test('searches the catalogue by words that only live in the blurbs', async ({ page }) => {
+  test('searches the catalogue in two steps, so the first keystroke never waits', async ({ page }) => {
+    // Hold the blurbs back, so the order is proven rather than hoped for.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('**/tool-keywords.json', async (route) => {
+      await held;
+      await route.continue();
+    });
+
     await page.goto('/');
-    // No search text rides in the HTML: the cards carry only their id, and the index is fetched.
     await expect(page.locator('[data-tool-item]').first()).toBeVisible();
+    // No search text rides in the HTML: the cards carry only their id, and the index is fetched.
     expect(await page.locator('[data-search]').count()).toBe(0);
 
-    // "powerpoint" appears in no tool name or short line, only in two blurbs.
+    // The small index lands on its own, so a name query answers while the blurbs are still held.
+    await page.fill('#tool-filter', 'merge');
+    await expect(page.locator('[data-tool-item]:not([hidden]) a')).toHaveCount(1);
     await page.fill('#tool-filter', 'powerpoint');
-    await expect(page.locator('[data-tool-item]:not([hidden]) a')).toHaveCount(2);
+    await expect(page.locator('[data-tool-item]:not([hidden])')).toHaveCount(0);
+
+    // Once the blurbs arrive the filter widens without the visitor doing anything.
+    release();
+    await expect(page.locator('[data-tool-item]:not([hidden]) a')).toHaveCount(2, { timeout: 15_000 });
     const ids = await page
       .locator('[data-tool-item]:not([hidden]) a')
       .evaluateAll((links) => links.map((link) => (link as HTMLElement).dataset.tool ?? '').sort());

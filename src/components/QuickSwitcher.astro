@@ -59,6 +59,8 @@
     const link = document.createElement('a');
     link.className = 'quick-item';
     link.href = `/tools/${item.id}`;
+    // data-tool names the row for the blurb join in widenSearch and for the browser gates.
+    link.dataset.tool = item.id;
     link.dataset.accent = item.accent;
     // The glyph markup comes from our own build-time path table, never from user input.
     link.innerHTML =
@@ -76,7 +78,7 @@
     return li;
   }
 
-  /** Fetched once, on the first open: the palette is not worth 45 KB on every page load. */
+  /** Fetched once, on the first open: the palette is not worth 32 KB on every page load. */
   async function loadRows(): Promise<void> {
     if (!list || list.childElementCount > 0) return;
     try {
@@ -88,6 +90,28 @@
       list.append(fragment);
     } catch {
       if (failedNote) failedNote.hidden = false;
+      return;
+    }
+    await widenSearch();
+  }
+
+  /**
+   * The rows name themselves; the blurbs are what let "powerpoint" find text-to-pptx. They are a
+   * second, smaller payload the home page usually fetched already, so this is normally a cache hit.
+   */
+  async function widenSearch(): Promise<void> {
+    if (!list) return;
+    try {
+      const response = await fetch('/tool-keywords.json', { credentials: 'same-origin' });
+      if (!response.ok) return;
+      const blurbs = (await response.json()) as Record<string, string>;
+      for (const entry of list.querySelectorAll<HTMLElement>('[data-quick-item]')) {
+        const blurb = blurbs[entry.querySelector<HTMLElement>('[data-tool]')?.dataset.tool ?? ''];
+        if (blurb) entry.dataset.search = `${entry.dataset.search ?? ''} ${blurb}`.trim().toLowerCase();
+      }
+      filterQuick();
+    } catch {
+      // The rows still search by name, category, group and short line; nothing to report.
     }
   }
 

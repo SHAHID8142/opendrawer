@@ -55,7 +55,7 @@ and every commit builds and passes the gates on its own.
 | `npm run gate:size` | UI-G10: source files under 300 lines |
 | `npm run gate:bundle` | UI-G12: no page's initial script graph exceeds 200 KB (heavy engines must stay behind `await import()`) |
 | `npm run gate:assets` | UI-G13: no page's full critical path (HTML, CSS, icons, scripts) exceeds 300 KB, and no single resource exceeds 150 KB |
-| `npm run build` also emits `/quick-switcher.json`, the payload behind both the ⌘K palette and the home search |
+| `npm run build` also emits `/tool-index.json`, `/tool-keywords.json` and `/quick-switcher.json`, the payloads behind the home search and the ⌘K palette |
 | `npm run test:unit` | `node:test` engine suite, no DOM |
 | `npm run gates` | Token, contrast, copy, size, unit tests, build, bundle, assets, SEO, then the Playwright UI gates |
 

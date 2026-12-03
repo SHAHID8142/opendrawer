@@ -24,6 +24,8 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+const TOOL_PAYLOADS = new Set(['/quick-switcher.json', '/tool-index.json', '/tool-keywords.json']);
+
 function isCacheFirstAsset(url) {
   return (
     url.pathname.startsWith('/_astro/') ||
@@ -60,8 +62,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // The quick-switcher list: fresh when the network answers, remembered for when it does not.
-  if (url.pathname === '/quick-switcher.json') {
+  // The tool payloads: fresh when the network answers, remembered for when it does not, so the
+  // palette and the home search both work with the network off after one visit.
+  if (TOOL_PAYLOADS.has(url.pathname)) {
     event.respondWith(
       fetch(request)
         .then((response) => {

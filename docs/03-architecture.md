@@ -108,14 +108,23 @@ stylesheet, icons, the manifest and every declared script, each followed through
 The ceiling is 300 KB per page and 150 KB for any single resource. The heaviest page today is the
 home page at 185 KB, of which 95 KB is HTML that gzips to 12 KB; every tool page sits near 168 KB.
 
-The quick switcher and the home search share one payload the gate does not count, because nothing
-fetched it at build time: `/quick-switcher.json` (42 KB raw, cached by the service worker) holds
-each tool's name, category, group, short line, blurb and glyph. Rendering the 95 palette rows into
-every page cost 67 KB of HTML on all 100 pages for a dialog most visits never open, and repeating
-the blurbs as `data-search` attributes cost another 15 KB on the home page. Both are gone.
+Three payloads carry the catalogue's search text, none of them in the HTML the gate counts, all
+cached network-first by the service worker:
 
-The home filter fetches that index on load and matches against it; until it arrives it matches the
-card's own text, so typing is never blocked and a failed fetch degrades rather than breaks search.
+| Payload | Size (gzipped) | When | Holds |
+| --- | --- | --- | --- |
+| `/tool-index.json` | 2.7 KB | home, on load | id, name, category, group, short line |
+| `/tool-keywords.json` | 4.5 KB | home, after the index; palette, after its rows | id → blurb |
+| `/quick-switcher.json` | 5.6 KB | palette, on first ⌘K | the same plus accent and glyph markup |
+
+Rendering the 95 palette rows into every page cost 67 KB of HTML on all 100 pages for a dialog
+most visits never open, and repeating the blurbs as `data-search` attributes cost another 15 KB on
+the home page. Both are gone.
+
+The home filter answers as soon as the small index lands and widens by itself when the blurbs
+arrive, which is what lets "powerpoint" find text-to-pptx without delaying the first keystroke.
+Until either fetch answers it matches the card's own text, so a failure degrades rather than
+breaks search. The browser gate holds `/tool-keywords.json` back to prove that order.
 
 Icon markup carries no presentation attributes: `fill`, `stroke`, `stroke-width` and the line caps
 live once in `src/styles/ui/glyph.css` for the icon selectors. Repeating them on each of the ~300
