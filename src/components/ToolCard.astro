@@ -12,11 +12,7 @@ interface Props {
 const { tool, fallbackIcon } = Astro.props;
 ---
 
-<li
-  data-tool-item
-  data-category={tool.category}
-  data-search={`${tool.name} ${tool.category} ${tool.group} ${tool.short} ${tool.blurb}`.toLowerCase()}
->
+<li data-tool-item data-category={tool.category} data-tool={tool.id}>
   <a class="tool-card" href={`/tools/${tool.id}`} data-tool={tool.id} data-accent={tool.accent}>
     <ToolGlyph kind={tool.id} fallback={fallbackIcon} tone={tool.accent} size="lg" />
 

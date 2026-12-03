@@ -261,6 +261,25 @@ test.describe('UI-G9 content in HTML', () => {
     await context.close();
   });
 
+  test('searches the catalogue by words that only live in the blurbs', async ({ page }) => {
+    await page.goto('/');
+    // No search text rides in the HTML: the cards carry only their id, and the index is fetched.
+    await expect(page.locator('[data-tool-item]').first()).toBeVisible();
+    expect(await page.locator('[data-search]').count()).toBe(0);
+
+    // "powerpoint" appears in no tool name or short line, only in two blurbs.
+    await page.fill('#tool-filter', 'powerpoint');
+    await expect(page.locator('[data-tool-item]:not([hidden]) a')).toHaveCount(2);
+    const ids = await page
+      .locator('[data-tool-item]:not([hidden]) a')
+      .evaluateAll((links) => links.map((link) => (link as HTMLElement).dataset.tool ?? '').sort());
+    expect(ids).toEqual(['pptx-to-text', 'text-to-pptx']);
+    await expect(page.locator('#tool-filter-count')).toContainText('Showing 2 matching tools of 95');
+
+    await page.fill('#tool-filter', '');
+    await expect(page.locator('[data-tool-item]:not([hidden])')).toHaveCount(95);
+  });
+
   test('home page lists the live tool without JavaScript', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();

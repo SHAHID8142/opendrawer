@@ -106,12 +106,16 @@ anything larger is a heavy engine that drifted back to a top-level import.
 `npm run gate:assets` (UI-G13) enforces the rest of the critical path — the HTML itself, the
 stylesheet, icons, the manifest and every declared script, each followed through its static graph.
 The ceiling is 300 KB per page and 150 KB for any single resource. The heaviest page today is the
-home page at 199 KB, of which 109 KB is HTML that gzips to 17 KB; every tool page sits near 145 KB.
+home page at 185 KB, of which 95 KB is HTML that gzips to 12 KB; every tool page sits near 168 KB.
 
-The quick switcher is the exception the gate does not see, because nothing fetches it until it is
-used: its 95 rows — name, category, "Open" and the tool's glyph — are built on first open from
-`/quick-switcher.json` (32 KB, cached by the service worker). Rendering them into every page cost
-67 KB of HTML on all 100 pages for a dialog most visits never open.
+The quick switcher and the home search share one payload the gate does not count, because nothing
+fetched it at build time: `/quick-switcher.json` (42 KB raw, cached by the service worker) holds
+each tool's name, category, group, short line, blurb and glyph. Rendering the 95 palette rows into
+every page cost 67 KB of HTML on all 100 pages for a dialog most visits never open, and repeating
+the blurbs as `data-search` attributes cost another 15 KB on the home page. Both are gone.
+
+The home filter fetches that index on load and matches against it; until it arrives it matches the
+card's own text, so typing is never blocked and a failed fetch degrades rather than breaks search.
 
 Icon markup carries no presentation attributes: `fill`, `stroke`, `stroke-width` and the line caps
 live once in `src/styles/ui/glyph.css` for the icon selectors. Repeating them on each of the ~300

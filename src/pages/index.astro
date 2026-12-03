@@ -194,6 +194,8 @@ const jsonLd = {
   </div>
 
   <script>
+    import { haystack, primeSearchIndex } from '../scripts/tool-search-index';
+
     const input = document.getElementById('tool-filter') as HTMLInputElement | null;
     const status = document.getElementById('tool-filter-count');
     const heading = document.getElementById('catalog-heading');
@@ -215,7 +217,7 @@ const jsonLd = {
       for (const item of items) {
         const match =
           (activeCategory === 'All' || item.dataset.category === activeCategory) &&
-          (query === '' || (item.dataset.search ?? '').includes(query));
+          (query === '' || haystack(item).includes(query));
         item.hidden = !match;
         if (match) visible += 1;
       }
@@ -260,6 +262,9 @@ const jsonLd = {
       setCategory('All');
       input?.focus();
     });
+
+    // The search words are fetched, not rendered into the cards; this re-runs the filter on arrival.
+    if (input) void primeSearchIndex(applyFilter);
     window.addEventListener('keydown', (e) => {
       if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
       const tag = (e.target as HTMLElement | null)?.tagName;

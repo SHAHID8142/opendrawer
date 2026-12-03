@@ -17,6 +17,9 @@ export const GET: APIRoute = () => {
     group: tool.group,
     accent: tool.accent,
     short: tool.short,
+    // The home page's filter matches against the same text the palette shows, so the blurb rides
+    // here instead of being repeated in every card's HTML.
+    blurb: tool.blurb,
     glyph: GLYPH_PATHS[tool.id as GlyphKind] ?? GLYPH_PATHS[fallbackByCategory.get(tool.category) ?? 'documents'],
   }));
 
