@@ -196,12 +196,17 @@ the next agent does not spend a day on them again.
 | --- | --- | --- |
 | Render the first screen of cards in HTML, defer the rest to `requestIdleCallback` | With the grid removed entirely, style recalc measured the same (973 ms vs 990 ms); no page metric moved | Rejected: it would have cut crawlable tool links for nothing |
 | `content-visibility: auto` on the 95 cards | Three Lighthouse runs each way: 100/100/100 with LCP 0.8 s both before and after | Reverted: no measurable gain, and offscreen skipping brings find-in-page and scrollbar quirks |
-| Move catalogue-only CSS out of the shared sheet | 55% of the 58 KB stylesheet matches no class on a tool page, but class names repeat across files (`.panel` in `text-tools.css` is used by every page), so a blanket split rewires 100 pages on a guess | Parked until a per-file usage measure exists; the transfer win is real, the safe attribution is not |
+| Move catalogue-only CSS out of the shared sheet | The class-name count said 55% unused; `scripts/css-needs.mjs` then tested each rule's selector against every page's DOM and found almost none of it is. Only `ui/catalog.css` (`.cat-*`, the tabs and section heads) is absent from all 95 tool pages | Shipped just that file: it moved to `index.astro`, 4 KB off every other page. The rest stays — `progress.css` reads 0% because it only appears mid-run, `preview-formats.css` 4% until a dialog opens, and `tool-list.css`/`dialog.css` draw the palette on every page |
 
 The CDP `Performance.getMetrics` counters (`RecalcStyleDuration`, `LayoutDuration`) are not usable
 for this: the same page reports ~1000 ms in one counter or the other at random, and Lighthouse's
 `unused-css-rules` returns nothing on this build. Trust Lighthouse's score and the built byte
 counts, not those counters.
+
+Before moving a stylesheet between the shell and a page, run `node scripts/css-needs.mjs` against a
+served build. It reports, per source file, what share of its rules each kind of page actually
+matches — the number that separates a real saving from a class-name coincidence. A rule at 0% may
+still be needed: `progress.css` only paints mid-run.
 
 ## Testing strategy
 

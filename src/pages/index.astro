@@ -4,6 +4,9 @@ import Base from '../layouts/Base.astro';
 import AmbientBackdrop from '../components/AmbientBackdrop.astro';
 import LanguageHint from '../components/LanguageHint.astro';
 import ToolCard from '../components/ToolCard.astro';
+// The category tabs and section heads exist on this page and nowhere else, so the stylesheet that
+// draws them is imported here rather than by the shared shell every tool page pays for.
+import '../styles/ui/catalog.css';
 import ToolGlyph from '../components/ToolGlyph.astro';
 import InfoTip from '../components/InfoTip.astro';
 import { categories, tools } from '../lib/tools';
