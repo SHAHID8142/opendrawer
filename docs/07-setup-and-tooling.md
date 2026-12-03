@@ -53,9 +53,10 @@ and every commit builds and passes the gates on its own.
 | `npm run gate:contrast` | UI-G2: token contrast pairs (light theme) |
 | `npm run gate:copy` | UI-G6: hype and placeholder copy |
 | `npm run gate:size` | UI-G10: source files under 300 lines |
-| `npm run gate:bundle` | UI-G12: no page's initial script graph exceeds 200 KB (heavy engines must stay behind `await import()`) |
-| `npm run gate:assets` | UI-G13: no page's full critical path (HTML, CSS, icons, scripts) exceeds 300 KB, and no single resource exceeds 150 KB |
+| `npm run gate:bundle` | UI-G12: a tool page's own island entry graph stays under 200 KB and the shared hydration renderer under 240 KB (heavy engines must stay behind `await import()`) |
+| `npm run gate:assets` | UI-G13: no page's full critical path (HTML, CSS, icons, both boot chunks) exceeds 450 KB, and no single resource exceeds 150 KB |
 | `npm run build` also emits `/tool-index.json`, `/tool-keywords.json` and `/quick-switcher.json`, the payloads behind the home search and the ⌘K palette |
+| `node scripts/js-needs.mjs` | Diagnostic, not a gate: boots each page family and asks V8 which functions the load path entered, to tell transfer weight from dead weight. Run it before moving code behind an interaction |
 | `node scripts/css-needs.mjs` | Diagnostic, not a gate: which source stylesheet each page's DOM actually needs, measured against a running preview. Run it before moving CSS between the shell and a page |
 | `npm run test:unit` | `node:test` engine suite, no DOM |
 | `npm run gates` | Token, contrast, copy, size, unit tests, build, bundle, assets, SEO, then the Playwright UI gates |

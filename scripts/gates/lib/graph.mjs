@@ -7,11 +7,15 @@ import { join } from 'node:path';
 /** Static import edges of a built chunk. Minified output is one line, so nothing may be anchored. */
 export function importsOf(source) {
   const found = new Set();
-  // `import("./x.js")` is a lazy edge — the quote that follows `import` rules it out.
-  for (const match of source.matchAll(/\bfrom\s*"(\.[^/][^"]*)"/g)) found.add(match[1]);
-  for (const match of source.matchAll(/\bfrom\s*'(\.[^']+)'/g)) found.add(match[1]);
-  for (const match of source.matchAll(/\bimport\s*"(\.[^"]+)"/g)) found.add(match[1]);
-  for (const match of source.matchAll(/\bimport\s*'(\.[^']+)'/g)) found.add(match[1]);
+  // Relative specifiers always start `./` or `../`; an earlier pattern demanded a non-slash after
+  // the dot and matched nothing, so every gate counted entry files alone.
+  const RELATIVE = /(\.{1,2}\/[^"']+)/.source;
+  for (const pattern of [
+    new RegExp(`\\bfrom\\s*["']${RELATIVE}["']`, 'g'), // import/export … from "…"
+    new RegExp(`\\bimport\\s*["']${RELATIVE}["']`, 'g'), // side-effect import "…"
+  ]) {
+    for (const match of source.matchAll(pattern)) found.add(match[1]);
+  }
   return [...found];
 }
 
@@ -41,12 +45,42 @@ export async function graphBytes(entry) {
   return total;
 }
 
-/** The island entry chunk a page boots from, or null for a page without one. */
-export async function islandEntry(pageDir, dist) {
+/**
+ * The chunks a page boots, split by who owns them. `<astro-island>` carries `component-url` (the
+ * tool's own entry) and `renderer-url` (the hydration runtime). Walking only the first under-counted
+ * every island page by ~208 KB — the renderer is the largest script on the page and no tool author
+ * controls it, so the two are budgeted separately.
+ */
+export async function entryFor(pageDir, dist, attribute) {
   const html = await readFile(join(pageDir, 'index.html'), 'utf8');
-  const match = html.match(/component-url="(\/_astro\/[^"]+)"/);
+  const match = html.match(new RegExp(`${attribute}="(\\/_astro\\/[^"]+)"`));
   // The URL is absolute from the site root, not from the page's folder.
   return match ? join(dist, match[1].replace(/^\//, '')) : null;
+}
+
+/** The tool's own island entry, or null for a page without one. */
+export function componentEntry(pageDir, dist) {
+  return entryFor(pageDir, dist, 'component-url');
+}
+
+/** The hydration runtime every island shares, or null for a page without an island. */
+export function rendererEntry(pageDir, dist) {
+  return entryFor(pageDir, dist, 'renderer-url');
+}
+
+/** Total initial script for a page: the tool's entry and the renderer, deduped. */
+export async function pageScriptBytes(pageDir, dist) {
+  const seen = new Set();
+  let total = 0;
+  for (const entry of [await componentEntry(pageDir, dist), await rendererEntry(pageDir, dist)]) {
+    if (!entry) continue;
+    for (const file of await staticFiles(entry)) {
+      if (seen.has(file)) continue;
+      seen.add(file);
+      total += await sizeOf(file);
+    }
+  }
+  return total;
 }
 
 /** Files a page declares in its head or body: stylesheets, scripts, preloads, icons. */

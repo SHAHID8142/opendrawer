@@ -100,13 +100,31 @@ immutable` on hashed assets, WASM served from the same origin (never a CDN), and
 "preparing the engine…" state on slow connections rather than a frozen button.
 
 `npm run gate:bundle` (UI-G12) enforces the script side: it walks the built script graph of every
-page and fails when the initial graph exceeds 200 KB. Today the heaviest tool page is 61 KB, so
-anything larger is a heavy engine that drifted back to a top-level import.
+page and fails when it exceeds its budget. Two chunks boot a tool page and they are budgeted
+separately, because only one of them is the tool author's to shrink:
+
+| Chunk | Named by | Budget | Today |
+| --- | --- | --- | --- |
+| The tool's own island entry and what it statically imports | `component-url` | 200 KB | 71 KB (yaml-json, 18 KB gzipped) |
+| The hydration renderer, the same file on all 95 pages | `renderer-url` | 240 KB | 208 KB |
+
+Both numbers were wrong until this measure existed. The walker read `component-url` and stopped, so
+it reported 71 KB as "the whole initial script" while the browser fetched 246 KB — the renderer is
+named in an attribute, never in `src=`, and the static-import pattern also required a non-slash
+after the dot, so `from"./react.js"` matched nothing and every gate counted entry files alone. Both
+are fixed and `tests/unit/graph.test.ts` holds them fixed.
 
 `npm run gate:assets` (UI-G13) enforces the rest of the critical path — the HTML itself, the
-stylesheet, icons, the manifest and every declared script, each followed through its static graph.
-The ceiling is 300 KB per page and 150 KB for any single resource. The heaviest page today is the
-home page at 185 KB, of which 95 KB is HTML that gzips to 12 KB; every tool page sits near 168 KB.
+stylesheet, icons, the manifest, every declared script and both boot chunks, each followed through
+its static graph. The ceiling is 450 KB per page and 150 KB for any single resource. The heaviest
+pages today are yaml-json at 382 KB and markdown-html at 379 KB, of which 208 KB is the shared
+renderer; the home page carries no island and sits at 186 KB, 95 KB of it HTML that gzips to 12 KB.
+
+What runs, not just what loads: `node scripts/js-needs.mjs` boots each page family once and asks
+V8 which functions the load path entered. Every page came back at 0% dead — the island entry's
+top-level runs or it would not hydrate — so there is no code to defer behind an interaction. The
+transfer weight is parse and compile of a graph the page genuinely starts, which is why the budget
+is on bytes rather than on a usage share.
 
 Three payloads carry the catalogue's search text, none of them in the HTML the gate counts, all
 cached network-first by the service worker:
