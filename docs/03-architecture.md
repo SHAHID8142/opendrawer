@@ -187,6 +187,22 @@ Semantic landmarks, one `h1` per page, visible focus rings, 44 px touch targets,
 meaning, progress announced via `aria-live`, drag-and-drop always paired with a "choose files"
 button, and keyboard-only operability of the whole file flow.
 
+## Measured and rejected
+
+Three payload ideas sounded like wins and were dropped after measuring. They are written down so
+the next agent does not spend a day on them again.
+
+| Idea | What the numbers said | Verdict |
+| --- | --- | --- |
+| Render the first screen of cards in HTML, defer the rest to `requestIdleCallback` | With the grid removed entirely, style recalc measured the same (973 ms vs 990 ms); no page metric moved | Rejected: it would have cut crawlable tool links for nothing |
+| `content-visibility: auto` on the 95 cards | Three Lighthouse runs each way: 100/100/100 with LCP 0.8 s both before and after | Reverted: no measurable gain, and offscreen skipping brings find-in-page and scrollbar quirks |
+| Move catalogue-only CSS out of the shared sheet | 55% of the 58 KB stylesheet matches no class on a tool page, but class names repeat across files (`.panel` in `text-tools.css` is used by every page), so a blanket split rewires 100 pages on a guess | Parked until a per-file usage measure exists; the transfer win is real, the safe attribution is not |
+
+The CDP `Performance.getMetrics` counters (`RecalcStyleDuration`, `LayoutDuration`) are not usable
+for this: the same page reports ~1000 ms in one counter or the other at random, and Lighthouse's
+`unused-css-rules` returns nothing on this build. Trust Lighthouse's score and the built byte
+counts, not those counters.
+
 ## Testing strategy
 
 - **Unit:** engine functions against fixtures (normal, rotated, non-Latin, encrypted, truncated,
